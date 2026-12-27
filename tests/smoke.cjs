@@ -5,9 +5,9 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const only = process.argv[2];
 
+const port = 4200 + (process.pid % 700);
+
 async function run(kind) {
-  const port = 4200 + (process.pid % 700) + (kind === 'd' ? 0 : 1000);
-  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', port, '--strictPort'], { stdio: 'ignore' });
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const problems = [];
   try {
@@ -16,8 +16,6 @@ async function run(kind) {
     page.on('pageerror', (e) => problems.push(e.message));
     page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/ERR_|GPU stall|GL Driver/.test(m.text())) problems.push(m.text()); });
     page.on('response', async (r) => { if (r.url().includes('localhost')) bytes += (await r.body().catch(() => '')).length; });
-    // 先等伺服器就緒再開網頁
-    for (let i = 0; i < 40; i++) { if (await fetch(`http://localhost:${port}/`).then((r) => r.ok, () => false)) break; await page.waitForTimeout(200); }
     await page.goto(`http://localhost:${port}/#debug`);
     await page.waitForSelector('body.ready', { state: 'attached', timeout: 25000 });
     fs.mkdirSync('tests/shots', { recursive: true });
@@ -44,7 +42,15 @@ async function run(kind) {
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (over > 0) problems.push(`橫向溢出 ${over}px`);
     console.log(kind, '未壓縮載入', (bytes / 1e6).toFixed(2), 'MB', problems.length ? problems : '沒有錯誤');
-  } finally { await browser.close(); server.kill(); }
+  } finally { await browser.close(); }
   return problems.length;
 }
-(async () => { let bad = 0; for (const k of only ? [only] : ['d', 'm']) bad += await run(k); process.exit(bad ? 1 : 0); })();
+(async () => {
+  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'], { stdio: ['ignore', 'ignore', 'inherit'] });
+  try {
+    // 先等伺服器就緒再開網頁
+    for (let i = 0; i < 40; i++) { if (await fetch(`http://localhost:${port}/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 200)); }
+    const bad = await Promise.all((only ? [only] : ['d', 'm']).map(run));
+    process.exitCode = bad.some(Boolean) ? 1 : 0;
+  } finally { server.kill(); }
+})();
