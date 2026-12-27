@@ -1,0 +1,109 @@
+import * as THREE from 'three';
+import './style.css';
+import { buildingHeight, floorHeight, loadCampus, type Building, type Room } from './data/campus.ts';
+import { Daylight } from './light/daylight.ts';
+import { SEASONS, SLOTS, type Season, type Slot } from './light/sun.ts';
+import { OrbitMode } from './modes/orbit.ts';
+import { Labels } from './ui/labels.ts';
+import { Panel } from './ui/panel.ts';
+import { buildBackdrop } from './world/backdrop.ts';
+import { buildMass } from './world/buildings.ts';
+import { offset, prism, toWorld } from './world/shapes.ts';
+import { buildSite } from './world/site.ts';
+
+async function start() {
+  const campus = await loadCampus();
+  const stage = document.getElementById('stage')!, canvas = document.getElementById('view') as HTMLCanvasElement;
+  const mobile = matchMedia('(pointer: coarse)').matches;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.92;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 2, 5000);
+  scene.fog = new THREE.Fog('#ffffff', 420, 1500);
+  const light = new Daylight(renderer, scene, campus.meta.location, 330, mobile);
+  scene.add(buildBackdrop(light.high, light.low), buildSite(campus));
+  const models = campus.buildings.map(buildMass);
+  scene.add(...models.map((m) => m.group));
+
+  // 選取樓層的標示帶
+  const band = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#c8452f', transparent: true, opacity: 0.78 }));
+  band.visible = false;
+  scene.add(band);
+
+  let dirty = true, selected: Building | undefined;
+  const orbit = new OrbitMode(camera, canvas, () => (dirty = true));
+  const choose = (b: Building, room?: Room) => {
+    selected = b;
+    panel.show(b, room);
+    band.visible = !!room && room.floor > 0;
+    if (room && room.floor > 0) {
+      const h = floorHeight(b);
+      band.geometry.dispose();
+      band.geometry = prism(offset(b.footprint, 0.35), (room.floor - 1) * h + 0.2, room.floor * h - 0.2);
+    }
+    const size = Math.max(...b.footprint.map((p) => Math.hypot(p[0] - b.center[0], p[1] - b.center[1])));
+    orbit.fly(toWorld(b.center, buildingHeight(b) / 2), size * (camera.aspect < 0.9 ? 5.2 : 3.4) + 30, orbit.azimuth(), 0.55);
+  };
+  const home = () => { selected = undefined; band.visible = false; orbit.home(); };
+  const panel = new Panel(campus, choose, home);
+  const labels = new Labels(document.getElementById('labels')!, campus.buildings, choose);
+  document.getElementById('home')!.onclick = () => { panel.list(); home(); };
+
+  // 點建築；拖曳不算點選
+  let down = [0, 0];
+  const ray = new THREE.Raycaster();
+  canvas.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
+  canvas.addEventListener('pointerup', (e) => {
+    if (Math.hypot(e.clientX - down[0]!, e.clientY - down[1]!) > 6) return;
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
+    const hit = ray.intersectObjects(models.map((m) => m.body))[0];
+    const b = campus.buildings.find((x) => x.id === hit?.object.userData.id);
+    if (b) choose(b);
+  });
+
+  // 季節與時段
+  const segment = <T extends string>(id: string, values: T[], current: () => T, set: (v: T) => void) => {
+    const root = document.getElementById(id)!;
+    const paint = () => root.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === current())));
+    root.append(...values.map((v) => { const b = document.createElement('button'); b.textContent = v; b.onclick = () => { set(v); paint(); }; return b; }));
+    paint();
+  };
+  const night = () => document.body.classList.toggle('night', light.slot === '夜晚');
+  segment<Season>('season', Object.keys(SEASONS) as Season[], () => light.season, (v) => light.set(v, light.slot));
+  segment<Slot>('slot', SLOTS, () => light.slot, (v) => { light.set(light.season, v); night(); });
+
+  const resize = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w < h ? 52 : 46;
+    camera.updateProjectionMatrix();
+    dirty = true;
+  };
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  orbit.home(0);
+
+  // 畫面沒有變化就不重畫，手機較省電
+  let last = performance.now();
+  const frame = (now: number) => {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const lit = light.update(dt), moved = orbit.update(dt);
+    if (!(dirty || lit || moved)) return;
+    dirty = false;
+    renderer.render(scene, camera);
+    labels.place(camera, stage.clientWidth, stage.clientHeight, selected?.id);
+  };
+  requestAnimationFrame(frame);
+  document.body.classList.add('ready');
+  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { light, orbit, renderer, night } });
+}
+
+start().catch((e: unknown) => {
+  console.error(e);
+  document.getElementById('error')!.hidden = false;
+});

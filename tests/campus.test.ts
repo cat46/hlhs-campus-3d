@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { pending, search, type Campus } from '../src/data/campus.ts';
+import { sunPosition, slotHour, taiwanTime } from '../src/light/sun.ts';
+
+const campus: Campus = JSON.parse(readFileSync(new URL('../public/data/campus.json', import.meta.url), 'utf8'));
+const deg = (r: number) => (r * 180) / Math.PI;
+
+test('資料完整：編號不重複、輪廓可用、樓層合理', () => {
+  assert.equal(new Set(campus.buildings.map((b) => b.id)).size, campus.buildings.length);
+  for (const b of campus.buildings) {
+    assert.ok(b.footprint.length >= 3 && b.footprint.flat().every(Number.isFinite), b.name);
+    assert.ok(b.floors.value >= 1, b.name);
+    for (const r of b.rooms.value) assert.ok(r.floor === -1 || (r.floor >= 1 && r.floor <= b.floors.value), `${b.name} ${r.name}`);
+  }
+});
+test('標成已核實的資料必須有值和來源', () => {
+  for (const b of campus.buildings) for (const f of [b.floors, b.floorHeight, b.entrances, b.stairs, b.rooms])
+    if (f.verified) assert.ok(f.value !== null && f.source, b.name);
+});
+test('宿舍不公開內部用途', () => {
+  for (const b of campus.buildings) if (b.zone === 'dorm') assert.equal(b.rooms.value.length, 0, b.name);
+});
+test('搜尋：203 是班級，在信義樓 1 樓', () => {
+  const [hit] = search(campus, '203');
+  assert.equal(hit?.building.name, '信義樓');
+  assert.equal(hit?.room?.floor, 1);
+  assert.equal(search(campus, '教務處')[0]?.building.name, '忠孝樓');
+});
+test('缺少的樓高會列入待確認', () => {
+  assert.ok(pending(campus).find((g) => g.title === '樓層高度')?.items.includes('忠孝樓'));
+});
+test('太陽位置：夏至接近天頂、冬至約 42.6 度、早晨在東、黃昏在西', () => {
+  const { lat, lon } = campus.meta.location;
+  const at = (m: number, h: number) => sunPosition(taiwanTime(2026, m, 21, h), lat, lon);
+  assert.ok(Math.abs(deg(at(6, slotHour('夏', '正午', lat, lon, 2026)).altitude) - 89.4) < 0.7);
+  assert.ok(Math.abs(deg(at(12, slotHour('冬', '正午', lat, lon, 2026)).altitude) - 42.6) < 0.7);
+  assert.ok(Math.abs(deg(at(12, 8).azimuth) - 122) < 6);
+  assert.ok(Math.abs(slotHour('冬', '黃昏', lat, lon, 2026) + 35 / 60 - 17.2) < 0.15);
+});

@@ -1,0 +1,5 @@
+node_modules
+dist
+tests/shots
+# 照片、平面圖、竣工圖原檔不公開
+reference

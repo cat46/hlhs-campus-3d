@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國立花蓮高級中學 3D 校園導覽</title>
+<meta name="description" content="國立花蓮高級中學 3D 校園導覽，可搜尋處室與教室位置，查看四季光影。">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" aria-label="3D 校園模型。拖曳旋轉，滾輪或雙指縮放"></canvas>
+  <div id="labels"></div>
+  <header><h1>花蓮高中校園導覽</h1><p>建置中，建築為示意量體</p></header>
+  <p id="error" role="alert" hidden>無法顯示 3D 校園。請重新整理，或改用較新的瀏覽器。</p>
+  <div id="light"><div id="season" role="group" aria-label="季節"></div><div id="slot" role="group" aria-label="時段"></div><button id="home">回到全校</button></div>
+</main>
+<aside id="panel">
+  <section id="browse">
+    <label for="q">找處室、教室或班級</label>
+    <input id="q" type="search" autocomplete="off" placeholder="例如：教務處、203">
+    <ul id="results"></ul>
+    <p id="none" hidden>找不到。試試處室全名，或三位數的班級。</p>
+  </section>
+  <section id="card" hidden>
+    <button id="back">返回</button>
+    <h2 id="name"></h2><p id="en" lang="en"></p>
+    <p id="found"></p>
+    <ul id="floors"></ul>
+    <p id="status"></p>
+  </section>
+  <footer><button id="todo">待確認清單</button><p>教室資料為 115 學年度，尚未核實。建築輪廓 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 貢獻者</a></p></footer>
+</aside>
+<dialog id="pending" aria-labelledby="pt"><h2 id="pt" tabindex="-1" autofocus>待確認清單</h2><div id="pendingList"></div><button id="close">關閉</button></dialog>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

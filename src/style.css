@@ -1,0 +1,56 @@
+:root { --ink: #2b3032; --soft: #5d6463; --paper: #f7f5ef; --line: #d5d1c5; --seal: #b23a27; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 340px; overflow: hidden; background: var(--paper); color: var(--ink); font: 16px/1.6 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+[hidden] { display: none !important; }
+button, input { font: inherit; color: inherit; }
+button { min-height: 44px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); cursor: pointer; }
+:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
+#stage { position: relative; overflow: hidden; background: #e6ebe6; }
+#view { display: block; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity .5s; }
+.ready #view { opacity: 1; }
+header { position: absolute; left: 24px; top: 18px; pointer-events: none; }
+h1, h2 { font-family: 'LXGW WenKai TC', 'Noto Serif TC', serif; font-weight: 700; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(26px, 3.4vw, 42px); }
+header p { margin: 4px 0 0; font-size: 14px; }
+header, header p { transition: color .8s; }
+.night header { color: #f2efe6; }
+#error { position: absolute; inset: 40% 24px auto; text-align: center; }
+#labels button { position: absolute; left: 0; top: 0; min-height: 30px; padding: 1px 10px; border: 0; border-bottom: 3px solid var(--c); border-radius: 2px; font-size: 14px; white-space: nowrap; background: #fbfaf6; box-shadow: 0 1px 4px #0003; }
+#labels button.on { background: var(--ink); color: var(--paper); }
+#light { position: absolute; left: 24px; right: 24px; bottom: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+#season, #slot { display: flex; }
+#season button, #slot button { border-radius: 0; padding-inline: 13px; }
+#season button + button, #slot button + button { border-left: 0; }
+[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#home { margin-left: auto; }
+#panel { overflow-y: auto; padding: 20px; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+label { font-weight: 700; }
+input { width: 100%; min-height: 48px; margin-top: 6px; padding: 6px 12px; border: 1px solid var(--soft); border-radius: 4px; background: #fff; }
+ul { list-style: none; margin: 12px 0; padding: 0; }
+#results button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 8px 4px; }
+#results strong::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 9px; background: var(--c); }
+#results span { color: var(--soft); font-size: 15px; flex: none; }
+h2 { font-size: 32px; margin-top: 18px; }
+#en, #status, footer { color: var(--soft); font-size: 14px; }
+#en { margin: 2px 0 12px; }
+#found { font-size: 19px; font-weight: 700; color: var(--seal); margin: 0 0 8px; }
+#floors li { display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 9px 6px; border-bottom: 1px solid var(--line); }
+#floors .on { background: #f0dcd3; }
+footer { margin-top: auto; padding-top: 16px; }
+footer p { margin: 10px 0 0; }
+a { color: inherit; }
+dialog { width: min(620px, calc(100vw - 32px)); max-height: 82vh; border: 0; border-radius: 6px; padding: 24px; background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: #1c2224a6; }
+dialog h2 { margin: 0 0 8px; outline: none; }
+dialog h3 { margin: 16px 0 2px; font-size: 17px; }
+dialog p { margin: 0; }
+#close { margin-top: 20px; }
+@media (max-width: 760px) {
+  body { grid-template: minmax(0, 58fr) minmax(0, 42fr) / minmax(0, 1fr); }
+  #panel { border-left: 0; border-top: 1px solid var(--line); padding: 14px 16px; }
+  header { left: 16px; top: 12px; }
+  #light { left: 12px; right: 12px; bottom: 12px; gap: 6px; }
+  #season button, #slot button { padding-inline: 10px; }
+  h2 { font-size: 26px; margin-top: 12px; }
+}

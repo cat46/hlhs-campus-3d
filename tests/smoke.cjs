@@ -1,0 +1,50 @@
+// 實際開啟建置後的網頁，檢查電腦與手機。先執行 npm run build，並需自備 playwright。
+// 用法：node tests/smoke.cjs [d|m]
+const { chromium, devices } = require('playwright');
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const only = process.argv[2];
+
+async function run(kind) {
+  const port = 4200 + (process.pid % 700) + (kind === 'd' ? 0 : 1000);
+  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', port, '--strictPort'], { stdio: 'ignore' });
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const problems = [];
+  try {
+    const page = await (await browser.newContext(kind === 'd' ? { viewport: { width: 1280, height: 760 } } : { ...devices['Pixel 7'], deviceScaleFactor: 1 })).newPage();
+    let bytes = 0;
+    page.on('pageerror', (e) => problems.push(e.message));
+    page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/ERR_|GPU stall|GL Driver/.test(m.text())) problems.push(m.text()); });
+    page.on('response', async (r) => { if (r.url().includes('localhost')) bytes += (await r.body().catch(() => '')).length; });
+    // 先等伺服器就緒再開網頁
+    for (let i = 0; i < 40; i++) { if (await fetch(`http://localhost:${port}/`).then((r) => r.ok, () => false)) break; await page.waitForTimeout(200); }
+    await page.goto(`http://localhost:${port}/#debug`);
+    await page.waitForSelector('body.ready', { state: 'attached', timeout: 25000 });
+    fs.mkdirSync('tests/shots', { recursive: true });
+    const shot = async (n) => { await page.waitForTimeout(700); await page.screenshot({ path: `tests/shots/${kind}-${n}.png` }); };
+    const light = (s, t) => page.evaluate(([s, t]) => { const d = window.campusDebug; d.light.set(s, t, true); d.night(); d.orbit.controls.dispatchEvent({ type: 'change' }); }, [s, t]);
+    await shot('home');
+    for (const [s, t] of [['夏', '正午'], ['秋', '黃昏'], ['冬', '夜晚']]) { await light(s, t); await shot(`${s}${t}`); }
+    await light('春', '早晨');
+    // 過渡結束後應停止重畫與重算陰影
+    await page.locator('#slot button', { hasText: '正午' }).click();
+    const frames = () => page.evaluate(() => window.campusDebug.renderer.info.render.frame);
+    let still = false;
+    for (let i = 0, a = await frames(); i < 14 && !still; i++) { await page.waitForTimeout(700); const b = await frames(); still = a === b; a = b; }
+    if (!still) problems.push('靜止時仍在重畫');
+    await page.fill('#q', '203');
+    await page.locator('#results button').first().click();
+    await page.waitForTimeout(3500);
+    const found = await page.textContent('#found');
+    if (found !== '203 班教室在 1 樓') problems.push(`搜尋結果不對：${found}`);
+    await shot('203');
+    await page.click('#home');
+    await page.click('#todo');
+    await shot('pending');
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (over > 0) problems.push(`橫向溢出 ${over}px`);
+    console.log(kind, '未壓縮載入', (bytes / 1e6).toFixed(2), 'MB', problems.length ? problems : '沒有錯誤');
+  } finally { await browser.close(); server.kill(); }
+  return problems.length;
+}
+(async () => { let bad = 0; for (const k of only ? [only] : ['d', 'm']) bad += await run(k); process.exit(bad ? 1 : 0); })();

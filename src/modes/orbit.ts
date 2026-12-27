@@ -1,0 +1,51 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/** 鳥瞰環繞。飛行途中只要使用者一操作就立刻交還控制。 */
+export class OrbitMode {
+  readonly controls: OrbitControls;
+  private flight: { t: number; secs: number; p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3 } | null = null;
+  private still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  constructor(private camera: THREE.PerspectiveCamera, dom: HTMLElement, private changed: () => void) {
+    const c = (this.controls = new OrbitControls(camera, dom));
+    c.enableDamping = true;
+    c.dampingFactor = 0.09;
+    c.minDistance = 25;
+    c.maxDistance = 620;
+    c.maxPolarAngle = 1.5;
+    c.zoomToCursor = true;
+    c.addEventListener('start', () => (this.flight = null));
+    c.addEventListener('change', changed);
+  }
+
+  fly(target: THREE.Vector3, distance: number, azimuth: number, pitch: number, secs = 1.4) {
+    const p1 = target.clone().add(new THREE.Vector3(Math.sin(azimuth) * Math.cos(pitch), Math.sin(pitch), Math.cos(azimuth) * Math.cos(pitch)).multiplyScalar(distance));
+    if (this.still || secs === 0) {
+      this.camera.position.copy(p1);
+      this.controls.target.copy(target);
+      this.controls.update();
+    } else this.flight = { t: 0, secs, p0: this.camera.position.clone(), p1, t0: this.controls.target.clone(), t1: target.clone() };
+    this.changed();
+  }
+
+  home(secs = 1.4) {
+    const tall = this.camera.aspect < 0.9;
+    // 由海側朝西望，遠景是淡墨山影
+    this.fly(new THREE.Vector3(tall ? -20 : -28, 0, tall ? 10 : 6), tall ? 330 : 250, 1.02, tall ? 0.42 : 0.36, secs);
+  }
+
+  azimuth = () => this.controls.getAzimuthalAngle();
+
+  update(dt: number): boolean {
+    const f = this.flight;
+    if (f) {
+      f.t = Math.min(1, f.t + dt / f.secs);
+      const k = f.t * f.t * (3 - 2 * f.t);
+      this.camera.position.lerpVectors(f.p0, f.p1, k);
+      this.controls.target.lerpVectors(f.t0, f.t1, k);
+      if (f.t === 1) this.flight = null;
+    }
+    return this.controls.update() || !!f;
+  }
+}

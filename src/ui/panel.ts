@@ -1,0 +1,60 @@
+import { floorLabel, pending, roomLabel, search, type Building, type Campus, type Room } from '../data/campus.ts';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+
+export class Panel {
+  constructor(private campus: Campus, private choose: (b: Building, room?: Room) => void, private home: () => void) {
+    const q = $<HTMLInputElement>('q');
+    q.oninput = () => this.list();
+    q.onkeydown = (e) => { if (e.key === 'Enter') $('results').querySelector('button')?.click(); };
+    $('back').onclick = () => { this.list(); this.home(); };
+    const box = $<HTMLDialogElement>('pending');
+    $('todo').onclick = () => { box.showModal(); box.scrollTop = 0; };
+    $('close').onclick = () => box.close();
+    $('pendingList').replaceChildren(...pending(campus).map((g) => {
+      const d = el('section');
+      d.append(el('h3', `${g.title}（${g.items.length}）`), el('p', g.items.join('、')));
+      return d;
+    }));
+    this.list();
+  }
+
+  list() {
+    const q = $<HTMLInputElement>('q').value, hits = search(this.campus, q);
+    $('card').hidden = true;
+    $('browse').hidden = false;
+    $('results').replaceChildren(...hits.map(({ building: b, room }) => {
+      const li = el('li'), go = el('button');
+      go.style.setProperty('--c', b.color);
+      go.append(el('strong', room ? roomLabel(room) : b.name), el('span', room ? `${b.name} ${floorLabel(room.floor)}` : `${b.floors.value} 層`));
+      go.onclick = () => this.choose(b, room);
+      li.append(go);
+      return li;
+    }));
+    $('none').hidden = hits.length > 0;
+  }
+
+  show(b: Building, room?: Room) {
+    $('browse').hidden = true;
+    $('card').hidden = false;
+    $('name').textContent = b.name;
+    $('en').textContent = b.nameEn ?? '';
+    $('found').textContent = room ? `${roomLabel(room)}在 ${floorLabel(room.floor)}` : '';
+    $('found').hidden = !room;
+    const floors = [...new Set([...Array.from({ length: b.floors.value }, (_, i) => i + 1), ...b.rooms.value.map((r) => r.floor)])].sort((x, y) => y - x);
+    $('floors').replaceChildren(...floors.map((f) => {
+      const li = el('li', '', room?.floor === f ? 'on' : ''), rooms = b.rooms.value.filter((r) => r.floor === f);
+      li.append(el('b', floorLabel(f)), el('span', rooms.map(roomLabel).join('、') || (b.zone === 'campus' ? '待確認' : '不公開')));
+      return li;
+    }));
+    const missing = [b.floorHeight.value === null && '樓高', b.entrances.value === null && '出入口', b.stairs.value === null && '樓梯', '外觀'].filter(Boolean);
+    $('status').textContent = `${missing.join('、')}待確認，目前為示意量體。`;
+    $('panel').scrollTop = 0;
+  }
+}
