@@ -7,6 +7,7 @@ import { OrbitMode } from './modes/orbit.ts';
 import { Labels } from './ui/labels.ts';
 import { Panel } from './ui/panel.ts';
 import { buildBackdrop } from './world/backdrop.ts';
+import { buildGarden } from './world/garden.ts';
 import { buildMass } from './world/buildings.ts';
 import { offset, prism, toWorld } from './world/shapes.ts';
 import { buildSite } from './world/site.ts';
@@ -23,7 +24,7 @@ async function start() {
   const light = new Daylight(renderer, scene, campus.meta.location, 330, mobile);
   scene.add(buildBackdrop(light.high, light.low), buildSite(campus));
   const models = campus.buildings.map(buildMass);
-  scene.add(...models.map((m) => m.group));
+  scene.add(...models.map((m) => m.group), ...campus.buildings.flatMap((b) => (b.detail ? [buildGarden(b, b.detail)] : [])));
 
   // 選取樓層的標示帶
   const band = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#c8452f', transparent: true, opacity: 0.78 }));
@@ -42,10 +43,17 @@ async function start() {
       band.geometry = prism(offset(b.footprint, 0.35), (room.floor - 1) * h + 0.2, room.floor * h - 0.2);
     }
     const size = Math.max(...b.footprint.map((p) => Math.hypot(p[0] - b.center[0], p[1] - b.center[1])));
+    light.focus(b.center[0], -b.center[1], 75);
+    if (b.detail && !room) return view(b, 1);
     orbit.fly(toWorld(b.center, buildingHeight(b) / 2), size * (camera.aspect < 0.9 ? 5.2 : 3.4) + 30, orbit.azimuth(), 0.55);
   };
-  const home = () => { selected = undefined; band.visible = false; orbit.home(); };
-  const panel = new Panel(campus, choose, home);
+  const view = (b: Building, index: number) => {
+    const g = models.find((m) => m.building === b)!.group, v = b.detail!.views[index]!;
+    g.updateMatrixWorld();
+    orbit.go(g.localToWorld(new THREE.Vector3(v.eye[0], v.eye[2], v.eye[1])), g.localToWorld(new THREE.Vector3(v.look[0], v.look[2], v.look[1])));
+  };
+  const home = () => { selected = undefined; band.visible = false; light.focus(0, 0, 330); orbit.home(); };
+  const panel = new Panel(campus, choose, home, (b, i) => view(b, i));
   const labels = new Labels(document.getElementById('labels')!, campus.buildings, choose);
   document.getElementById('home')!.onclick = () => { panel.list(); home(); };
 
@@ -57,7 +65,7 @@ async function start() {
     if (Math.hypot(e.clientX - down[0]!, e.clientY - down[1]!) > 6) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
-    const hit = ray.intersectObjects(models.map((m) => m.body))[0];
+    const hit = ray.intersectObjects(models.map((m) => m.body), true)[0];
     const b = campus.buildings.find((x) => x.id === hit?.object.userData.id);
     if (b) choose(b);
   });
@@ -73,6 +81,7 @@ async function start() {
   segment<Season>('season', Object.keys(SEASONS) as Season[], () => light.season, (v) => light.set(v, light.slot));
   segment<Slot>('slot', SLOTS, () => light.slot, (v) => { light.set(light.season, v); night(); });
 
+  let ao: ReturnType<typeof import('./light/ao.ts').createAO> | undefined;
   const resize = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
@@ -80,11 +89,18 @@ async function start() {
     camera.aspect = w / h;
     camera.fov = w < h ? 52 : 46;
     camera.updateProjectionMatrix();
+    ao?.size(w, h, renderer.getPixelRatio());
     dirty = true;
   };
   new ResizeObserver(resize).observe(stage);
   resize();
   orbit.home(0);
+
+  if (!mobile) void import('./light/ao.ts').then((m) => { ao = m.createAO(renderer, scene, camera); resize(); });
+
+  // 細部等級改變時，陰影也要跟著重算
+  const lods = models.map((m) => m.group).filter((g): g is THREE.LOD => g instanceof THREE.LOD);
+  let levels = '';
 
   // 畫面沒有變化就不重畫，手機較省電
   let last = performance.now();
@@ -95,12 +111,17 @@ async function start() {
     const lit = light.update(dt), moved = orbit.update(dt);
     if (!(dirty || lit || moved)) return;
     dirty = false;
-    renderer.render(scene, camera);
+    camera.near = THREE.MathUtils.clamp(camera.position.y / 30, 0.15, 2);
+    camera.updateProjectionMatrix();
+    for (const l of lods) l.update(camera);
+    const seen = lods.map((l) => l.getCurrentLevel()).join();
+    if (seen !== levels) { levels = seen; renderer.shadowMap.needsUpdate = true; }
+    if (ao) ao.render(); else renderer.render(scene, camera);
     labels.place(camera, stage.clientWidth, stage.clientHeight, selected?.id);
   };
   requestAnimationFrame(frame);
   document.body.classList.add('ready');
-  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { light, orbit, renderer, night } });
+  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { light, orbit, renderer, night, scene, camera, view: (i: number) => { const b = campus.buildings.find((x) => x.detail)!; choose(b); view(b, i); } } });
 }
 
 start().catch((e: unknown) => {

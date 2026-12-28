@@ -11,7 +11,7 @@ export class OrbitMode {
     const c = (this.controls = new OrbitControls(camera, dom));
     c.enableDamping = true;
     c.dampingFactor = 0.09;
-    c.minDistance = 25;
+    c.minDistance = 3;
     c.maxDistance = 620;
     c.maxPolarAngle = 1.5;
     c.zoomToCursor = true;
@@ -21,6 +21,10 @@ export class OrbitMode {
 
   fly(target: THREE.Vector3, distance: number, azimuth: number, pitch: number, secs = 1.4) {
     const p1 = target.clone().add(new THREE.Vector3(Math.sin(azimuth) * Math.cos(pitch), Math.sin(pitch), Math.cos(azimuth) * Math.cos(pitch)).multiplyScalar(distance));
+    this.go(p1, target, secs);
+  }
+
+  go(p1: THREE.Vector3, target: THREE.Vector3, secs = 1.4) {
     if (this.still || secs === 0) {
       this.camera.position.copy(p1);
       this.controls.target.copy(target);

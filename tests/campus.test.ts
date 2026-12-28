@@ -39,3 +39,9 @@ test('太陽位置：夏至接近天頂、冬至約 42.6 度、早晨在東、�
   assert.ok(Math.abs(deg(at(12, 8).azimuth) - 122) < 6);
   assert.ok(Math.abs(slotHour('冬', '黃昏', lat, lon, 2026) + 35 / 60 - 17.2) < 0.15);
 });
+
+test('牆面開口互相重疊時會被擋下', async () => {
+  const { panel } = await import('../src/world/kit.ts');
+  assert.throws(() => panel(10, 3, 0.2, [{ x: 1, y: 1, w: 2, h: 1 }, { x: 2.5, y: 1, w: 2, h: 1 }]));
+  assert.doesNotThrow(() => panel(10, 3, 0.2, [{ x: 1, y: 1, w: 2, h: 1 }, { x: 3.5, y: 1, w: 2, h: 1 }]));
+});

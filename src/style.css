@@ -35,6 +35,7 @@ h2 { font-size: 32px; margin-top: 18px; }
 #en, #status, footer { color: var(--soft); font-size: 14px; }
 #en { margin: 2px 0 12px; }
 #found { font-size: 19px; font-weight: 700; color: var(--seal); margin: 0 0 8px; }
+#views { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 #floors li { display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 9px 6px; border-bottom: 1px solid var(--line); }
 #floors .on { background: #f0dcd3; }
 footer { margin-top: auto; padding-top: 16px; }

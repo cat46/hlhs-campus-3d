@@ -9,7 +9,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') 
 }
 
 export class Panel {
-  constructor(private campus: Campus, private choose: (b: Building, room?: Room) => void, private home: () => void) {
+  constructor(private campus: Campus, private choose: (b: Building, room?: Room) => void, private home: () => void, private view: (b: Building, index: number) => void) {
     const q = $<HTMLInputElement>('q');
     q.oninput = () => this.list();
     q.onkeydown = (e) => { if (e.key === 'Enter') $('results').querySelector('button')?.click(); };
@@ -53,8 +53,10 @@ export class Panel {
       li.append(el('b', floorLabel(f)), el('span', rooms.map(roomLabel).join('、') || (b.zone === 'campus' ? '待確認' : '不公開')));
       return li;
     }));
-    const missing = [b.floorHeight.value === null && '樓高', b.entrances.value === null && '出入口', b.stairs.value === null && '樓梯', '外觀'].filter(Boolean);
-    $('status').textContent = `${missing.join('、')}待確認，目前為示意量體。`;
+    $('views').hidden = !b.detail;
+    $('views').replaceChildren(...(b.detail?.views ?? []).map((v, i) => { const n = el('button', v.name); n.onclick = () => this.view(b, i); return n; }));
+    const missing = [b.floorHeight.value === null && '樓高', b.entrances.value === null && '出入口', b.stairs.value === null && '樓梯', !b.detail && '外觀'].filter(Boolean);
+    $('status').textContent = b.detail ? '依校方照片與實測尺寸建模。未量測的尺寸為照片推估，列在待確認清單。' : `${missing.join('、')}待確認，目前為示意量體。`;
     $('panel').scrollTop = 0;
   }
 }

@@ -3,10 +3,10 @@ import { SEASONS, slotHour, sunPosition, taiwanTime, type Season, type Slot } fr
 
 interface Look { sun: string; sunPower: number; sky: string; ground: string; skyPower: number; high: string; low: string }
 const LOOKS: Record<Slot, Look> = {
-  早晨: { sun: '#fff0dc', sunPower: 2.7, sky: '#e6edf6', ground: '#d6d4d0', skyPower: 2.1, high: '#b9ccd6', low: '#efefec' },
-  正午: { sun: '#fff8ea', sunPower: 2.2, sky: '#e6eef4', ground: '#d2cec6', skyPower: 1.8, high: '#9dbdcb', low: '#e9eeec' },
-  黃昏: { sun: '#ffc08c', sunPower: 3.2, sky: '#d9d6e6', ground: '#c4b8b4', skyPower: 2.1, high: '#97a5bb', low: '#f1dccb' },
-  夜晚: { sun: '#a9bfe6', sunPower: 0.9, sky: '#8598b8', ground: '#545d70', skyPower: 1.25, high: '#1f2b3d', low: '#53647b' },
+  早晨: { sun: '#fff0dc', sunPower: 2.2, sky: '#e6edf6', ground: '#dcdad5', skyPower: 2.6, high: '#b9ccd6', low: '#efefec' },
+  正午: { sun: '#fff8ea', sunPower: 1.8, sky: '#e6eef4', ground: '#dedad2', skyPower: 2.35, high: '#9dbdcb', low: '#e9eeec' },
+  黃昏: { sun: '#ffc08c', sunPower: 2.9, sky: '#d9d6e6', ground: '#cdc3be', skyPower: 2.4, high: '#97a5bb', low: '#f1dccb' },
+  夜晚: { sun: '#a9bfe6', sunPower: 0.9, sky: '#8598b8', ground: '#545d70', skyPower: 1.7, high: '#1f2b3d', low: '#53647b' },
 };
 const TINT: Record<Season, string> = { 春: '#fbfdf9', 夏: '#ffffff', 秋: '#fffaf2', 冬: '#f3f7fc' };
 
@@ -32,9 +32,9 @@ export class Daylight {
     Object.assign(s.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius, near: 10, far: radius * 4 });
     // 偏移量隨每格陰影大小調整，避免條紋，也不讓陰影脫離牆腳
     const texel = (radius * 2) / s.shadow.mapSize.x;
-    s.shadow.normalBias = texel * 1.4;
+    s.shadow.normalBias = texel * 2.4;
     s.shadow.bias = -0.0002;
-    this.radius = radius;
+    this.radius = this.full = radius;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
@@ -44,6 +44,20 @@ export class Daylight {
     this.apply(this.now);
   }
   private radius: number;
+  private full: number;
+
+  /** 近看時把陰影範圍縮到附近，欄杆與窗框才有清楚的影子 */
+  focus(x: number, z: number, radius: number) {
+    const s = this.sun, half = Math.min(radius, this.full);
+    if (s.target.position.x === x && s.target.position.z === z && this.radius === half) return;
+    this.radius = half;
+    s.target.position.set(x, 0, z);
+    s.target.updateMatrixWorld();
+    Object.assign(s.shadow.camera, { left: -half, right: half, top: half, bottom: -half, far: half * 4 });
+    s.shadow.camera.updateProjectionMatrix();
+    s.shadow.normalBias = ((half * 2) / s.shadow.mapSize.x) * 2.4;
+    this.apply(this.now);
+  }
 
   private state(): State {
     const [m, d] = SEASONS[this.season], { lat, lon } = this.at, year = new Date().getFullYear();
@@ -83,7 +97,8 @@ export class Daylight {
 
   private apply(s: State) {
     const d = this.radius * 2, h = Math.cos(s.alt) * d;
-    this.sun.position.set(Math.sin(s.az) * h, Math.sin(s.alt) * d, -Math.cos(s.az) * h);
+    const c = this.sun.target.position;
+    this.sun.position.set(c.x + Math.sin(s.az) * h, Math.sin(s.alt) * d, c.z - Math.cos(s.az) * h);
     this.sun.color.copy(s.look.sun);
     this.sun.intensity = s.sunPower;
     this.sky.color.copy(s.look.sky);

@@ -2,18 +2,20 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildingHeight, floorHeight, type Building } from '../data/campus.ts';
 import { offset, prism } from './shapes.ts';
+import { buildZhongxiao } from './zhongxiao.ts';
 
 const wall = new THREE.MeshStandardMaterial({ color: '#efede8', roughness: 0.92 });
 const roof = new THREE.MeshStandardMaterial({ color: '#dddad2', roughness: 1 });
 const seam = new THREE.MeshStandardMaterial({ color: '#b9b7b1', roughness: 1 });
 
-export interface BuildingModel { building: Building; group: THREE.Group; body: THREE.Mesh; accent: THREE.MeshStandardMaterial }
+export interface BuildingModel { building: Building; group: THREE.Object3D; body: THREE.Object3D }
 
 /**
  * 量體模型：只用已知的輪廓與樓層數，樓層間留一道淺縫。
  * 走廊、欄杆、窗框與樓梯要等立面照片與尺寸，不在這裡編造。
  */
 export function buildMass(b: Building): BuildingModel {
+  if (b.detail) { const { lod, far } = buildZhongxiao(b, b.detail); return { building: b, group: lod, body: far }; }
   const group = new THREE.Group(), h = floorHeight(b), top = buildingHeight(b), gap = 0.18;
   const inner = offset(b.footprint, -0.14);
   const slabs = Array.from({ length: b.floors.value }, (_, i) => prism(b.footprint, i * h + (i ? gap / 2 : 0), (i + 1) * h - gap / 2));
@@ -24,5 +26,5 @@ export function buildMass(b: Building): BuildingModel {
   // 代表色只出現在女兒牆，屋面維持淺色
   const deck = new THREE.Mesh(prism(offset(b.footprint, -0.55), top, top + 0.6), roof);
   for (const m of [body, core, cap, deck]) { m.castShadow = m.receiveShadow = true; m.userData.id = b.id; group.add(m); }
-  return { building: b, group, body, accent };
+  return { building: b, group, body };
 }
