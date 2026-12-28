@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import './style.css';
 import { buildingHeight, floorHeight, loadCampus, type Building, type Room } from './data/campus.ts';
-import { Daylight } from './light/daylight.ts';
+import { Daylight, WEATHERS, type Weather } from './light/daylight.ts';
+import { Rain } from './light/rain.ts';
 import { SEASONS, SLOTS, type Season, type Slot } from './light/sun.ts';
 import { OrbitMode } from './modes/orbit.ts';
 import { Labels } from './ui/labels.ts';
@@ -22,9 +23,12 @@ async function start() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 2, 5000);
   scene.fog = new THREE.Fog('#ffffff', 420, 1500);
   const light = new Daylight(renderer, scene, campus.meta.location, 330, mobile);
-  scene.add(buildBackdrop(light.high, light.low), buildSite(campus));
+  scene.add(buildBackdrop(light.high, light.low, light.cloud), buildSite(campus));
   const models = campus.buildings.map(buildMass);
   scene.add(...models.map((m) => m.group), ...campus.buildings.flatMap((b) => (b.detail ? [buildGarden(b, b.detail)] : [])));
+
+  const rain = new Rain(mobile);
+  scene.add(rain.mesh);
 
   // 選取樓層的標示帶
   const band = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#c8452f', transparent: true, opacity: 0.78 }));
@@ -81,6 +85,8 @@ async function start() {
   segment<Season>('season', Object.keys(SEASONS) as Season[], () => light.season, (v) => light.set(v, light.slot));
   segment<Slot>('slot', SLOTS, () => light.slot, (v) => { light.set(light.season, v); night(); });
 
+  segment<Weather>('weather', [...WEATHERS], () => light.weather, (v) => light.setWeather(v));
+
   let ao: ReturnType<typeof import('./light/ao.ts').createAO> | undefined;
   const resize = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -108,14 +114,15 @@ async function start() {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const lit = light.update(dt), moved = orbit.update(dt);
-    if (!(dirty || lit || moved)) return;
+    const lit = light.update(dt), moved = orbit.update(dt), raining = rain.tick(dt);
+    if (!(dirty || lit || moved || raining)) return;
     dirty = false;
     camera.near = THREE.MathUtils.clamp(camera.position.y / 30, 0.15, 2);
     camera.updateProjectionMatrix();
     for (const l of lods) l.update(camera);
     const seen = lods.map((l) => l.getCurrentLevel()).join();
-    if (seen !== levels) { levels = seen; renderer.shadowMap.needsUpdate = true; }
+    if (seen !== levels) { levels = seen; renderer.shadowMap.needsUpdate = rain.stale = true; }
+    rain.survey(renderer, scene, ...light.area());
     if (ao) ao.render(); else renderer.render(scene, camera);
     labels.place(camera, stage.clientWidth, stage.clientHeight, selected?.id);
   };

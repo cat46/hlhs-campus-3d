@@ -23,6 +23,11 @@ async function run(kind) {
     const light = (s, t) => page.evaluate(([s, t]) => { const d = window.campusDebug; d.light.set(s, t, true); d.night(); d.orbit.controls.dispatchEvent({ type: 'change' }); }, [s, t]);
     await shot('home');
     for (const [s, t] of [['夏', '正午'], ['秋', '黃昏'], ['冬', '夜晚']]) { await light(s, t); await shot(`${s}${t}`); }
+    await light('夏', '正午');
+    // 下雨時持續有雨絲，放晴後要停止重畫
+    for (const w of ['陰天', '下雨']) { await page.getByRole('button', { name: w, exact: true }).click(); await page.waitForTimeout(2500); await shot(w); }
+    if (!(await page.evaluate(() => window.campusDebug.scene.children.some((m) => m.material?.uniforms?.time?.value > 0)))) problems.push('雨沒有動');
+    await page.getByRole('button', { name: '晴天', exact: true }).click();
     await light('春', '早晨');
     // 過渡結束後應停止重畫與重算陰影
     await page.locator('#slot button', { hasText: '正午' }).click();

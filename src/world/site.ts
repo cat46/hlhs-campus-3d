@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Campus, Point } from '../data/campus.ts';
+import { rainable } from '../light/rain.ts';
 import { prism, ribbon } from './shapes.ts';
 
 /** 地坪：各層高度錯開至少 4 公分，遠看也不會閃爍 */
 export function buildSite({ site }: Campus) {
   const group = new THREE.Group();
   const lay = (color: string, geos: THREE.BufferGeometry[], cast = false) => {
-    const m = new THREE.Mesh(mergeGeometries(geos.map((g) => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribute('uv'); return n; }))!, new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+    const m = new THREE.Mesh(mergeGeometries(geos.map((g) => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribute('uv'); return n; }))!, rainable(new THREE.MeshStandardMaterial({ color, roughness: 1 })));
     m.receiveShadow = true;
     m.castShadow = cast;
     group.add(m);

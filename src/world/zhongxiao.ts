@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Building, Detail } from '../data/campus.ts';
+import { rainable } from '../light/rain.ts';
 import { boxes, haunch, Kit, type Hole } from './kit.ts';
 
 const std = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.93, vertexColors: true, ...extra });
@@ -15,9 +16,9 @@ export function buildZhongxiao(b: Building, d: Detail) {
   const back = size('rearLine'), line = back - size('roomDepth'), rail = line - corridor, col = rail - 0.2;
   const wing = size('wingLength'), pw = size('porticoWidth') / 2, front = col - size('porticoDepth'), top = 2 * F;
   const materials = {
-    white: std('#f0eee9'), tan: std('#dccbb0'), concrete: std('#c9c5bb'), terrazzo: std('#bdbbb4'), steel: std('#8b8379', { roughness: 0.55, metalness: 0.25 }),
+    white: std('#f0eee9'), tan: std('#dccbb0'), concrete: rainable(std('#c9c5bb')), terrazzo: rainable(std('#bdbbb4')), steel: std('#8b8379', { roughness: 0.55, metalness: 0.25 }),
     dark: std('#59605f'), glass: std('#7f9ba0', { roughness: 0.25 }), curtain: std('#a9c4c0', { roughness: 0.5 }), solar: std('#4b5a6b', { roughness: 0.35 }),
-    roof: std('#b9c4ab'), accent: std(b.color), sign: std('#4a4640'),
+    roof: rainable(std('#b9c4ab')), accent: std(b.color), sign: std('#4a4640'),
   };
 
   function make(fine: boolean) {

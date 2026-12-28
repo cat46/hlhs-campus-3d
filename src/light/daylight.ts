@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { wetness } from './rain.ts';
 import { SEASONS, slotHour, sunPosition, taiwanTime, type Season, type Slot } from './sun.ts';
 
 interface Look { sun: string; sunPower: number; sky: string; ground: string; skyPower: number; high: string; low: string }
@@ -10,7 +11,16 @@ const LOOKS: Record<Slot, Look> = {
 };
 const TINT: Record<Season, string> = { 春: '#fbfdf9', 夏: '#ffffff', 秋: '#fffaf2', 冬: '#f3f7fc' };
 
-interface State { alt: number; az: number; look: Record<'sun' | 'sky' | 'ground' | 'high' | 'low', THREE.Color>; sunPower: number; skyPower: number }
+export const WEATHERS = ['晴天', '陰天', '下雨'] as const;
+export type Weather = (typeof WEATHERS)[number];
+/** sun、sky 為光量倍率；grey 是褪色程度；fog 為起霧與看不見的距離（公尺） */
+const AIR: Record<Weather, { sun: number; sky: number; grey: number; dim: number; cloud: number; wet: number; fog: [number, number] }> = {
+  晴天: { sun: 1, sky: 1, grey: 0, dim: 1, cloud: 0, wet: 0, fog: [420, 1500] },
+  陰天: { sun: 0.14, sky: 1.12, grey: 0.75, dim: 0.9, cloud: 0.8, wet: 0, fog: [260, 1150] },
+  下雨: { sun: 0.03, sky: 1.18, grey: 0.85, dim: 0.78, cloud: 1, wet: 1, fog: [90, 720] },
+};
+
+interface State { alt: number; az: number; look: Record<'sun' | 'sky' | 'ground' | 'high' | 'low', THREE.Color>; sunPower: number; skyPower: number; cloud: number; wet: number; near: number; far: number }
 
 /** 太陽、天空環境光與霧。切換時平滑過渡；陰影只在光線改變時重算。 */
 export class Daylight {
@@ -20,6 +30,8 @@ export class Daylight {
   readonly low = new THREE.Color();
   season: Season = '春';
   slot: Slot = '早晨';
+  weather: Weather = '晴天';
+  readonly cloud = { value: 0 };
   private now: State;
   private from: State;
   private to: State;
@@ -46,6 +58,9 @@ export class Daylight {
   private radius: number;
   private full: number;
 
+  /** 目前照明範圍：中心 x、z 與半徑 */
+  area(): [number, number, number] { const p = this.sun.target.position; return [p.x, p.z, this.radius]; }
+
   /** 近看時把陰影範圍縮到附近，欄杆與窗框才有清楚的影子 */
   focus(x: number, z: number, radius: number) {
     const s = this.sun, half = Math.min(radius, this.full);
@@ -62,13 +77,23 @@ export class Daylight {
   private state(): State {
     const [m, d] = SEASONS[this.season], { lat, lon } = this.at, year = new Date().getFullYear();
     const pos = sunPosition(taiwanTime(year, m, d, slotHour(this.season, this.slot, lat, lon, year)), lat, lon);
-    const k = LOOKS[this.slot], tint = new THREE.Color(TINT[this.season]), c = (v: string) => new THREE.Color(v).multiply(tint);
+    const k = LOOKS[this.slot], air = AIR[this.weather], tint = new THREE.Color(TINT[this.season]);
+    const c = (v: string, dim = 1) => {
+      const x = new THREE.Color(v).multiply(tint), y = x.r * 0.3 + x.g * 0.59 + x.b * 0.11;
+      return x.lerp(new THREE.Color(y * 0.97, y, y * 1.03), air.grey).multiplyScalar(dim);
+    };
     // 夜晚改用固定的月光方向，太陽已在地平線下
     const night = this.slot === '夜晚';
     return {
-      alt: night ? 0.9 : pos.altitude, az: night ? 2.4 : pos.azimuth, sunPower: k.sunPower, skyPower: k.skyPower,
-      look: { sun: c(k.sun), sky: c(k.sky), ground: c(k.ground), high: c(k.high), low: c(k.low) },
+      alt: night ? 0.9 : pos.altitude, az: night ? 2.4 : pos.azimuth, sunPower: k.sunPower * air.sun, skyPower: k.skyPower * air.sky,
+      cloud: air.cloud, wet: air.wet, near: air.fog[0], far: air.fog[1],
+      look: { sun: c(k.sun), sky: c(k.sky), ground: c(k.ground), high: c(k.high, air.dim), low: c(k.low, air.dim) },
     };
+  }
+
+  setWeather(weather: Weather, instant = false) {
+    this.weather = weather;
+    this.set(this.season, this.slot, instant);
   }
 
   set(season: Season, slot: Slot, instant = false) {
@@ -89,6 +114,7 @@ export class Daylight {
     const color = (n: keyof State['look']) => a.look[n].clone().lerp(b.look[n], k);
     this.now = {
       alt: mix(a.alt, b.alt, k), az: a.az + turn * k, sunPower: mix(a.sunPower, b.sunPower, k), skyPower: mix(a.skyPower, b.skyPower, k),
+      cloud: mix(a.cloud, b.cloud, k), wet: mix(a.wet, b.wet, k), near: mix(a.near, b.near, k), far: mix(a.far, b.far, k),
       look: { sun: color('sun'), sky: color('sky'), ground: color('ground'), high: color('high'), low: color('low') },
     };
     this.apply(this.now);
@@ -106,7 +132,13 @@ export class Daylight {
     this.sky.intensity = s.skyPower;
     this.high.copy(s.look.high);
     this.low.copy(s.look.low);
-    this.scene.fog?.color.copy(s.look.low);
+    this.cloud.value = s.cloud;
+    wetness.wet.value = s.wet;
+    wetness.skyLow.value.copy(s.look.low);
+    const fog = this.scene.fog as THREE.Fog;
+    fog.color.copy(s.look.low);
+    fog.near = s.near;
+    fog.far = s.far;
     this.renderer.shadowMap.needsUpdate = true;
   }
 }

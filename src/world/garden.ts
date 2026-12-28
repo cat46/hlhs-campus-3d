@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import type { Building, Detail } from '../data/campus.ts';
+import { rainable } from '../light/rain.ts';
 import { Kit } from './kit.ts';
 
-const mat = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true });
+const mat = (color: string) => rainable(new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true }));
 
 /** 忠孝樓前庭與中庭。樹木與花圃位置依照片推估，見 campus.json。 */
 export function buildGarden(b: Building, d: Detail) {
