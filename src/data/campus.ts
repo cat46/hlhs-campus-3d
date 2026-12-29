@@ -29,7 +29,9 @@ export interface XinyiDetail extends DetailBase { kind: 'xinyi'; bays: number; s
 type Span4 = [x0: number, x1: number, z0: number, z1: number];
 /** box：前段 3 樓外挑方盒；wing：後棟；pavilion、backBox：入口側與路側外凸量體的 x 範圍 */
 export interface OldLibraryDetail extends DetailBase { kind: 'oldlibrary'; box: Span4; wing: Span4; pavilion: Point; backBox: Point; garden: Garden }
-export type Detail = ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
+/** brickEnd：西南端磚牆的 z 界線；westFin、eastRibs：兩端出挑牆板與壁柱的 z；tower：路側樓梯塔的 x 範圍 */
+export interface LibraryDetail extends DetailBase { kind: 'library'; brickEnd: number; westFin: number; eastRibs: [number, number, number]; tower: Point; garden: Garden }
+export type Detail = LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
 /** 忠孝、仁愛兩棟之間的庭院與前後庭；surfaces 依序鋪設 */
 export interface Garden { verified: boolean; source: string; surfaces: { kind: string; rect: Rect }[]; lines: Rect[]; beds: Rect[]; trees: Spot[]; shrubs: Spot[]; palms?: Spot[] }
 export interface Strip { width: number; line: Point[] }
@@ -94,7 +96,7 @@ const SIZE_NAMES: Record<string, string> = {
   porticoDepth: '門廊深度', porticoHeight: '門廊柱高', porticoCentre: '門廊中心偏移', wingLength: '端部樓梯間長度',
   clearHeight: '地板到天花板', corridorWidth: '中庭側走廊寬', seaCorridorWidth: '海側走道寬', depth: '建築深度', plinth: '1 樓地板高出地面', basementDepth: '地下室樓梯深度', hallWidth: '穿堂寬度', shortBay: '門廊旁短開間',
   endSouthWest: '西南端位置', endNorthEast: '東北端位置', linkWidth: '兩端連廊寬', sideStairWidth: '側樓梯寬', sideLandingWidth: '側樓梯平台長', sideLandingDepth: '側樓梯平台深',
-  drumRadius: '圓弧端半徑', drumStraight: '圓弧端直段長', endGap: '與信義樓間距', canopyHeight: '頂樓露台淨高', canopyReach: '弧形屋簷出挑', balconyDepth: '外挑陽台深', terraceDepth: '2 樓環狀平台寬', bridgeLength: '與仁愛樓連橋長', mosaicDepth: '磁磚量體外凸', grandStairWidth: '海側大階梯寬', courtLinkHeight: '忠孝樓往信義樓連廊起點高', courtLinkEnd: '忠孝樓往信義樓連廊終點高', parapetHeight: '女兒牆高', deckRise: '天橋平台高出 2 樓', boxHeight: '3 樓方盒高', overhang: '3 樓兩側外挑', arcadeDepth: '入口柱廊深', pavilionDepth: '入口上方外凸', towerReach: '樓梯塔外凸', towerRise: '樓梯塔高出女兒牆',
+  drumRadius: '圓弧端半徑', drumStraight: '圓弧端直段長', endGap: '與信義樓間距', canopyHeight: '頂樓露台淨高', canopyReach: '弧形屋簷出挑', balconyDepth: '外挑陽台深', terraceDepth: '2 樓環狀平台寬', bridgeLength: '與仁愛樓連橋長', mosaicDepth: '磁磚量體外凸', grandStairWidth: '海側大階梯寬', courtLinkHeight: '忠孝樓往信義樓連廊起點高', courtLinkEnd: '忠孝樓往信義樓連廊終點高', parapetHeight: '女兒牆高', deckRise: '天橋平台高出 2 樓', topHeight: '3 樓地板到屋簷', roofRise: '屋脊高出屋簷', eaveReach: '屋簷出挑', finReach: '兩端牆板出挑', boxHeight: '3 樓方盒高', overhang: '3 樓兩側外挑', arcadeDepth: '入口柱廊深', pavilionDepth: '入口上方外凸', towerReach: '樓梯塔外凸', towerRise: '樓梯塔高出女兒牆',
 };
 
 /** 由資料本身產生待確認清單，不另外維護一份 */

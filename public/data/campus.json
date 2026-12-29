@@ -20,15 +20,15 @@
    "nameEn": "Library & Information Building",
    "zone": "campus",
    "color": "#b9826b",
-   "center": [-10.8, 76.7],
-   "heading": 38.6,
+   "center": [-9.4, 77.2],
+   "heading": 37.5,
    "footprint": [
-    [-9.7, 99.0],
-    [10.3, 83.4],
-    [-11.1, 54.6],
-    [-32.9, 69.9]
+    [-29.8, 68.3],
+    [-6.1, 99.2],
+    [11.0, 86.1],
+    [-12.7, 55.2]
    ],
-   "floors": { "value": 3, "verified": false, "source": "115學年度教室配置圖" },
+   "floors": { "value": 3, "verified": false, "source": "115學年度教室配置圖；照片可見三層" },
    "floorHeight": { "value": null, "verified": false, "source": null },
    "entrances": { "value": null, "verified": false, "source": null },
    "stairs": { "value": null, "verified": false, "source": null },
@@ -57,8 +57,124 @@
     "script": null,
     "captions": []
    },
-   "footprintSource": "OpenStreetMap；東北端依照片退開車道，待確認",
-   "footprintVerified": false
+   "footprintSource": "OpenStreetMap 位置，長寬依照片比例推估，待確認",
+   "footprintVerified": false,
+   "detail": {
+    "kind": "library",
+    "origin": [-9.4, 77.2],
+    "brickEnd": -6.4,
+    "westFin": -0.5,
+    "eastRibs": [1.2, -0.9, -4.9],
+    "tower": [-11.8, -3.4],
+    "sizes": {
+     "clearHeight": { "value": 3.4, "verified": false, "source": "照片推估" },
+     "slab": { "value": 0.3, "verified": false, "source": "照片推估" },
+     "plinth": { "value": 0.6, "verified": false, "source": "照片推估" },
+     "length": { "value": 39, "verified": false, "source": "照片推估" },
+     "depth": { "value": 21.5, "verified": false, "source": "照片推估" },
+     "bay": { "value": 7.6, "verified": false, "source": "照片推估" },
+     "topHeight": { "value": 3.35, "verified": false, "source": "照片推估" },
+     "roofRise": { "value": 2, "verified": false, "source": "照片推估" },
+     "eaveReach": { "value": 1.5, "verified": false, "source": "照片推估" },
+     "finReach": { "value": 1.9, "verified": false, "source": "照片推估" },
+     "towerRise": { "value": 3, "verified": false, "source": "照片推估" }
+    },
+    "views": [
+     {
+      "name": "大門正面",
+      "eye": [0, 35, 1.4],
+      "look": [0, 8, 5.2]
+     },
+     {
+      "name": "校內斜角",
+      "eye": [-34, 34, 17],
+      "look": [-2, 2, 4]
+     },
+     {
+      "name": "舊館側轉角",
+      "eye": [31, 28, 1.4],
+      "look": [12, 4, 5.6]
+     },
+     {
+      "name": "西南側面",
+      "eye": [-40, 3, 1.4],
+      "look": [-18, 0, 5.4]
+     },
+     {
+      "name": "架空穿堂",
+      "eye": [-14.5, 17.5, 1.7],
+      "look": [-15.2, 0, 1.9]
+     },
+     {
+      "name": "舊館側面",
+      "eye": [30, -21, 1.6],
+      "look": [17.5, 0, 5]
+     },
+     {
+      "name": "路側立面",
+      "eye": [-3, -37, 1.6],
+      "look": [1, -10, 5.6]
+     }
+    ],
+    "garden": {
+     "verified": false,
+     "source": "照片推估",
+     "surfaces": [
+      {
+       "kind": "drive",
+       "rect": [-32, 10, 28, 19.4]
+      },
+      {
+       "kind": "drive",
+       "rect": [19, -13, 26.6, 10]
+      },
+      {
+       "kind": "drive",
+       "rect": [-32, -9, -23.5, 10]
+      },
+      {
+       "kind": "grass",
+       "rect": [-23.5, -9, -19.8, 9]
+      },
+      {
+       "kind": "grass",
+       "rect": [-19.5, -16, 19, -10.5]
+      }
+     ],
+     "lines": [
+      [-32, -8, -27, -7.88],
+      [-32, -5.4, -27, -5.28],
+      [-32, -2.8, -27, -2.6799999999999997],
+      [-32, -0.2, -27, -0.08000000000000002],
+      [-32, 2.4, -27, 2.52],
+      [-32, 5, -27, 5.12]
+     ],
+     "beds": [],
+     "trees": [
+      [5, -17, 7.5],
+      [-27, -14, 6.5]
+     ],
+     "shrubs": [
+      [-18, -14.6, 1.7],
+      [-15, -14.6, 1.7],
+      [-12, -14.6, 1.7],
+      [-9, -14.6, 1.7],
+      [-6, -14.6, 1.7],
+      [-3, -14.6, 1.7],
+      [0, -14.6, 1.7],
+      [3, -14.6, 1.7],
+      [6, -14.6, 1.7],
+      [9, -14.6, 1.7],
+      [12, -14.6, 1.7],
+      [15, -14.6, 1.7],
+      [18, -14.6, 1.7],
+      [-21.6, -7, 1.1],
+      [-21.6, -5, 1.1],
+      [-21.6, 3.6, 1.1],
+      [-21.6, 5.6, 1.1]
+     ]
+    }
+   }
   },
   {
    "id": "b3",
@@ -786,7 +902,11 @@
     { "value": "從校門到 1 樓，輪椅可以通行。", "verified": true, "source": "校方確認 2026-12-29" }
    ],
    "elevator": {
-    "floors": { "value": [1, 2, 3, 4], "verified": true, "source": "校方確認 2026-12-29" },
+    "floors": {
+     "value": [1, 2, 3, 4],
+     "verified": true,
+     "source": "校方確認 2026-12-29"
+    },
     "access": { "value": "需向總務處借用鑰匙", "verified": true, "source": "校方確認 2026-12-29" }
    },
    "audio": {
@@ -2427,8 +2547,24 @@
   "source": "地圖位置推估"
  },
  "links": [
-  { "between": ["g1", "b9"], "floors": [1, 2, 3, 4], "kind": "走廊", "open": { "value": true, "verified": true, "source": "校方確認 2026-12-29" } },
-  { "between": ["g1", "b1"], "floors": [2], "kind": "天橋", "open": { "value": false, "verified": true, "source": "校方確認 2026-12-29" } }
+  {
+   "between": [
+    "g1",
+    "b9"
+   ],
+   "floors": [1, 2, 3, 4],
+   "kind": "走廊",
+   "open": { "value": true, "verified": true, "source": "校方確認 2026-12-29" }
+  },
+  {
+   "between": [
+    "g1",
+    "b1"
+   ],
+   "floors": [2],
+   "kind": "天橋",
+   "open": { "value": false, "verified": true, "source": "校方確認 2026-12-29" }
+  }
  ],
  "tours": []
 }
