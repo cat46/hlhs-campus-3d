@@ -1,4 +1,4 @@
-import { floorLabel, pending, roomLabel, search, type Building, type Campus, type Room, linkNotes } from '../data/campus.ts';
+import { floorLabel, pending, roomLabel, search, type Building, type Campus, type Room, linkNotes, elevatorNote } from '../data/campus.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') {
@@ -53,7 +53,7 @@ export class Panel {
       li.append(el('b', floorLabel(f)), el('span', rooms.map(roomLabel).join('、') || (b.zone === 'campus' ? '待確認' : '不公開')));
       return li;
     }));
-    const notes = [...(b.notes ?? []).map((n) => n.value), ...linkNotes(this.campus, b)];
+    const notes = [elevatorNote(b), ...(b.notes ?? []).map((n) => n.value), ...linkNotes(this.campus, b)].filter(Boolean);
     $('notes').hidden = !notes.length;
     $('notes').textContent = notes.join('');
     $('views').hidden = !b.detail;

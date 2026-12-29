@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { pending, search, type Campus, linkNotes } from '../src/data/campus.ts';
+import { pending, search, type Campus, linkNotes, elevatorNote } from '../src/data/campus.ts';
 import { sunPosition, slotHour, taiwanTime } from '../src/light/sun.ts';
 
 const campus: Campus = JSON.parse(readFileSync(new URL('../public/data/campus.json', import.meta.url), 'utf8'));
@@ -76,4 +76,13 @@ test('和平樓的廁所與電梯可搜尋，無障礙廁所只在 1 樓', () =>
   assert.deepEqual(floors('電梯'), [1, 2, 3, 4]);
   assert.deepEqual(floors('無障礙'), [1]);
   assert.equal(new Set(floors('廁所')).size, 4);
+});
+
+test('五棟有電梯；未知的樓層與搭乘方式列為待確認', () => {
+  assert.deepEqual([...new Set(search(campus, '電梯').map((h) => h.building.id))].sort(), ['b3', 'b7', 'b9', 'g3', 'g4']);
+  const note = (id: string) => elevatorNote(campus.buildings.find((b) => b.id === id)!);
+  assert.equal(note('b9'), '有電梯，停 1、2、3、4 樓，需向總務處借用鑰匙。');
+  assert.equal(note('g3'), '有電梯，停靠樓層與搭乘方式待確認。');
+  assert.equal(note('b1'), '');
+  assert.equal(pending(campus).find((g) => g.title.startsWith('電梯'))?.items.length, 4);
 });

@@ -49,6 +49,10 @@
     "verified": false,
     "source": "115學年度教室配置圖"
    },
+   "elevator": {
+    "floors": { "value": null, "verified": false, "source": null },
+    "access": { "value": null, "verified": false, "source": null }
+   },
    "audio": {
     "script": null,
     "captions": []
@@ -99,6 +103,10 @@
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
+   },
+   "elevator": {
+    "floors": { "value": null, "verified": false, "source": null },
+    "access": { "value": null, "verified": false, "source": null }
    },
    "audio": {
     "script": null,
@@ -151,6 +159,10 @@
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
+   },
+   "elevator": {
+    "floors": { "value": null, "verified": false, "source": null },
+    "access": { "value": null, "verified": false, "source": null }
    },
    "audio": {
     "script": null,
@@ -771,8 +783,12 @@
     "source": "115學年度教室配置圖；電梯、廁所：校方確認 2026-12-29"
    },
    "notes": [
-    { "value": "電梯停 1 至 4 樓，需借用鑰匙才能搭乘。", "verified": true, "source": "校方確認 2026-12-29" }
+    { "value": "從校門到 1 樓，輪椅可以通行。", "verified": true, "source": "校方確認 2026-12-29" }
    ],
+   "elevator": {
+    "floors": { "value": [1, 2, 3, 4], "verified": true, "source": "校方確認 2026-12-29" },
+    "access": { "value": "需向總務處借用鑰匙", "verified": true, "source": "校方確認 2026-12-29" }
+   },
    "audio": {
     "script": null,
     "captions": []
@@ -979,6 +995,10 @@
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
+   },
+   "elevator": {
+    "floors": { "value": null, "verified": false, "source": null },
+    "access": { "value": null, "verified": false, "source": null }
    },
    "audio": {
     "script": null,

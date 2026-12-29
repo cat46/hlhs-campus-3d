@@ -8,7 +8,9 @@ export interface Building {
   id: string; name: string; nameEn: string | null; zone: 'campus' | 'dorm' | 'outside'; color: string;
   center: Point; heading: number; footprint: Point[]; footprintSource: string; footprintVerified: boolean;
   floors: Fact<number>; floorHeight: Fact<number | null>; entrances: Fact<Point[] | null>; stairs: Fact<Point[] | null>;
-  rooms: Fact<Room[]>; notes?: Fact<string>[]; audio: { script: string | null; captions: string[] }; detail?: Detail;
+  rooms: Fact<Room[]>; notes?: Fact<string>[];
+  /** 有這個欄位就表示該棟有電梯；停靠樓層與搭乘方式未知時為 null */
+  elevator?: { floors: Fact<number[] | null>; access: Fact<string | null> }; audio: { script: string | null; captions: string[] }; detail?: Detail;
 }
 type Rect = [x0: number, z0: number, x1: number, z1: number];
 type Spot = [x: number, z: number, y: number];
@@ -59,6 +61,13 @@ export const buildingHeight = (b: Building) => b.floors.value * floorHeight(b);
 export const roomLabel = (r: Room) => (r.type === 'class' ? `${r.name} 班教室` : r.name);
 export const floorLabel = (f: number) => (f < 0 ? '地下室' : `${f} 樓`);
 
+/** 資訊卡上的電梯說明 */
+export const elevatorNote = ({ elevator: e }: Building) => {
+  if (!e) return '';
+  const known = [e.floors.value && `停 ${e.floors.value.join('、')} 樓`, e.access.value].filter(Boolean), missing = [!e.floors.value && '停靠樓層', !e.access.value && '搭乘方式'].filter(Boolean);
+  return `有電梯，${[...known, ...(missing.length ? [`${missing.join('與')}待確認`] : [])].join('，')}。`;
+};
+
 /** 資訊卡上的通道說明 */
 export const linkNotes = (campus: Campus, b: Building) => campus.links.filter((l) => l.between.includes(b.id)).map((l) => {
   const other = campus.buildings.find((x) => x.id === l.between.find((id) => id !== b.id))!.name, at = `${l.floors.join('、')} 樓${l.kind}`;
@@ -74,7 +83,9 @@ export function search(campus: Campus, text: string): Hit[] {
   return campus.buildings.flatMap((building): Hit[] => {
     const named = building.name.includes(q) || (building.nameEn ?? '').toLowerCase().includes(q);
     const rooms = building.rooms.value.filter((r) => r.type !== 'note' && roomLabel(r).toLowerCase().includes(q));
-    return [...(named ? [{ building }] : []), ...rooms.map((room) => ({ building, room }))];
+    // 樓層還不知道的電梯，先帶到整棟
+    const lift = building.elevator && !building.elevator.floors.value && '電梯'.includes(q);
+    return [...(named || lift ? [{ building }] : []), ...rooms.map((room) => ({ building, room }))];
   });
 }
 
@@ -98,6 +109,7 @@ export function pending(campus: Campus): { title: string; items: string[] }[] {
     { title: '樓層高度', items: names((b) => b.floorHeight.value === null) },
     { title: '出入口位置', items: names((b) => b.entrances.value === null) },
     { title: '樓梯位置', items: names((b) => b.stairs.value === null) },
+    { title: '電梯停靠樓層與搭乘方式', items: names((b) => !!b.elevator && (!b.elevator.floors.value || !b.elevator.access.value)) },
     { title: '樓層用途', items: emptyFloors },
     ...campus.buildings.map((b) => ({ title: `${b.name}：以照片推估的尺寸`, items: Object.entries(b.detail?.sizes ?? {}).filter(([, f]) => !f.verified).map(([k, f]) => `${SIZE_NAMES[k] ?? k} ${f.value} 公尺`) })),
     { title: '建築輪廓', items: campus.buildings.filter((b) => b.footprintSource.includes('待確認')).map((b) => `${b.name}：${b.footprintSource}`) },
