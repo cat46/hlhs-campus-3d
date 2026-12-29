@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { pending, search, type Campus, linkNotes, elevatorNote } from '../src/data/campus.ts';
+import { floorHeight, pending, placeAt, plinth, search, type Campus, linkNotes, elevatorNote } from '../src/data/campus.ts';
 import { describe, fromHistory, parseDay, seasonOf } from '../src/data/weather.ts';
 import { classify, fromForecast, fromHourly, fromNow, merge, num } from '../scripts/weather.ts';
 import { sunPosition, slotHour, taiwanTime } from '../src/light/sun.ts';
@@ -171,4 +171,13 @@ test('戶外場地可以直接搜尋', () => {
   const [hit] = search(campus, '排球場');
   assert.equal(hit?.building.detail?.views[hit.place!]?.name, '排球場');
   assert.equal(search(campus, '籃球場').length, 1);
+});
+
+test('步行：所在位置與不開放的地方', () => {
+  const at = (id: string) => campus.buildings.find((b) => b.id === id)!;
+  assert.equal(placeAt(campus, at('b9').center, plinth(at('b9')) + floorHeight(at('b9'))), '和平樓 2 樓');
+  assert.equal(placeAt(campus, at('g3').center, -9), '圖資大樓');
+  assert.equal(at('x1').open?.value, false);
+  assert.deepEqual(at('g4').closedFloors?.value, [5]);
+  assert.ok(!JSON.stringify(campus).includes('亞緻'));
 });

@@ -40,6 +40,9 @@ export class OrbitMode {
     this.fly(new THREE.Vector3(tall ? -8 : -28, 0, tall ? -12 : 6), tall ? THREE.MathUtils.clamp(370 / this.camera.aspect, 290, 540) : 250, 1.02, tall ? 0.42 : 0.36, secs);
   }
 
+  /** 交給步行時停下飛行與操作 */
+  pause(on: boolean) { this.flight = null; this.controls.enabled = !on; }
+
   azimuth = () => this.controls.getAzimuthalAngle();
 
   update(dt: number): boolean {

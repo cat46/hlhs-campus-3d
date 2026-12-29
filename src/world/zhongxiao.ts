@@ -80,6 +80,8 @@ export function buildZhongxiao(b: Building, d: ZhongxiaoDetail) {
       k.wall('tan', -half, half, y, y + F, back, 0.24, [...outer, ...gap, ...ends]);
     }
     k.box('concrete', [-half + 2.7, 0.02, back + 0.13], [-half + step - 0.25, top - 0.02, back + 0.17]);
+    // 2 樓兩端通往連廊的過道與教室之間的隔牆
+    for (const x of [-half + 2.6, half - 2.6]) k.box('tan', [x - 0.06, F + 0.1, line], [x + 0.06, top, back], 0.8);
     for (const x of hall) for (const y of [0, F]) k.box('tan', [x - 0.1, y + 0.12, line], [x + 0.1, y + F - slab, back], 0.8);
     for (let i = 0; i <= n; i++) {
       const x = -half + step * i;

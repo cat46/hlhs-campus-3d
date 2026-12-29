@@ -11,6 +11,8 @@ export interface Building {
   rooms: Fact<Room[]>; notes?: Fact<string>[];
   /** 有這個欄位就表示該棟有電梯；停靠樓層與搭乘方式未知時為 null */
   elevator?: { floors: Fact<number[] | null>; access: Fact<string | null> }; audio: { script: string | null; captions: string[] }; detail?: Detail;
+  /** 整棟平時是否開放；沒有這個欄位代表尚未另外註明 */ open?: Fact<boolean>;
+  /** 不開放的樓層，步行時不能進入 */ closedFloors?: Fact<number[]>;
 }
 type Rect = [x0: number, z0: number, x1: number, z1: number];
 type Spot = [x: number, z: number, y: number];
@@ -114,6 +116,30 @@ export function search(campus: Campus, text: string): Hit[] {
     const places = (building.detail?.views ?? []).flatMap((v, place) => (v.place && v.name.includes(q) ? [{ building, place }] : []));
     return [...(named || lift ? [{ building }] : []), ...places, ...rooms.map((room) => ({ building, room }))];
   });
+}
+
+export const inside = ([x, y]: Point, poly: Point[]) => poly.reduce((hit, [ax, ay], i) => {
+  const [bx, by] = poly[(i + 1) % poly.length]!;
+  return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !hit : hit;
+}, false);
+/** 到輪廓邊線的距離，內外皆為正 */
+export const edgeDistance = ([x, y]: Point, poly: Point[]) => Math.min(...poly.map(([ax, ay], i) => {
+  const [bx, by] = poly[(i + 1) % poly.length]!, l = (bx - ax) ** 2 + (by - ay) ** 2, t = l ? Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l)) : 0;
+  return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
+}));
+/** 腳底高度所在的樓層；地下與低於 1 樓時回傳 0 或負值 */
+export const floorAt = (b: Building, y: number) => Math.floor((y - plinth(b) + 0.6) / floorHeight(b)) + 1;
+/** 步行時顯示的所在位置 */
+export function placeAt({ buildings, site }: Campus, p: Point, y: number): string {
+  const near = buildings.filter((b) => b.zone !== 'dorm').map((b) => ({ b, d: inside(p, b.footprint) ? 0 : edgeDistance(p, b.footprint) })).sort((a, b) => a.d - b.d)[0];
+  if (near && near.d < 0.5) {
+    const f = floorAt(near.b, y);
+    return near.b.detail?.kind !== 'deck' && f >= 1 && f <= near.b.floors.value ? `${near.b.name} ${f} 樓` : near.b.name;
+  }
+  const court = site.courts.find((c) => inside(p, c.shape));
+  if (court) return court.name;
+  if (near && near.d < 15) return `${near.b.name}旁`;
+  return inside(p, site.stadium.ground) ? site.stadium.name : '校園內';
 }
 
 const SIZE_NAMES: Record<string, string> = {

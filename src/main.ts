@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import './style.css';
-import { buildingHeight, floorHeight, plinth, loadCampus, type Building, type Room } from './data/campus.ts';
+import { buildingHeight, floorHeight, placeAt, plinth, loadCampus, type Building, type Point, type Room } from './data/campus.ts';
 import { Daylight, WEATHERS, type Weather } from './light/daylight.ts';
 import { Rain } from './light/rain.ts';
 import { SEASONS, SLOTS, type Season, type Slot } from './light/sun.ts';
 import { OrbitMode } from './modes/orbit.ts';
+import type { WalkMode } from './modes/walk.ts';
 import { Labels } from './ui/labels.ts';
+import { Minimap } from './ui/minimap.ts';
 import { Panel } from './ui/panel.ts';
 import { buildBackdrop } from './world/backdrop.ts';
 import { buildGarden } from './world/garden.ts';
@@ -26,10 +28,12 @@ async function start() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 2, 5000);
   scene.fog = new THREE.Fog('#ffffff', 420, 1500);
   const light = new Daylight(renderer, scene, campus.meta.location, 330, mobile);
-  scene.add(buildBackdrop(light.high, light.low, light.cloud), buildSite(campus, campus.buildings.flatMap((b) => (b.detail?.kind === 'renai' ? [wellOutline(b, b.detail)] : []))));
+  const site = buildSite(campus, campus.buildings.flatMap((b) => (b.detail?.kind === 'renai' ? [wellOutline(b, b.detail)] : [])));
+  scene.add(buildBackdrop(light.high, light.low, light.cloud), site);
   const relief = worldRelief(campus.site.terrain);
   const models = campus.buildings.map((b) => buildMass(b, ([e, n]) => relief(e, -n)));
-  scene.add(...models.map((m) => m.group), ...campus.buildings.flatMap((b) => (b.detail && 'garden' in b.detail ? [buildGarden(b, b.detail, b.detail.kind === 'gym' || b.detail.kind === 'pool' || b.detail.kind === 'arts' || b.detail.kind === 'complex' || b.detail.kind === 'science' ? localGround(b.detail.origin, b.heading, relief) : undefined)] : [])));
+  const gardens = campus.buildings.flatMap((b) => (b.detail && 'garden' in b.detail ? [buildGarden(b, b.detail, b.detail.kind === 'gym' || b.detail.kind === 'pool' || b.detail.kind === 'arts' || b.detail.kind === 'complex' || b.detail.kind === 'science' ? localGround(b.detail.origin, b.heading, relief) : undefined)] : []));
+  scene.add(...models.map((m) => m.group), ...gardens);
 
   const rain = new Rain(mobile);
   scene.add(rain.mesh);
@@ -44,6 +48,7 @@ async function start() {
   const orbit = new OrbitMode(camera, canvas, () => (dirty = true));
   let whole = true; // 停在全校鳥瞰，尚未移動視角
   const choose = (b: Building, room?: Room) => {
+    stopWalking();
     selected = b;
     whole = false;
     document.getElementById('sky')!.setAttribute('aria-expanded', 'false');
@@ -67,16 +72,76 @@ async function start() {
     g.updateMatrixWorld();
     orbit.go(g.localToWorld(new THREE.Vector3(v.eye[0], v.eye[2], v.eye[1])), g.localToWorld(new THREE.Vector3(v.look[0], v.look[2], v.look[1])));
   };
-  const home = () => { selected = undefined; whole = true; band.visible = false; light.focus(0, 0, 330); orbit.home(); };
-  const panel = new Panel(campus, choose, home, (b, i) => view(b, i));
+  const home = () => { stopWalking(); selected = undefined; whole = true; band.visible = false; light.focus(0, 0, 330); orbit.home(); };
+  const panel = new Panel(campus, choose, home, (b, i) => { stopWalking(); view(b, i); }, (b) => {
+    const a = THREE.MathUtils.degToRad(b.heading), far = Math.max(...b.footprint.map((p) => Math.abs((p[0] - b.center[0]) * Math.cos(a) - (p[1] - b.center[1]) * Math.sin(a)))) + 7;
+    void startWalking([b.center[0] - Math.cos(a) * far, b.center[1] + Math.sin(a) * far], b.center);
+  });
   const labels = new Labels(document.getElementById('labels')!, campus.buildings, choose);
   document.getElementById('home')!.onclick = () => { panel.list(); home(); };
+
+  // 第一人稱步行；程式與碰撞索引第一次使用時才載入
+  let walk: WalkMode | undefined, filled = false;
+  const walkButton = document.getElementById('walk') as HTMLButtonElement, hint = document.getElementById('hint')!, where = document.getElementById('place')!, mapBox = document.getElementById('map')!;
+  const walking = () => !!walk?.on;
+  const minimap = new Minimap(mapBox, campus, (p) => {
+    if (walking()) { if (!walk!.place(p)) say('這裡不能走，請點校園或田徑場內的空地'); return; }
+    whole = false;
+    orbit.fly(toWorld(p), 90, orbit.azimuth(), 0.6);
+  });
+  let quiet = 0;
+  const say = (text: string) => { hint.textContent = text; hint.hidden = false; clearTimeout(quiet); quiet = window.setTimeout(() => (hint.hidden = true), 6000); };
+  const startWalking = async (from: Point, facing: Point) => {
+    walkButton.disabled = true;
+    try {
+      const { WalkMode } = await import('./modes/walk.ts');
+      walk ??= new WalkMode(camera, canvas, document.getElementById('stick')!, campus, relief, [site, ...gardens, ...models.map((m) => (m.group instanceof THREE.LOD ? m.group.levels[0]!.object : m.group))], () => { panel.list(); home(); });
+      if (!walk.place(from, facing)) return say('這棟附近沒有可以步行到的空地');
+      whole = false;
+      band.visible = false;
+      if (!walk.on) {
+        walk.on = true;
+        orbit.pause(true);
+        document.body.classList.add('walking');
+        walkButton.textContent = '離開步行';
+        filled = mobile && !document.body.classList.contains('full');
+        if (filled) expand(true);
+        say(mobile ? '左下搖桿走動，推到底會加快；拖曳畫面轉向' : 'W A S D 或方向鍵走動，按住 Shift 加快；拖曳畫面轉向，Esc 離開');
+      }
+      resize();
+    } catch (e) {
+      console.error(e);
+      say('步行功能載入失敗，請檢查網路後再試一次');
+    } finally { walkButton.disabled = false; }
+  };
+  const stopWalking = () => {
+    if (!walk?.on) return;
+    walk.on = false;
+    walk.halt();
+    orbit.pause(false);
+    document.body.classList.remove('walking');
+    walkButton.textContent = '步行';
+    hint.hidden = where.hidden = true;
+    minimap.open(false);
+    if (filled) { filled = false; expand(false); }
+    // 從眼前的位置拉高，回到環繞視角
+    const ahead = new THREE.Vector3(0, 0, -6).applyQuaternion(camera.quaternion).add(camera.position);
+    orbit.go(camera.position.clone(), ahead, 0);
+    resize();
+  };
+  walkButton.onclick = () => {
+    if (walking()) { panel.list(); home(); return; }
+    // 從校門內側開始，面向校園
+    const a = THREE.MathUtils.degToRad(40), [e, n] = campus.gate.at;
+    void startWalking([e + Math.cos(a) * 11, n - Math.sin(a) * 11], [e + Math.cos(a) * 60, n - Math.sin(a) * 60]);
+  };
 
   // 點建築；拖曳不算點選
   let down = [0, 0];
   const ray = new THREE.Raycaster();
   canvas.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
   canvas.addEventListener('pointerup', (e) => {
+    if (walking()) return;
     if (Math.hypot(e.clientX - down[0]!, e.clientY - down[1]!) > 6) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
@@ -155,7 +220,7 @@ async function start() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = w < h ? 52 : 46;
+    camera.fov = walking() ? (w < h ? 72 : 60) : w < h ? 52 : 46;
     camera.updateProjectionMatrix();
     ao?.size(w, h, renderer.getPixelRatio());
     // 轉向或切換全螢幕後，全校鳥瞰要重新取景
@@ -178,23 +243,34 @@ async function start() {
   let last = performance.now();
   const frame = (now: number) => {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const real = (now - last) / 1000, dt = Math.min(0.05, real);
     last = now;
-    const lit = light.update(dt), moved = orbit.update(dt), raining = rain.tick(dt);
+    const lit = light.update(dt), moved = walking() ? walk!.update(Math.min(0.2, real)) : orbit.update(dt), raining = rain.tick(dt);
     if (!(dirty || lit || moved || raining)) return;
     dirty = false;
-    camera.near = THREE.MathUtils.clamp(camera.position.y / 30, 0.15, 2);
+    camera.near = walking() ? 0.15 : THREE.MathUtils.clamp(camera.position.y / 30, 0.15, 2);
+    mapBox.hidden = whole;
+    if (walking()) {
+      const { x, y, z } = walk!.feet, [ax, az, r] = light.area();
+      // 陰影範圍跟著人走，離中心一段距離才更新
+      if (r !== 60 || Math.hypot(x - ax, z - az) > 25) light.focus(x, z, 60);
+      minimap.mark([x, -z], walk!.yaw);
+      const text = placeAt(campus, [x, -z], y);
+      where.hidden = false;
+      if (where.textContent !== text) where.textContent = text;
+    } else if (!whole) minimap.mark([orbit.controls.target.x, -orbit.controls.target.z], orbit.azimuth());
+    if (!mapBox.hidden && mapBox.dataset.drawn !== 'yes') { mapBox.dataset.drawn = 'yes'; minimap.draw(); }
     camera.updateProjectionMatrix();
     for (const l of lods) l.update(camera);
     const seen = lods.map((l) => l.getCurrentLevel()).join();
     if (seen !== levels) { levels = seen; renderer.shadowMap.needsUpdate = rain.stale = true; }
     rain.survey(renderer, scene, ...light.area());
     if (ao) ao.render(); else renderer.render(scene, camera);
-    labels.place(camera, stage.clientWidth, stage.clientHeight, selected?.id);
+    labels.place(camera, stage.clientWidth, stage.clientHeight, selected?.id, walking());
   };
   requestAnimationFrame(frame);
   document.body.classList.add('ready');
-  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { light, orbit, renderer, night, scene, camera, view: (i: number, id = 'b4') => { const b = campus.buildings.find((x) => x.id === id)!; choose(b); view(b, i); } } });
+  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { walk: () => walk, light, orbit, renderer, night, scene, camera, view: (i: number, id = 'b4') => { const b = campus.buildings.find((x) => x.id === id)!; choose(b); view(b, i); } } });
 }
 
 start().catch((e: unknown) => {

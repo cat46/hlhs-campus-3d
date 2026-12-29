@@ -52,7 +52,31 @@ async function run(kind) {
     if (await page.locator('#panel').isVisible()) problems.push('全螢幕時清單還在');
     await page.click('#full');
     if (!(await page.locator('#panel').isVisible())) problems.push('離開全螢幕後清單沒有回來');
-    await page.click('#home');
+    // 步行：電腦用鍵盤、手機用搖桿往前走，拖曳轉向，點小地圖換位置，最後離開
+    await page.click('#walk');
+    await page.waitForSelector('body.walking', { timeout: 15000 });
+    const me = () => page.evaluate(() => { const w = window.campusDebug.walk(); return [w.feet.x, w.feet.y, w.feet.z, w.yaw]; });
+    const from = await me();
+    if (kind === 'd') { await page.keyboard.down('KeyW'); await page.waitForTimeout(2500); await page.keyboard.up('KeyW'); } else {
+      const r = await page.locator('#stick').boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - 30); await page.waitForTimeout(2500); await page.mouse.up();
+    }
+    const ahead = await me();
+    if (Math.hypot(ahead[0] - from[0], ahead[2] - from[2]) < 0.5) problems.push('步行沒有前進');
+    const v = page.viewportSize(), cx = v.width * 0.4, cy = v.height * 0.45;
+    await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 90, cy, { steps: 4 }); await page.mouse.up();
+    if (!((await me())[3] < ahead[3] - 0.2)) problems.push('拖曳沒有轉向');
+    await shot('walk');
+    await page.click('#map button');
+    await page.waitForTimeout(400);
+    await shot('map');
+    const plan = await page.locator('#map .sheet').boundingBox();
+    await page.mouse.click(plan.x + plan.width * 0.5, plan.y + plan.height * 0.42);
+    await page.waitForTimeout(600);
+    const jump = await me();
+    if (Math.hypot(jump[0] - ahead[0], jump[2] - ahead[2]) < 3) problems.push('點小地圖沒有換位置');
+    await page.click('#walk');
+    if (await page.evaluate(() => document.body.classList.contains('walking') || document.body.classList.contains('full'))) problems.push('沒有離開步行');
     await page.click('#todo');
     await shot('pending');
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

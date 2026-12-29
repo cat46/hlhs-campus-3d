@@ -50,7 +50,7 @@ export class Kit {
   }
   build(id?: string) {
     const group = new THREE.Group();
-    const put = (m: THREE.Mesh, mat: string) => { m.castShadow = mat !== 'glass' && mat !== 'pane'; m.receiveShadow = true; if (id) m.userData.id = id; group.add(m); };
+    const put = (m: THREE.Mesh, mat: string) => { m.castShadow = mat !== 'glass' && mat !== 'pane'; m.receiveShadow = true; m.userData.mat = mat; if (id) m.userData.id = id; group.add(m); };
     for (const [mat, list] of this.solid) put(new THREE.Mesh(mergeGeometries(list)!, this.materials[mat]), mat);
     for (const { geo, mat, at } of this.parts.values()) {
       if (!geo.getAttribute('color')) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.getAttribute('position').count * 3).fill(1), 3));

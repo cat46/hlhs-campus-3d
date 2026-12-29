@@ -18,13 +18,13 @@ export class Labels {
       return { el, b, at: toWorld(b.center, buildingHeight(b) + 3), w: el.offsetWidth };
     });
   }
-  place(camera: THREE.Camera, width: number, height: number, selected?: string) {
+  place(camera: THREE.Camera, width: number, height: number, selected?: string, off = false) {
     const used: number[][] = [], v = new THREE.Vector3();
     const order = [...this.items].sort((a, b) => Number(b.b.id === selected) - Number(a.b.id === selected));
     for (const it of order) {
       v.copy(it.at).project(camera);
       const x = (v.x * 0.5 + 0.5) * width, y = (-v.y * 0.5 + 0.5) * height, w = it.w / 2 + 5;
-      const ok = camera.position.y > 22 && v.z < 1 && x > w && x < width - w && y > 20 && y < height - 20 && !used.some(([a, b, c]) => Math.abs(a! - x) < c! + w && Math.abs(b! - y) < 36);
+      const ok = !off && camera.position.y > 22 && v.z < 1 && x > w && x < width - w && y > 20 && y < height - 20 && !used.some(([a, b, c]) => Math.abs(a! - x) < c! + w && Math.abs(b! - y) < 36);
       it.el.style.visibility = ok ? 'visible' : 'hidden';
       if (!ok) continue;
       used.push([x, y, w]);

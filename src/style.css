@@ -27,6 +27,25 @@ header { text-shadow: 0 0 10px #f7f5efd9, 0 0 3px #f7f5efb3; }
 [aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 #tools { position: absolute; top: 20px; right: 20px; display: flex; gap: 6px; }
 #sky { display: none; }
+#walk { background: var(--ink); color: var(--paper); border-color: #f7f5ef66; }
+#visit { align-self: start; margin: 0 0 8px; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.walking #home, .walking #labels { display: none; }
+.walking #view { cursor: grab; }
+/* 小地圖 */
+#map { position: absolute; left: 24px; top: 104px; width: 250px; padding: 6px; border-radius: 6px; background: var(--paper); box-shadow: 0 1px 8px #0003; }
+#place { margin: 0 4px 4px; font-weight: 700; line-height: 1.4; }
+#map .sheet { position: relative; overflow: hidden; border-radius: 3px; }
+#map canvas { display: block; width: 100%; aspect-ratio: 503 / 166; cursor: pointer; }
+#map button { min-height: 32px; width: 100%; margin-top: 4px; padding: 2px; border: 0; font-size: 14px; }
+#map i { position: absolute; width: 14px; height: 18px; margin: -10px 0 0 -7px; background: var(--seal); clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%); pointer-events: none; }
+#map.big { z-index: 3; right: 24px; width: auto; max-width: 900px; }
+#map.big .sheet { overflow-x: auto; }
+#map.big canvas { min-width: 760px; }
+#map.big button { min-height: 44px; }
+#stick { display: none; position: absolute; left: calc(26px + var(--l)); bottom: calc(34px + var(--b)); width: 124px; height: 124px; border-radius: 50%; background: #f7f5ef8c; box-shadow: inset 0 0 0 2px #2b303240; touch-action: none; }
+#stick i { position: absolute; inset: 34px; border-radius: 50%; background: var(--ink); opacity: .82; pointer-events: none; }
+#hint { position: absolute; left: 50%; bottom: 88px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 8px 16px; border-radius: 4px; background: var(--ink); color: var(--paper); pointer-events: none; }
+@media (pointer: coarse) { .walking #full { display: none; } .walking #stick { display: block; } .walking #view { cursor: auto; } }
 .full { grid-template-columns: minmax(0, 1fr) 0; }
 .full #panel { display: none; }
 #when { display: flex; align-items: center; gap: 8px; padding-left: 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); font-weight: 400; }
@@ -66,6 +85,14 @@ dialog p { margin: 0; }
   #labels button { min-height: 24px; padding: 0 7px; border-bottom-width: 2px; font-size: 12px; }
   #tools { top: calc(10px + var(--t)); right: calc(10px + var(--r)); }
   #tools button, #sky { padding: 4px 11px; font-size: 14px; }
+  #tools { flex-wrap: wrap; justify-content: end; max-width: 170px; }
+  #map { left: calc(10px + var(--l)); top: calc(66px + var(--t)); width: 172px; padding: 4px; font-size: 14px; }
+  .full #map { top: calc(10px + var(--t)); }
+  #map button { min-height: 36px; margin-top: 0; font-size: 13px; }
+  #map.big { right: calc(10px + var(--r)); }
+  .walking #sky { left: auto; right: calc(10px + var(--r)); bottom: calc(10px + var(--b)); }
+  .walking #light { left: auto; right: calc(10px + var(--r)); }
+  #hint { bottom: calc(176px + var(--b)); font-size: 14px; }
   #sky { display: block; position: absolute; left: calc(10px + var(--l)); bottom: 10px; }
   .full #sky { bottom: calc(10px + var(--b)); }
   #sky::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 1px 3px 9px; border: solid; border-width: 1.5px 0 0 1.5px; rotate: 45deg; translate: 0 3px; }
@@ -85,7 +112,8 @@ dialog p { margin: 0; }
 @media (max-height: 500px) and (min-width: 560px) {
   body { grid-template: minmax(0, 1fr) / minmax(0, 1fr) calc(250px + var(--r)); }
   #panel { border-top: 0; border-left: 1px solid var(--line); padding: 10px calc(14px + var(--r)) 10px 14px; }
-  #tools { right: 10px; }
+  #tools { right: 10px; max-width: none; }
+  #hint { bottom: calc(14px + var(--b)); }
   .full #tools { right: calc(10px + var(--r)); }
   .full { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 0; }
 }
