@@ -37,6 +37,7 @@ async function start() {
   scene.add(band);
 
   let dirty = true, selected: Building | undefined;
+  addEventListener('signs', () => (dirty = true));
   const orbit = new OrbitMode(camera, canvas, () => (dirty = true));
   const choose = (b: Building, room?: Room) => {
     selected = b;

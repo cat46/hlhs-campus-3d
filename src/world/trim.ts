@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { rainable } from '../light/rain.ts';
 import { boxes, haunch, type Kit } from './kit.ts';
+import { signFont, signTexture } from './sign.ts';
 
 const std = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.93, vertexColors: true, ...extra });
 
@@ -124,24 +125,19 @@ export function trim(k: Kit, fine: boolean, F: number) {
 
 /** 門廊上的三塊樓名字牌 */
 export function plates(name: string, x: number, y: number, z: number, scale = 1, ground = '#dccbb0', plate = '#4a4640', ink = '#efe3c4') {
-  const c = document.createElement('canvas');
-  c.width = 768;
-  c.height = 192;
-  const g = c.getContext('2d')!;
-  g.fillStyle = ground;
-  g.fillRect(0, 0, 768, 192);
-  [...name].forEach((t, i) => {
-    g.fillStyle = plate;
-    g.fillRect(100 + i * 212, 24, 144, 144);
-    g.fillStyle = ink;
-    g.font = '700 112px "Noto Serif TC", "LXGW WenKai TC", serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(t, 172 + i * 212, 100);
+  const map = signTexture(768, 192, name, (g) => {
+    g.fillStyle = ground;
+    g.fillRect(0, 0, 768, 192);
+    [...name].forEach((t, i) => {
+      g.fillStyle = plate;
+      g.fillRect(100 + i * 212, 24, 144, 144);
+      g.fillStyle = ink;
+      g.font = signFont(112);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(t, 172 + i * 212, 100);
+    });
   });
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), new THREE.MeshStandardMaterial({ map, roughness: 0.9 }));
   m.position.set(x, y, z);
   m.receiveShadow = true;

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Building, Point, RenaiDetail } from '../data/campus.ts';
 import { boxes, Kit, type Hole } from './kit.ts';
+import { signFont, signTexture } from './sign.ts';
 import { palette, plates, trim } from './trim.ts';
 
 /** 往地下室樓梯的開口，區域座標 x0、x1、z0、z1 */
@@ -279,22 +280,17 @@ export function buildRenai(b: Building, d: RenaiDetail) {
 
 /** 海側門廊的校名，依實景由右至左書寫 */
 function schoolName(x: number, y: number, z: number) {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 400;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#dccbb0';
-  g.fillRect(0, 0, 1024, 400);
-  g.fillStyle = '#2f2c2a';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = '700 110px "Noto Serif TC", "LXGW WenKai TC", serif';
-  [...'立國'].forEach((t, i) => g.fillText(t, 330 + i * 364, 100));
-  g.font = '700 150px "Noto Serif TC", "LXGW WenKai TC", serif';
-  [...'中高蓮花'].forEach((t, i) => g.fillText(t, 215 + i * 198, 280));
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
+  const map = signTexture(1024, 400, '國立花蓮高中', (g) => {
+    g.fillStyle = '#dccbb0';
+    g.fillRect(0, 0, 1024, 400);
+    g.fillStyle = '#2f2c2a';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = signFont(110);
+    [...'立國'].forEach((t, i) => g.fillText(t, 330 + i * 364, 100));
+    g.font = signFont(150);
+    [...'中高蓮花'].forEach((t, i) => g.fillText(t, 215 + i * 198, 280));
+  });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 1.6), new THREE.MeshStandardMaterial({ map, roughness: 0.9 }));
   m.position.set(x, y, z);
   m.receiveShadow = true;
