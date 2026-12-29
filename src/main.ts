@@ -126,11 +126,64 @@ async function start() {
     orbit.go(camera.position.clone(), ahead, 0);
     resize();
   };
+  /** 從校門內側開始，面向校園 */
+  const atGate = (w: WalkMode) => {
+    const a = THREE.MathUtils.degToRad(40), [e, n] = campus.gate.at;
+    return w.place([e + Math.cos(a) * 11, n - Math.sin(a) * 11], [e + Math.cos(a) * 60, n - Math.sin(a) * 60]);
+  };
+  /** 陰影範圍跟著人走，離中心一段距離才更新 */
+  const follow = (x: number, z: number) => { const [ax, az, r] = light.area(); if (r !== 60 || Math.hypot(x - ax, z - az) > 25) light.focus(x, z, 60); };
   walkButton.onclick = () => {
     if (walking()) { panel.list(); home(); return; }
-    // 從校門內側開始，面向校園
-    const a = THREE.MathUtils.degToRad(40), [e, n] = campus.gate.at;
-    void startWalking((w) => w.place([e + Math.cos(a) * 11, n - Math.sin(a) * 11], [e + Math.cos(a) * 60, n - Math.sin(a) * 60]));
+    void startWalking(atGate);
+  };
+
+  // 頭戴裝置（例如 Meta Quest）：瀏覽器支援時才出現按鈕
+  const vrButton = document.getElementById('vr') as HTMLButtonElement;
+  const STOPS = ['gate', 'g3', 'b1', 'g1', 'b9', 'b4', 'b5', 'b3', 'g4', 'b6', 'b7', 'b8'];
+  void navigator.xr?.isSessionSupported('immersive-vr').then((ok) => {
+    vrButton.hidden = !ok;
+    // 先載好，按下後才不會等太久
+    if (ok) void Promise.all([import('./modes/walk.ts'), import('./modes/vr.ts')]).catch(() => { /* 按下時會再試一次 */ });
+  }, () => { /* 不支援時不顯示 */ });
+  vrButton.onclick = async () => {
+    vrButton.disabled = true;
+    try {
+      const session = await navigator.xr!.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor'] });
+      const { enterVR } = await import('./modes/vr.ts');
+      if (!walking()) await startWalking(atGate);
+      if (!walk?.on) { await session.end(); return; }
+      let stop = 0;
+      reach(0.4);
+      const next = <T,>(list: readonly T[], now: T) => list[(list.indexOf(now) + 1) % list.length]!;
+      await enterVR(session, {
+        renderer, scene, camera, walk,
+        where: () => placeAt(campus, [walk!.feet.x, -walk!.feet.z], walk!.feet.y),
+        hop: (by) => {
+          stop = (stop + by + STOPS.length) % STOPS.length;
+          const b = campus.buildings.find((x) => x.id === STOPS[stop]);
+          if (b) walk!.visit(b); else atGate(walk!);
+          return b?.name ?? '校門';
+        },
+        slot: () => { light.slot = next(SLOTS, light.slot); void applyDay(); night(); return light.slot; },
+        weather: () => { const w = next(WEATHERS, light.weather); light.setWeather(w); for (const p of paints) p(); return w; },
+        tick: (dt, feet) => {
+          light.update(dt);
+          rain.tick(dt);
+          follow(feet.x, feet.z);
+          refine();
+          // 遮蔽圖要用一般相機拍
+          renderer.xr.enabled = false;
+          rain.survey(renderer, scene, ...light.area());
+          renderer.xr.enabled = true;
+        },
+        ended: () => { reach(1); walk!.sync(); resize(); },
+      });
+    } catch (e) {
+      console.error(e);
+      reach(1);
+      say('無法進入 VR，請確認已允許瀏覽器使用虛擬實境，再試一次');
+    } finally { vrButton.disabled = false; }
   };
 
   // 點建築；拖曳不算點選
@@ -213,6 +266,7 @@ async function start() {
 
   let ao: ReturnType<typeof import('./light/ao.ts').createAO> | undefined;
   const resize = () => {
+    if (renderer.xr.isPresenting) return;
     const w = stage.clientWidth, h = stage.clientHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
     renderer.setSize(w, h, false);
@@ -234,12 +288,21 @@ async function start() {
   const lods = models.map((m) => m.group).filter((g): g is THREE.LOD => g instanceof THREE.LOD);
   // 直式手機的全校鳥瞰較遠，最簡化的量體只用在更遠處
   for (const l of lods) l.levels[l.levels.length - 1]!.distance = 560;
+  /** 頭戴裝置要畫兩眼，遠處建築提早換成簡化版 */
+  const far = lods.map((l) => l.levels.map((v) => v.distance));
+  const reach = (k: number) => lods.forEach((l, i) => l.levels.forEach((v, j) => (v.distance = far[i]![j]! * k)));
   let levels = '';
+  const refine = () => {
+    for (const l of lods) l.update(camera);
+    const seen = lods.map((l) => l.getCurrentLevel()).join();
+    if (seen !== levels) { levels = seen; renderer.shadowMap.needsUpdate = rain.stale = true; }
+  };
 
   // 畫面沒有變化就不重畫，手機較省電
   let last = performance.now();
   const frame = (now: number) => {
     requestAnimationFrame(frame);
+    if (renderer.xr.isPresenting) return;
     const real = (now - last) / 1000, dt = Math.min(0.05, real);
     last = now;
     const lit = light.update(dt), moved = walking() ? walk!.update(Math.min(0.2, real)) : orbit.update(dt), raining = rain.tick(dt);
@@ -248,9 +311,8 @@ async function start() {
     camera.near = walking() ? 0.15 : THREE.MathUtils.clamp(camera.position.y / 30, 0.15, 2);
     mapBox.hidden = whole;
     if (walking()) {
-      const { x, y, z } = walk!.feet, [ax, az, r] = light.area();
-      // 陰影範圍跟著人走，離中心一段距離才更新
-      if (r !== 60 || Math.hypot(x - ax, z - az) > 25) light.focus(x, z, 60);
+      const { x, y, z } = walk!.feet;
+      follow(x, z);
       minimap.mark([x, -z], walk!.yaw);
       const text = placeAt(campus, [x, -z], y);
       where.hidden = false;
@@ -258,9 +320,7 @@ async function start() {
     } else if (!whole) minimap.mark([orbit.controls.target.x, -orbit.controls.target.z], orbit.azimuth());
     if (!mapBox.hidden && mapBox.dataset.drawn !== 'yes') { mapBox.dataset.drawn = 'yes'; minimap.draw(); }
     camera.updateProjectionMatrix();
-    for (const l of lods) l.update(camera);
-    const seen = lods.map((l) => l.getCurrentLevel()).join();
-    if (seen !== levels) { levels = seen; renderer.shadowMap.needsUpdate = rain.stale = true; }
+    refine();
     rain.survey(renderer, scene, ...light.area());
     if (ao) ao.render(); else renderer.render(scene, camera);
     labels.place(camera, stage.clientWidth, stage.clientHeight, selected?.id, walking());

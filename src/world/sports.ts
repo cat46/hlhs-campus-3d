@@ -83,6 +83,20 @@ export function buildSports(d: Sports) {
     screen('mesh', x0 - 0.8, z0, x0 - 0.8, z1, 1.7);
   }
 
+  // ---- 籃球場往田徑場的門，平常鎖住 ----
+  {
+    const [x, z0, z1] = d.gate.at, m = (z0 + z1) / 2, h = 1.95;
+    screen('mesh', x, d.basketball.pad[3], x, z0, 1.7);
+    screen('mesh', x, z1, d.tennis.pad[0], d.tennis.pad[1], 1.7);
+    for (const z of [z0, z1]) k.box('post', [x - 0.07, 0, z - 0.07], [x + 0.07, h + 0.15, z + 0.07]);
+    for (const [a, c] of d.gate.open.value ? [] : [[z0 + 0.09, m - 0.02], [m + 0.02, z1 - 0.09]] as const) {
+      for (const y of [0.12, 1, h - 0.05]) k.box('post', [x - 0.025, y, a], [x + 0.025, y + 0.05, c]);
+      for (const z of [a, c - 0.05]) k.box('post', [x - 0.025, 0.12, z], [x + 0.025, h, z + 0.05]);
+      k.box('mesh', [x - 0.01, 0.15, a], [x + 0.01, h, c]);
+    }
+    if (!d.gate.open.value) k.box('sun', [x - 0.07, 0.94, m - 0.07], [x + 0.07, 1.1, m + 0.07]);
+  }
+
   // ---- 排球場：與籃球場相連，靠馬路側有看台與綠籬 ----
   {
     const v = d.volleyball, [x0, z0, x1, z1] = v.pad, [a, c, e, f] = v.court, y = 0.14, t = y + 0.055, m = (a + e) / 2;

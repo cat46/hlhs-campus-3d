@@ -56,6 +56,14 @@ export class Collider {
     return Math.min(most, ...this.sources.map((s) => s.bvh?.raycastFirst(ray, THREE.DoubleSide, 0, most)?.distance ?? Infinity));
   }
 
+  /** 線段 a 到 b 第一個碰到的點 */
+  hit(a: THREE.Vector3, b: THREE.Vector3): THREE.Vector3 | null {
+    const long = a.distanceTo(b), ray = new THREE.Ray(a.clone(), b.clone().sub(a).normalize());
+    let best: THREE.Vector3 | null = null, d = long;
+    for (const s of this.sources) { const h = s.bvh?.raycastFirst(ray, THREE.DoubleSide, 0, long); if (h && h.distance <= d) { d = h.distance; best = h.point.clone(); } }
+    return best;
+  }
+
   /** 把站在 p（腳底）的人推出牆外，只在水平方向移動；回傳推了多遠 */
   push(p: THREE.Vector3) {
     let total = 0;

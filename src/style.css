@@ -27,7 +27,7 @@ header { text-shadow: 0 0 10px #f7f5efd9, 0 0 3px #f7f5efb3; }
 [aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 #tools { position: absolute; top: 20px; right: 20px; display: flex; gap: 6px; }
 #sky { display: none; }
-#walk { background: var(--ink); color: var(--paper); border-color: #f7f5ef66; }
+#walk, #vr { background: var(--ink); color: var(--paper); border-color: #f7f5ef66; }
 #visit { align-self: start; margin: 0 0 8px; background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .walking #home, .walking #labels { display: none; }
 .walking #view { cursor: grab; }

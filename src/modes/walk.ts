@@ -138,6 +138,23 @@ export class WalkMode {
     return true;
   }
 
+  /** 走一段水平距離，遇到牆就沿牆滑動 */
+  advance(dx: number, dz: number) {
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.12));
+    for (let i = 0; i < n; i++) if (!this.step(dx / n, dz / n) && !this.step(dx / n, 0) && !this.step(0, dz / n)) break;
+    this.world.prepare(this.feet.x, this.feet.z, 30, true);
+  }
+  hit(a: THREE.Vector3, b: THREE.Vector3) { return this.world.hit(a, b); }
+  /** 落點附近能不能站人；可以時回傳腳底位置 */
+  standable(p: THREE.Vector3): THREE.Vector3 | null {
+    const at = p.clone(), y = this.world.ground(p.x, p.z, p.y + 0.3, 1);
+    if (y === null) return null;
+    at.y = y;
+    this.world.push(at);
+    const g = this.world.ground(at.x, at.z, y + CLIMB, 1);
+    return g !== null && Math.abs(g - p.y) < 0.5 && Math.hypot(at.x - p.x, at.z - p.z) < 0.6 && this.allowed(at.x, at.z, g) ? at.setY(g) : null;
+  }
+
   update(dt: number): boolean {
     let ahead = -this.stick.y, side = this.stick.x, turn = 0;
     for (const k of this.held) { const v = KEYS[k]; if (v) { ahead += v[0]; side += v[1]; turn += v[2]; } }
@@ -148,9 +165,7 @@ export class WalkMode {
       // 搖桿推到底就是快走
       const pace = (this.held.has('Shift') || Math.hypot(this.stick.x, this.stick.y) > 0.97 ? RUN : WALK) * force * dt, l = Math.hypot(ahead, side);
       const s = Math.sin(this.yaw), c = Math.cos(this.yaw), dx = ((-s * ahead + c * side) / l) * pace, dz = ((-c * ahead - s * side) / l) * pace;
-      const n = Math.max(1, Math.ceil(pace / 0.12));
-      for (let i = 0; i < n; i++) if (!this.step(dx / n, dz / n) && !this.step(dx / n, 0) && !this.step(0, dz / n)) break;
-      this.world.prepare(this.feet.x, this.feet.z, 30, true);
+      this.advance(dx, dz);
     }
     this.eye += (this.feet.y - this.eye) * (1 - Math.exp(-dt * 12));
     if (Math.abs(this.feet.y - this.eye) < 0.002) this.eye = this.feet.y;
@@ -164,5 +179,7 @@ export class WalkMode {
     this.camera.position.set(this.feet.x, this.eye + EYE, this.feet.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
   }
+  /** 由外部（頭戴裝置）移動後，讓畫面跟上 */
+  sync() { this.eye = this.feet.y; this.pitch = 0; this.fresh = true; }
   halt() { this.held.clear(); this.stick = { x: 0, y: 0 }; }
 }
