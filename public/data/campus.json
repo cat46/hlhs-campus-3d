@@ -1837,7 +1837,7 @@
     [-11.6, -76],
     [-5.4, -68.6]
    ],
-   "floors": { "value": 4, "verified": false, "source": "115學年度教室配置圖" },
+   "floors": { "value": 4, "verified": false, "source": "115學年度教室配置圖；照片可見四層" },
    "floorHeight": { "value": null, "verified": false, "source": null },
    "entrances": { "value": null, "verified": false, "source": null },
    "stairs": { "value": null, "verified": false, "source": null },
@@ -1911,7 +1911,118 @@
     "captions": []
    },
    "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintVerified": false,
+   "detail": {
+    "kind": "arts",
+    "origin": [-28.79, -78.23],
+    "endBays": 7,
+    "sign": "藝能大樓",
+    "sizes": {
+     "clearHeight": { "value": 3.1, "verified": false, "source": "照片推估" },
+     "slab": { "value": 0.35, "verified": false, "source": "照片推估" },
+     "plinth": { "value": 0.85, "verified": false, "source": "照片推估" },
+     "length": { "value": 46, "verified": false, "source": "照片推估" },
+     "depth": { "value": 23.2, "verified": false, "source": "照片推估" },
+     "wingWidth": { "value": 10.2, "verified": false, "source": "照片推估" },
+     "drumRadius": { "value": 2, "verified": false, "source": "照片推估" },
+     "towerReach": { "value": 3.3, "verified": false, "source": "照片推估" },
+     "recess": { "value": 3.65, "verified": false, "source": "照片推估" },
+     "arcadeDepth": { "value": 2.8, "verified": false, "source": "照片推估" },
+     "porchReach": { "value": 2.3, "verified": false, "source": "照片推估" },
+     "parapetHeight": { "value": 1.7, "verified": false, "source": "照片推估" },
+     "towerRise": { "value": 1.5, "verified": false, "source": "照片推估" },
+     "backRecess": { "value": 4.1, "verified": false, "source": "照片推估" }
+    },
+    "views": [
+     {
+      "name": "正面全景",
+      "eye": [0, -60, 2.4],
+      "look": [0, -8, 7.4]
+     },
+     {
+      "name": "正面斜角",
+      "eye": [30, -38, 9],
+      "look": [2, -8, 6]
+     },
+     {
+      "name": "圓塔近景",
+      "eye": [2, -29, 2],
+      "look": [10, -12, 8]
+     },
+     {
+      "name": "門廊",
+      "eye": [-1, -22, 1.8],
+      "look": [-0.5, -6, 5]
+     },
+     {
+      "name": "體育館側斜角",
+      "eye": [27.5, -29, 2.2],
+      "look": [17, -6, 7.5]
+     },
+     {
+      "name": "籃球場側",
+      "eye": [-46, -22, 3],
+      "look": [-22, 0, 7.5]
+     },
+     {
+      "name": "俯瞰",
+      "eye": [44, -34, 27],
+      "look": [4, -2, 8]
+     }
+    ],
+    "garden": {
+     "verified": false,
+     "source": "照片推估",
+     "surfaces": [
+      {
+       "kind": "drive",
+       "rect": [-27, -26.9, 30, -12]
+      },
+      {
+       "kind": "drive",
+       "rect": [25.7, -12, 30, 14]
+      },
+      {
+       "kind": "drive",
+       "rect": [-27, -12, -23.1, 14]
+      },
+      {
+       "kind": "drive",
+       "rect": [-8.8, -12, 8.8, -7.5]
+      },
+      {
+       "kind": "paver",
+       "rect": [-14, -26.9, 30, -25.4]
+      },
+      {
+       "kind": "grass",
+       "rect": [23.2, -11, 25.6, 11.6]
+      }
+     ],
+     "lines": [],
+     "beds": [],
+     "trees": [],
+     "shrubs": [
+      [24.4, -10.0, 1.3],
+      [24.4, -8.5, 1.55],
+      [24.4, -7.0, 1.8],
+      [24.4, -5.5, 1.3],
+      [24.4, -4.0, 1.55],
+      [24.4, -2.5, 1.8],
+      [24.4, -1.0, 1.3],
+      [24.4, 0.5, 1.55],
+      [24.4, 2.0, 1.8],
+      [24.4, 3.5, 1.3],
+      [24.4, 5.0, 1.55],
+      [24.4, 6.5, 1.8],
+      [24.4, 8.0, 1.3],
+      [24.4, 9.5, 1.55]
+     ]
+    }
+   },
+   "notes": [
+    { "value": "背面（游泳池側）還沒有照片，模型只畫素牆，門窗待確認。", "verified": false, "source": null }
+   ]
   },
   {
    "id": "b8",

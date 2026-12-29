@@ -29,7 +29,7 @@ async function start() {
   scene.add(buildBackdrop(light.high, light.low, light.cloud), buildSite(campus, campus.buildings.flatMap((b) => (b.detail?.kind === 'renai' ? [wellOutline(b, b.detail)] : []))));
   const relief = worldRelief(campus.site.terrain);
   const models = campus.buildings.map((b) => buildMass(b, ([e, n]) => relief(e, -n)));
-  scene.add(...models.map((m) => m.group), ...campus.buildings.flatMap((b) => (b.detail && 'garden' in b.detail ? [buildGarden(b, b.detail, b.detail.kind === 'complex' || b.detail.kind === 'science' ? localGround(b.detail.origin, b.heading, relief) : undefined)] : [])));
+  scene.add(...models.map((m) => m.group), ...campus.buildings.flatMap((b) => (b.detail && 'garden' in b.detail ? [buildGarden(b, b.detail, b.detail.kind === 'arts' || b.detail.kind === 'complex' || b.detail.kind === 'science' ? localGround(b.detail.origin, b.heading, relief) : undefined)] : [])));
 
   const rain = new Rain(mobile);
   scene.add(rain.mesh);
