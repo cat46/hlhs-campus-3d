@@ -691,6 +691,11 @@
       "look": [-23, 9, 3.6]
      },
      {
+      "name": "三樓往和平樓",
+      "eye": [21.5, 3.4, 8.8],
+      "look": [40, 3.4, 8.5]
+     },
+     {
       "name": "二樓往東南",
       "eye": [-27.4, 3.5, 5.2],
       "look": [-14, 3.7, 4.7]
@@ -1036,9 +1041,6 @@
     "verified": false,
     "source": "2 樓：115學年度教室配置圖；1、3 樓：校方確認 2026-12-29"
    },
-   "notes": [
-    { "value": "2 樓天橋端的鐵捲門平時不開放通行。", "verified": true, "source": "校方確認 2026-12-29" }
-   ],
    "audio": {
     "script": null,
     "captions": []
@@ -2392,5 +2394,9 @@
   "verified": false,
   "source": "地圖位置推估"
  },
+ "links": [
+  { "between": ["g1", "b9"], "floors": [2, 3, 4], "kind": "走廊", "open": { "value": true, "verified": true, "source": "校方確認 2026-12-29" } },
+  { "between": ["g1", "b1"], "floors": [2], "kind": "天橋", "open": { "value": false, "verified": true, "source": "校方確認 2026-12-29" } }
+ ],
  "tours": []
 }

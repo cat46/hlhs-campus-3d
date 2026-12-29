@@ -29,11 +29,11 @@ async function run(kind) {
     if (!(await page.evaluate(() => window.campusDebug.scene.children.some((m) => m.material?.uniforms?.time?.value > 0)))) problems.push('雨沒有動');
     await page.getByRole('button', { name: '晴天', exact: true }).click();
     await light('春', '早晨');
-    // 過渡結束後應停止重畫與重算陰影
+    // 過渡結束後應停止重畫與重算陰影；沒有顯示卡的檢查機每秒只畫約 3 張，上限放寬，停了就提早結束
     await page.locator('#slot button', { hasText: '正午' }).click();
     const frames = () => page.evaluate(() => window.campusDebug.renderer.info.render.frame);
     let still = false;
-    for (let i = 0, a = await frames(); i < 14 && !still; i++) { await page.waitForTimeout(700); const b = await frames(); still = a === b; a = b; }
+    for (let i = 0, a = await frames(); i < 40 && !still; i++) { await page.waitForTimeout(700); const b = await frames(); still = a === b; a = b; }
     if (!still) problems.push('靜止時仍在重畫');
     await page.fill('#q', '203');
     await page.locator('#results button').first().click();

@@ -1,12 +1,14 @@
 export type Point = [east: number, north: number];
 /** 每項資料都帶來源與核實狀態；value 為 null 代表待確認 */
 export interface Fact<T> { value: T; verified: boolean; source: string | null }
+/** 兩棟之間的通道；open 為平時是否可通行，步行導覽依此判斷 */
+export interface Link { between: [string, string]; floors: number[]; kind: string; open: Fact<boolean> }
 export interface Room { name: string; floor: number; type: 'class' | 'room' | 'aed' | 'note' }
 export interface Building {
   id: string; name: string; nameEn: string | null; zone: 'campus' | 'dorm' | 'outside'; color: string;
   center: Point; heading: number; footprint: Point[]; footprintSource: string; footprintVerified: boolean;
   floors: Fact<number>; floorHeight: Fact<number | null>; entrances: Fact<Point[] | null>; stairs: Fact<Point[] | null>;
-  rooms: Fact<Room[]>; notes?: Fact<string>[]; audio: { script: string | null; captions: string[] }; detail?: Detail;
+  rooms: Fact<Room[]>; audio: { script: string | null; captions: string[] }; detail?: Detail;
 }
 type Rect = [x0: number, z0: number, x1: number, z1: number];
 type Spot = [x: number, z: number, y: number];
@@ -43,6 +45,7 @@ export interface Campus {
     walkways: { shapes: Point[][]; height: Fact<number | null> }; neighbours: Point[][];
   };
   gate: { name: string; at: Point; verified: boolean; source: string };
+  links: Link[];
   tours: unknown[];
 }
 
@@ -55,6 +58,12 @@ export const buildingHeight = (b: Building) => b.floors.value * floorHeight(b);
 
 export const roomLabel = (r: Room) => (r.type === 'class' ? `${r.name} 班教室` : r.name);
 export const floorLabel = (f: number) => (f < 0 ? '地下室' : `${f} 樓`);
+
+/** 資訊卡上的通道說明 */
+export const linkNotes = (campus: Campus, b: Building) => campus.links.filter((l) => l.between.includes(b.id)).map((l) => {
+  const other = campus.buildings.find((x) => x.id === l.between.find((id) => id !== b.id))!.name, at = `${l.floors.join('、')} 樓${l.kind}`;
+  return l.open.value ? `${at}與${other}相通。` : `${at}連接${other}，平時不開放通行。`;
+});
 
 export interface Hit { building: Building; room?: Room }
 

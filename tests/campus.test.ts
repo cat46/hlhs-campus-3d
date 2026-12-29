@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { pending, search, type Campus } from '../src/data/campus.ts';
+import { pending, search, type Campus, linkNotes } from '../src/data/campus.ts';
 import { sunPosition, slotHour, taiwanTime } from '../src/light/sun.ts';
 
 const campus: Campus = JSON.parse(readFileSync(new URL('../public/data/campus.json', import.meta.url), 'utf8'));
@@ -62,4 +62,11 @@ test('搜尋合作社會帶到地下室樓梯', () => {
 test('舊館 3 樓教室可搜尋，1 樓的規劃說明不會被當成合作社', () => {
   assert.deepEqual(search(campus, '國際教育').map((h) => [h.building.id, h.room?.floor]), [['b1', 3]]);
   assert.ok(search(campus, '合作社').every((h) => h.building.id !== 'b1'));
+});
+
+test('通道兩端的建築與樓層都存在，且說明正確', () => {
+  const at = (id: string) => campus.buildings.find((b) => b.id === id)!;
+  for (const l of campus.links) for (const id of l.between) assert.ok(l.floors.every((f) => f >= 1 && f <= at(id).floors.value), `${id} ${l.floors}`);
+  assert.ok(linkNotes(campus, at('b9')).includes('2、3、4 樓走廊與信義樓相通。'));
+  assert.ok(linkNotes(campus, at('b1')).includes('2 樓天橋連接信義樓，平時不開放通行。'));
 });
