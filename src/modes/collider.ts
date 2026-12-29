@@ -50,6 +50,12 @@ export class Collider {
     return side.length || mid !== null ? Math.max(mid ?? -Infinity, ...side) : null;
   }
 
+  /** 從 a 看向 b，視線多遠會被擋住 */
+  sight(a: THREE.Vector3, b: THREE.Vector3) {
+    const ray = new THREE.Ray(a.clone(), b.clone().sub(a).normalize()), most = a.distanceTo(b);
+    return Math.min(most, ...this.sources.map((s) => s.bvh?.raycastFirst(ray, THREE.DoubleSide, 0, most)?.distance ?? Infinity));
+  }
+
   /** 把站在 p（腳底）的人推出牆外，只在水平方向移動；回傳推了多遠 */
   push(p: THREE.Vector3) {
     let total = 0;

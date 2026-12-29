@@ -11,6 +11,7 @@ export interface Building {
   rooms: Fact<Room[]>; notes?: Fact<string>[];
   /** 有這個欄位就表示該棟有電梯；停靠樓層與搭乘方式未知時為 null */
   elevator?: { floors: Fact<number[] | null>; access: Fact<string | null> }; audio: { script: string | null; captions: string[] }; detail?: Detail;
+  /** 步行「走過去看」的站立點 [東, 北]；沒有時自動挑選 */ visit?: Point;
   /** 整棟平時是否開放；沒有這個欄位代表尚未另外註明 */ open?: Fact<boolean>;
   /** 不開放的樓層，步行時不能進入 */ closedFloors?: Fact<number[]>;
 }

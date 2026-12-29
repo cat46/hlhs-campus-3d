@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { edgeDistance, floorAt, inside, type Campus, type Point } from '../data/campus.ts';
+import { edgeDistance, floorAt, inside, type Building, type Campus, type Point } from '../data/campus.ts';
 import type { Relief } from '../world/terrain.ts';
 import { CLIMB, Collider, DROP } from './collider.ts';
 
@@ -79,6 +79,33 @@ export class WalkMode {
       if (facing) this.yaw = Math.atan2(-(facing[0] - e), facing[1] - n2);
       this.pitch = 0;
       return (this.fresh = true);
+    }
+    return false;
+  }
+
+  /** 站到某棟前面：先試第一個視角的方向，再試四面，挑看得到整棟的位置 */
+  visit(b: Building): boolean {
+    if (b.visit && this.place(b.visit, b.center)) return true;
+    const a = THREE.MathUtils.degToRad(b.heading), s = Math.sin(a), c = Math.cos(a);
+    // 區域座標的方向換成 [東, 北]；Z 負向為正面
+    const sides: Point[] = [[-c, s], [s, c], [-s, -c], [c, -s]];
+    const first = b.detail?.views[0]?.eye;
+    if (first && b.detail) {
+      const e = b.detail.origin[0] + first[0] * s + first[1] * c - b.center[0], n = b.detail.origin[1] + first[0] * c - first[1] * s - b.center[1], l = Math.hypot(e, n) || 1;
+      sides.unshift([e / l, n / l]);
+    }
+    for (const strict of [true, false]) for (const [e, n] of sides) {
+      const half = Math.max(...b.footprint.map((p) => (p[0] - b.center[0]) * e + (p[1] - b.center[1]) * n));
+      for (const back of [18, 13, 9]) {
+        const p: Point = [b.center[0] + e * (half + back), b.center[1] + n * (half + back)];
+        if (!this.place(p, b.center)) continue;
+        const at: Point = [this.feet.x, -this.feet.z], gap = edgeDistance(at, b.footprint);
+        if (!strict) return true;
+        if (gap < 7 || gap > 26) continue;
+        const eye = new THREE.Vector3(this.feet.x, this.feet.y + EYE + 1, this.feet.z);
+        this.world.prepare(eye.x, eye.z, 40);
+        if (this.world.sight(eye, new THREE.Vector3(b.center[0], eye.y, -b.center[1])) > gap * 0.8) return true;
+      }
     }
     return false;
   }

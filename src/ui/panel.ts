@@ -1,4 +1,4 @@
-import { floorLabel, pending, roomLabel, search, type Building, type Campus, type Room, linkNotes, elevatorNote } from '../data/campus.ts';
+import { floorLabel, inside, pending, roomLabel, search, type Building, type Campus, type Room, linkNotes, elevatorNote } from '../data/campus.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') {
@@ -58,7 +58,7 @@ export class Panel {
     $('notes').textContent = notes.join('');
     $('views').hidden = !b.detail;
     $('views').replaceChildren(...(b.detail?.views ?? []).map((v, i) => { const n = el('button', v.name); n.onclick = () => this.view(b, i); return n; }));
-    $('visit').hidden = b.zone === 'dorm';
+    $('visit').hidden = !inside(b.center, this.campus.site.campus);
     $('visit').onclick = () => this.visit(b);
     const missing = [b.floorHeight.value === null && '樓高', b.entrances.value === null && '出入口', b.stairs.value === null && '樓梯', !b.detail && '外觀'].filter(Boolean);
     $('status').textContent = b.detail ? `依校方照片${Object.values(b.detail.sizes).some((f) => f.verified) ? '與實測尺寸' : ''}建模。未量測的尺寸為推估，列在待確認清單。` : `${missing.join('、')}待確認，目前為示意量體。`;

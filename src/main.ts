@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './style.css';
-import { buildingHeight, floorHeight, placeAt, plinth, loadCampus, type Building, type Point, type Room } from './data/campus.ts';
+import { buildingHeight, floorHeight, placeAt, plinth, loadCampus, type Building, type Room } from './data/campus.ts';
 import { Daylight, WEATHERS, type Weather } from './light/daylight.ts';
 import { Rain } from './light/rain.ts';
 import { SEASONS, SLOTS, type Season, type Slot } from './light/sun.ts';
@@ -73,10 +73,7 @@ async function start() {
     orbit.go(g.localToWorld(new THREE.Vector3(v.eye[0], v.eye[2], v.eye[1])), g.localToWorld(new THREE.Vector3(v.look[0], v.look[2], v.look[1])));
   };
   const home = () => { stopWalking(); selected = undefined; whole = true; band.visible = false; light.focus(0, 0, 330); orbit.home(); };
-  const panel = new Panel(campus, choose, home, (b, i) => { stopWalking(); view(b, i); }, (b) => {
-    const a = THREE.MathUtils.degToRad(b.heading), far = Math.max(...b.footprint.map((p) => Math.abs((p[0] - b.center[0]) * Math.cos(a) - (p[1] - b.center[1]) * Math.sin(a)))) + 7;
-    void startWalking([b.center[0] - Math.cos(a) * far, b.center[1] + Math.sin(a) * far], b.center);
-  });
+  const panel = new Panel(campus, choose, home, (b, i) => { stopWalking(); view(b, i); }, (b) => void startWalking((w) => w.visit(b)));
   const labels = new Labels(document.getElementById('labels')!, campus.buildings, choose);
   document.getElementById('home')!.onclick = () => { panel.list(); home(); };
 
@@ -91,12 +88,12 @@ async function start() {
   });
   let quiet = 0;
   const say = (text: string) => { hint.textContent = text; hint.hidden = false; clearTimeout(quiet); quiet = window.setTimeout(() => (hint.hidden = true), 6000); };
-  const startWalking = async (from: Point, facing: Point) => {
+  const startWalking = async (start: (w: WalkMode) => boolean) => {
     walkButton.disabled = true;
     try {
       const { WalkMode } = await import('./modes/walk.ts');
       walk ??= new WalkMode(camera, canvas, document.getElementById('stick')!, campus, relief, [site, ...gardens, ...models.map((m) => (m.group instanceof THREE.LOD ? m.group.levels[0]!.object : m.group))], () => { panel.list(); home(); });
-      if (!walk.place(from, facing)) return say('這棟附近沒有可以步行到的空地');
+      if (!start(walk)) return say('這棟附近沒有可以步行到的空地');
       whole = false;
       band.visible = false;
       if (!walk.on) {
@@ -133,7 +130,7 @@ async function start() {
     if (walking()) { panel.list(); home(); return; }
     // 從校門內側開始，面向校園
     const a = THREE.MathUtils.degToRad(40), [e, n] = campus.gate.at;
-    void startWalking([e + Math.cos(a) * 11, n - Math.sin(a) * 11], [e + Math.cos(a) * 60, n - Math.sin(a) * 60]);
+    void startWalking((w) => w.place([e + Math.cos(a) * 11, n - Math.sin(a) * 11], [e + Math.cos(a) * 60, n - Math.sin(a) * 60]));
   };
 
   // 點建築；拖曳不算點選
