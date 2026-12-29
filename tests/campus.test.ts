@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { pending, search, type Campus, linkNotes, elevatorNote } from '../src/data/campus.ts';
-import { describe, parseDay, seasonOf } from '../src/data/weather.ts';
+import { describe, fromHistory, parseDay, seasonOf } from '../src/data/weather.ts';
 import { classify, fromForecast, fromHourly, fromNow, merge, num } from '../scripts/weather.ts';
 import { sunPosition, slotHour, taiwanTime } from '../src/light/sun.ts';
 
@@ -125,8 +125,8 @@ test('日期選擇：無效日期不採用，沒有資料時直接說明', () =>
   assert.equal(parseDay(''), null);
   assert.equal(seasonOf([2027, 1, 5]), '冬');
   const file = { station: '花蓮', updated: '2026-12-29', days: { '2026-12-28': { 正午: { weather: '下雨' as const, text: '有雨', temp: 18.4, rain: 2.5, kind: '觀測' as const } } } };
-  assert.equal(describe(file, '2026-12-28', '正午'), '氣象署觀測：有雨，18°C，雨量 2.5 毫米');
-  assert.ok(describe(file, '2026-12-27', '正午').includes('沒有氣象資料'));
+  assert.equal(describe(file, file.days['2026-12-28'].正午), '氣象署觀測：有雨，18°C，雨量 2.5 毫米');
+  assert.ok(describe(file, null).includes('沒有氣象資料'));
   assert.ok(Math.abs(slotHour([6, 21], '黃昏', 24, 121.6, 2026) - slotHour('夏', '黃昏', 24, 121.6, 2026)) < 1e-9);
 });
 
@@ -150,4 +150,19 @@ test('氣象資料：晴陰雨分類、缺測、觀測優先於預報', () => {
   assert.equal(file.days['2026-12-27'], undefined);
   const t = file.days['2026-12-29']!;
   assert.deepEqual([t.早晨?.kind, t.早晨?.weather, t.正午?.kind, t.正午?.weather, t.夜晚?.weather], ['觀測', '陰天', '預報', '下雨', '晴天']);
+});
+
+test('歷史天氣：每年檔案完整，並標明是推算', () => {
+  for (let y = 2017; y <= 2026; y++) {
+    const h = JSON.parse(readFileSync(new URL(`../public/data/history/${y}.json`, import.meta.url), 'utf8'));
+    const days = y === 2026 ? 334 : y % 4 ? 365 : 366;
+    assert.equal(h.sky.length, days * 4, `${y}`);
+    assert.ok(h.temp.length === days * 4 && h.rain.length === days * 4);
+    assert.ok([...h.sky].filter((c) => c === '-').length === 0, `${y} 有缺`);
+    assert.ok(h.temp.every((t: number) => t > 0 && t < 42), `${y} 氣溫`);
+  }
+  const h = { sky: 'SCR-' + 'CCCC', temp: [20, 21, 22, null, 1, 1, 1, 1], rain: [0, 0, 1.5, 0, 0, 0, 0, 0] };
+  assert.equal(describe({ station: '', updated: null, days: {} }, fromHistory(h, [2025, 1, 1], '黃昏')), '模型推算，非觀測：有雨，22°C，雨量 1.5 毫米');
+  assert.equal(fromHistory(h, [2025, 1, 1], '夜晚'), null);
+  assert.equal(fromHistory(h, [2025, 1, 3], '早晨'), null);
 });

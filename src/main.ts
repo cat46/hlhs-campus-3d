@@ -12,7 +12,7 @@ import { buildGarden } from './world/garden.ts';
 import { buildMass } from './world/buildings.ts';
 import { offset, prism, toWorld } from './world/shapes.ts';
 import { wellOutline } from './world/renai.ts';
-import { describe, loadWeather, parseDay, seasonOf, type WeatherFile } from './data/weather.ts';
+import { describe, fromHistory, HISTORY_FROM, loadHistory, loadWeather, parseDay, seasonOf, type WeatherFile } from './data/weather.ts';
 import { buildSite } from './world/site.ts';
 import { localGround, worldRelief } from './world/terrain.ts';
 
@@ -92,30 +92,36 @@ async function start() {
   };
   const picker = document.getElementById('date') as HTMLInputElement, report = document.getElementById('report')!;
   let forecast: WeatherFile = { station: '', updated: null, days: {} };
-  /** 套用所選日期與時段的天氣；沒有資料時保留使用者選的天氣 */
-  const applyDay = () => {
-    const day = parseDay(picker.value);
+  /** 氣象署資料優先，沒有才用當年的推算資料；兩者都沒有時保留使用者選的天氣 */
+  const applyDay = async () => {
+    const date = picker.value, slot = light.slot, day = parseDay(date);
     light.day = day;
-    report.hidden = !day;
-    if (day) {
-      light.season = seasonOf(day);
-      report.textContent = describe(forecast, picker.value, light.slot);
-      const m = forecast.days[picker.value]?.[light.slot];
-      if (m?.weather) light.weather = m.weather;
-      else if (m && light.weather === '下雨') light.weather = '陰天';
+    if (day) light.season = seasonOf(day);
+    else report.hidden = true;
+    light.set(light.season, slot);
+    for (const p of paints) p();
+    if (!day) return;
+    let m = forecast.days[date]?.[slot] ?? null;
+    if (!m && day[0] >= HISTORY_FROM && day[0] <= new Date().getFullYear()) {
+      const past = await loadHistory(day[0]);
+      if (picker.value !== date || light.slot !== slot) return;
+      m = past && fromHistory(past, day, slot);
     }
-    light.set(light.season, light.slot);
+    report.hidden = false;
+    report.textContent = describe(forecast, m);
+    if (m?.weather) light.setWeather(m.weather);
+    else if (m && light.weather === '下雨') light.setWeather('陰天');
     for (const p of paints) p();
   };
-  picker.onchange = applyDay;
+  picker.onchange = () => void applyDay();
   void loadWeather().then((f) => {
     forecast = f;
-    if (picker.value) applyDay();
+    if (picker.value) void applyDay();
   });
 
   const night = () => document.body.classList.toggle('night', light.slot === '夜晚');
-  segment<Season>('season', Object.keys(SEASONS) as Season[], () => light.season, (v) => { picker.value = ''; light.season = v; applyDay(); });
-  segment<Slot>('slot', SLOTS, () => light.slot, (v) => { light.slot = v; applyDay(); night(); });
+  segment<Season>('season', Object.keys(SEASONS) as Season[], () => light.season, (v) => { picker.value = ''; light.season = v; void applyDay(); });
+  segment<Slot>('slot', SLOTS, () => light.slot, (v) => { light.slot = v; void applyDay(); night(); });
 
   segment<Weather>('weather', [...WEATHERS], () => light.weather, (v) => light.setWeather(v));
 
