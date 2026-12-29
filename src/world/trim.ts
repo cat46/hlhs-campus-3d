@@ -30,10 +30,18 @@ export function trim(k: Kit, fine: boolean, F: number) {
       const n = Math.max(1, Math.round((x1 - x0) / 0.15));
       for (let i = 0; i <= n; i++) k.part('baluster', 'steel', () => new THREE.BoxGeometry(0.035, 0.84, 0.035).translate(0, 0.52, 0), x0 + ((x1 - x0) * i) / n, y, z);
     };
-    const window = (x: number, y: number, w: number, h: number, z: number, glass: string, turn = 0, panes = 2, rows = 1) => {
+    const window = (x: number, y: number, w: number, h: number, z: number, glass: string, turn = 0, panes = 2, rows = 1, frame = 'white') => {
       k.part(`${glass}${w}x${h}`, glass, () => new THREE.BoxGeometry(w, h, 0.03), x, y + h / 2, z, turn);
       if (!fine) return;
-      k.part(`frame${w}x${h}-${rows}`, 'white', () => boxes([[0, h / 2 - 0.03, 0, w, 0.06, 0.12], [0, 0.03 - h / 2, 0, w, 0.06, 0.12], ...Array.from({ length: panes + 1 }, (_, i): [number, number, number, number, number, number] => [-w / 2 + 0.03 + ((w - 0.06) * i) / panes, 0, 0, 0.06, h, 0.12]), ...Array.from({ length: rows - 1 }, (_, i): [number, number, number, number, number, number] => [0, -h / 2 + (h * (i + 1)) / rows, 0, w, 0.05, 0.1])]), x, y + h / 2, z, turn);
+      k.part(`frame${w}x${h}-${rows}-${panes}-${frame}`, frame, () => boxes([[0, h / 2 - 0.03, 0, w, 0.06, 0.12], [0, 0.03 - h / 2, 0, w, 0.06, 0.12], ...Array.from({ length: panes + 1 }, (_, i): [number, number, number, number, number, number] => [-w / 2 + 0.03 + ((w - 0.06) * i) / panes, 0, 0, 0.06, h, 0.12]), ...Array.from({ length: rows - 1 }, (_, i): [number, number, number, number, number, number] => [0, -h / 2 + (h * (i + 1)) / rows, 0, w, 0.05, 0.1])]), x, y + h / 2, z, turn);
+    };
+    /** 直桿欄杆（材質 rail 由各棟提供），可沿任意方向與坡度 */
+    const rail = (x0: number, z0: number, x1: number, z1: number, y0: number, y1 = y0) => {
+      const run = Math.hypot(x1 - x0, z1 - z0), len = Math.hypot(run, y1 - y0), turn = -Math.atan2(z1 - z0, x1 - x0);
+      for (const [h, t] of [[1.02, 0.07], [0.12, 0.05]] as const) k.add('rail', new THREE.BoxGeometry(len, t, 0.06).rotateZ(Math.atan2(y1 - y0, run)).rotateY(turn).translate((x0 + x1) / 2, (y0 + y1) / 2 + h, (z0 + z1) / 2));
+      if (!fine) return;
+      const n = Math.max(1, Math.round(run / 0.17));
+      for (let i = 0; i <= n; i++) k.part('hbar', 'rail', () => new THREE.BoxGeometry(0.045, 0.9, 0.03).translate(0, 0.57, 0), x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, z0 + ((z1 - z0) * i) / n, turn);
     };
     const flight = (x0: number, dir: number, y0: number, z0: number, z1: number) => {
       const n = 11, rise = F / 2 / n, tread = 0.3;
@@ -111,16 +119,16 @@ export function trim(k: Kit, fine: boolean, F: number) {
       arch(...span(c2, 0.25), top, out);
       if (fine) k.part('stairArch', 'white', () => haunch(0.85, 0.34).rotateY(P / 2), at(c1), top, rail - 0.42);
     };
-    return { columnAt, arch, railing, window, flight, flightZ, slope, eave, solarRoof, louver, lowRail, stairWing };
+    return { columnAt, arch, railing, window, flight, flightZ, slope, eave, solarRoof, louver, lowRail, stairWing, rail };
 }
 
 /** 門廊上的三塊樓名字牌 */
-export function plates(name: string, x: number, y: number, z: number, scale = 1) {
+export function plates(name: string, x: number, y: number, z: number, scale = 1, ground = '#dccbb0') {
   const c = document.createElement('canvas');
   c.width = 768;
   c.height = 192;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#dccbb0';
+  g.fillStyle = ground;
   g.fillRect(0, 0, 768, 192);
   [...name].forEach((t, i) => {
     g.fillStyle = '#4a4640';

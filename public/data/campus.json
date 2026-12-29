@@ -615,7 +615,108 @@
     "captions": []
    },
    "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintVerified": false,
+   "detail": {
+    "kind": "xinyi",
+    "origin": [56.1, 101.4],
+    "bays": 12,
+    "steps": [-23.8, -20.6],
+    "link": [19.6, 25.2],
+    "deck": {
+     "right": [
+      [-20.6, 5.6],
+      [-20.9, 8.2],
+      [-22.6, 10.8],
+      [-25.6, 12.4],
+      [-29.6, 12.9]
+     ],
+     "left": [
+      [-23.8, 5.6],
+      [-24.1, 7.6],
+      [-25.4, 8.9],
+      [-27.2, 9.4],
+      [-29.8, 9.5]
+     ],
+     "columns": [
+      [-22.6, 8.6, 0.2],
+      [-25.9, 10.8, 0.9]
+     ]
+    },
+    "sizes": {
+     "clearHeight": { "value": 3.3, "verified": false, "source": "沿用和平樓推估值" },
+     "slab": { "value": 0.3, "verified": false, "source": "照片推估" },
+     "plinth": { "value": 0.4, "verified": false, "source": "沿用和平樓推估值" },
+     "length": { "value": 56.1, "verified": false, "source": "OpenStreetMap 輪廓" },
+     "depth": { "value": 9.3, "verified": false, "source": "OpenStreetMap 輪廓" },
+     "corridorWidth": { "value": 2.6, "verified": false, "source": "照片推估" },
+     "wingLength": { "value": 8, "verified": false, "source": "照片推估" },
+     "parapetHeight": { "value": 1.7, "verified": false, "source": "照片推估" },
+     "towerRise": { "value": 1.8, "verified": false, "source": "照片推估" },
+     "deckRise": { "value": 0.45, "verified": false, "source": "照片推估" }
+    },
+    "views": [
+     {
+      "name": "校內正面",
+      "eye": [-5, 33, 1.5],
+      "look": [3, 4, 6.6]
+     },
+     {
+      "name": "校內斜角",
+      "eye": [-34, 34, 17],
+      "look": [0, 0, 6]
+     },
+     {
+      "name": "二樓走廊",
+      "eye": [26.6, 3.4, 5.2],
+      "look": [4, 3.3, 4.7]
+     },
+     {
+      "name": "樓梯間",
+      "eye": [-26.8, 3.9, 5.3],
+      "look": [-21.5, -0.6, 4.9]
+     },
+     {
+      "name": "路側立面",
+      "eye": [-3, -31, 1.3],
+      "look": [-13, -3, 7]
+     },
+     {
+      "name": "平台天橋",
+      "eye": [-9, 17, 1.3],
+      "look": [-23, 7, 3.6]
+     },
+     {
+      "name": "二樓往東南",
+      "eye": [-27.4, 3.5, 5.2],
+      "look": [-14, 3.7, 4.7]
+     }
+    ],
+    "garden": {
+     "verified": false,
+     "source": "照片推估",
+     "surfaces": [
+      {
+       "kind": "drive",
+       "rect": [-19.8, 5.2, 17, 16.2]
+      }
+     ],
+     "lines": [],
+     "beds": [],
+     "trees": [
+      [-21, -9.4, 7.5],
+      [-12.5, -9.2, 6.5],
+      [-2, -9.4, 7],
+      [7, -9.2, 6.5],
+      [17, -9.4, 7]
+     ],
+     "shrubs": [
+      [-8, -8.6, 1.4],
+      [-6.4, -8.8, 1.2],
+      [2, -8.7, 1.3],
+      [12, -8.6, 1.4]
+     ]
+    }
+   }
   },
   {
    "id": "b9",
@@ -678,7 +779,8 @@
      "bridgeLength": { "value": 7.4, "verified": false, "source": "OpenStreetMap 輪廓與照片推估" },
      "mosaicDepth": { "value": 1.6, "verified": false, "source": "照片推估" },
      "grandStairWidth": { "value": 8, "verified": false, "source": "照片推估" },
-     "courtLinkHeight": { "value": 3.3, "verified": false, "source": "沿用忠孝樓樓高" }
+     "courtLinkHeight": { "value": 3.3, "verified": false, "source": "沿用忠孝樓樓高" },
+     "courtLinkEnd": { "value": 4.0, "verified": false, "source": "沿用和平樓 2 樓高" }
     },
     "views": [
      {
@@ -941,7 +1043,12 @@
    "color": "#7f9a98",
    "center": [89.7, 6.6],
    "heading": 38.7,
-   "footprint": [[99.9, 27.8], [108.1, 21.3], [79.4, -14.6], [71.3, -8.1]],
+   "footprint": [
+    [99.9, 27.8],
+    [108.1, 21.3],
+    [79.4, -14.6],
+    [71.3, -8.1]
+   ],
    "floors": { "value": 2, "verified": false, "source": "115學年度教室配置圖" },
    "floorHeight": { "value": null, "verified": false, "source": null },
    "entrances": { "value": null, "verified": false, "source": null },

@@ -40,7 +40,11 @@ void main() {
     float k = max(.001, 1. - abs(z(uv) - c) / (.02 * c + .1));
     sum += texture2D(tAO, uv).r * k; w += k;
   }
-  gl_FragColor = vec4(texture2D(tColor, vUv).rgb * (sum / w), 1.);
+  // 極細邊緣的像素可能過亮、算出極大負值或無效值（NaN），會變成白點：改用鄰近顏色。NaN 的比較一律為否，所以條件寫成「在範圍內才採用」
+  vec3 lit = texture2D(tColor, vUv).rgb, top = vec3(0.);
+  for (int i = 0; i < 4; i++) { vec2 o = i < 2 ? vec2(float(i) * 2. - 1., 0.) : vec2(0., float(i) * 2. - 5.); vec3 q = texture2D(tColor, vUv + o * px).rgb; if (q.r + q.g + q.b > top.r + top.g + top.b) top = q; }
+  vec3 cap = top * 1.15 + .02;
+  gl_FragColor = vec4((min(lit.r, min(lit.g, lit.b)) >= 0. && lit.r <= cap.r && lit.g <= cap.g && lit.b <= cap.b ? lit : top) * (sum / w), 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;

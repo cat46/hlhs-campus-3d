@@ -4,6 +4,7 @@ import { buildingHeight, floorHeight, type Building } from '../data/campus.ts';
 import { offset, prism } from './shapes.ts';
 import { buildHeping } from './heping.ts';
 import { buildRenai } from './renai.ts';
+import { buildXinyi } from './xinyi.ts';
 import { buildZhongxiao } from './zhongxiao.ts';
 
 const wall = new THREE.MeshStandardMaterial({ color: '#efede8', roughness: 0.92 });
@@ -17,7 +18,7 @@ export interface BuildingModel { building: Building; group: THREE.Object3D; body
  * 走廊、欄杆、窗框與樓梯要等立面照片與尺寸，不在這裡編造。
  */
 export function buildMass(b: Building): BuildingModel {
-  if (b.detail) { const d = b.detail, { lod, far } = d.kind === 'renai' ? buildRenai(b, d) : d.kind === 'heping' ? buildHeping(b, d) : buildZhongxiao(b, d); return { building: b, group: lod, body: far }; }
+  if (b.detail) { const d = b.detail, { lod, far } = d.kind === 'renai' ? buildRenai(b, d) : d.kind === 'heping' ? buildHeping(b, d) : d.kind === 'xinyi' ? buildXinyi(b, d) : buildZhongxiao(b, d); return { building: b, group: lod, body: far }; }
   const group = new THREE.Group(), h = floorHeight(b), top = buildingHeight(b), gap = 0.18;
   const inner = offset(b.footprint, -0.14);
   const slabs = Array.from({ length: b.floors.value }, (_, i) => prism(b.footprint, i * h + (i ? gap / 2 : 0), (i + 1) * h - gap / 2));

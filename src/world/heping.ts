@@ -25,17 +25,9 @@ export function buildHeping(b: Building, d: HepingDetail) {
 
   function make(fine: boolean) {
     const k = new Kit(materials), P = Math.PI;
-    const { window, slope, columnAt } = trim(k, fine, F);
+    const { window, slope, columnAt, rail } = trim(k, fine, F);
     const under = (y: number): Shade => (_x, yy) => (yy < y ? 0.76 : 1);
     const post = (x: number, zz: number, y0: number, y1: number, w = 0.55) => k.part(`post${(y1 - y0).toFixed(2)}-${w}`, 'granite', () => new THREE.BoxGeometry(w, y1 - y0, w).translate(0, (y1 - y0) / 2, 0), x, y0, zz);
-    /** 白色直桿欄杆，可沿任意方向與坡度 */
-    const rail = (x0: number, z0: number, x1: number, z1: number, y0: number, y1 = y0) => {
-      const run = Math.hypot(x1 - x0, z1 - z0), len = Math.hypot(run, y1 - y0), turn = -Math.atan2(z1 - z0, x1 - x0);
-      for (const [h, t] of [[1.02, 0.07], [0.12, 0.05]] as const) k.add('rail', new THREE.BoxGeometry(len, t, 0.06).rotateZ(Math.atan2(y1 - y0, run)).rotateY(turn).translate((x0 + x1) / 2, (y0 + y1) / 2 + h, (z0 + z1) / 2));
-      if (!fine) return;
-      const n = Math.max(1, Math.round(run / 0.17));
-      for (let i = 0; i <= n; i++) k.part('hbar', 'rail', () => new THREE.BoxGeometry(0.045, 0.9, 0.03).translate(0, 0.57, 0), x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, z0 + ((z1 - z0) * i) / n, turn);
-    };
     /** 沿 X 的外掛梯，中間有一段平台；由高往低 */
     const flight = (x0: number, y0: number, x1: number, y1: number, z0: number, z1: number) => {
       const n = Math.round(Math.abs(y1 - y0) / 0.17 / 2) * 2, mid = 0.9, dir = Math.sign(x1 - x0), tread = (Math.abs(x1 - x0) - mid) / n, rise = (y1 - y0) / n;
@@ -288,6 +280,8 @@ export function buildHeping(b: Building, d: HepingDetail) {
 
     // ---- 忠孝樓東北端往信義樓的連廊 ----
     const [w0, w1, z0, z1] = d.court, y2 = size('courtLinkHeight') + base;
+    const climb = (size('courtLinkEnd') - size('courtLinkHeight')) / (z1 - z0);
+    k.warp = new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, -climb, climb * z1, 0, 0, 1, 0, 0, 0, 0, 1);
     k.box('white', [w0, y2 - 0.35, z0], [w1, y2, z1], under(y2 - 0.1));
     k.box('concrete', [w0 - 0.3, y2 + 2.7, z0], [w1 + 0.3, y2 + 2.95, z1]);
     if (fine) for (let zz = z0 + 0.2; zz < z1; zz += 0.35) k.box('louver', [w0 - 0.1, y2 + 2.58, zz - 0.03], [w1 + 0.1, y2 + 2.68, zz + 0.03]);
@@ -297,6 +291,7 @@ export function buildHeping(b: Building, d: HepingDetail) {
       for (const t of [0.04, 0.35, 0.65, 0.96]) k.part('linkPost', 'white', () => new THREE.CylinderGeometry(0.1, 0.1, 2.7, 10).translate(0, 1.35, 0), x, y2, z0 + (z1 - z0) * t);
       for (const t of [0.08, 0.92]) k.part('linkLeg', 'tan', () => new THREE.BoxGeometry(0.5, y2 - 0.35 - base, 0.5).translate(0, (y2 - 0.35 - base) / 2, 0), x, base, z0 + (z1 - z0) * t);
     }
+    k.warp = undefined;
     return k.build(b.id);
   }
 
