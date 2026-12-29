@@ -44,8 +44,10 @@ export interface GatehouseDetail extends DetailBase { kind: 'gatehouse'; body: [
 /** 游泳池。bands：波浪屋頂的段數；terrace：西南側平台的 x0、x1、z0、z1 */
 export interface PoolDetail extends DetailBase { kind: 'pool'; bands: number; terrace: Span4; garden: Garden }
 /** 觀海平台（下方為車棚） */
-export interface DeckDetail extends DetailBase { kind: 'deck'; garden: Garden }
-export type Detail = PoolDetail | DeckDetail | GatehouseDetail | GymDetail | ArtsDetail | ScienceDetail | ComplexDetail | LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
+export interface DeckDetail extends DetailBase { kind: 'deck'; /** 平時是否開放，步行導覽依此判斷 */ open: Fact<boolean>; garden: Garden }
+/** 體育館海側的白色大樓。sections：由西南往東北，鐵皮屋、較高段、平屋頂段的 x 分界 */
+export interface AnnexDetail extends DetailBase { kind: 'annex'; sections: [number, number, number, number] }
+export type Detail = AnnexDetail | PoolDetail | DeckDetail | GatehouseDetail | GymDetail | ArtsDetail | ScienceDetail | ComplexDetail | LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
 /** 忠孝、仁愛兩棟之間的庭院與前後庭；surfaces 依序鋪設 */
 export interface Garden { verified: boolean; source: string; surfaces: { kind: string; rect: Rect }[]; lines: Rect[]; beds: Rect[]; trees: Spot[]; shrubs: Spot[]; palms?: Spot[]; /** 無障礙停車格的藍線 */ blue?: Rect[]; /** 黃色標線 */ yellow?: Rect[] }
 /** 操場低地，採綜合大樓區域座標。near：建築兩側由高到低的 [z, 高處 x, 低處 x]；far、side：遠端與側邊漸升範圍；back：沿科學樓牆面的界線 */
@@ -114,7 +116,7 @@ export function search(campus: Campus, text: string): Hit[] {
 }
 
 const SIZE_NAMES: Record<string, string> = {
-  width: '寬度', eaveHeight: '屋簷高', crestHeight: '高段屋頂最高點', lowCrestHeight: '低段屋頂最高點', bowFoot: '拱形雨棚落腳高', bowHeight: '拱形雨棚頂高', bowOut: '拱形雨棚出挑', terraceHeight: '西南側平台高', deckHeight: '平台高出校園地面', gap: '平台到海側矮牆的距離', wingBack: '籃球場側翼棟往海側突出', wingShort: '體育館側翼棟內縮',
+  roofHeight: '平屋頂高', blockHeight: '較高段屋頂高', shedEave: '鐵皮屋簷高', shedRidge: '鐵皮屋屋脊高', width: '寬度', eaveHeight: '屋簷高', crestHeight: '高段屋頂最高點', lowCrestHeight: '低段屋頂最高點', bowFoot: '拱形雨棚落腳高', bowHeight: '拱形雨棚頂高', bowOut: '拱形雨棚出挑', terraceHeight: '西南側平台高', deckHeight: '平台高出校園地面', gap: '平台到海側矮牆的距離', wingBack: '籃球場側翼棟往海側突出', wingShort: '體育館側翼棟內縮',
   slab: '樓板厚度', length: '全長', bay: '柱距', roomDepth: '教室深度', rearLine: '背面牆位置', porticoWidth: '門廊寬度',
   porticoDepth: '門廊深度', porticoHeight: '門廊柱高', porticoCentre: '門廊中心偏移', wingLength: '端部樓梯間長度',
   clearHeight: '地板到天花板', corridorWidth: '中庭側走廊寬', seaCorridorWidth: '海側走道寬', depth: '建築深度', plinth: '1 樓地板高出地面', basementDepth: '地下室樓梯深度', hallWidth: '穿堂寬度', shortBay: '門廊旁短開間',
@@ -131,6 +133,7 @@ export function pending(campus: Campus): { title: string; items: string[] }[] {
   const { location, scale } = campus.meta;
   return [
     { title: '全校比例與經緯度', items: [...(scale.verified ? [] : ['比例']), ...(location.verified ? [] : ['經緯度'])] },
+    { title: '現在的名稱', items: names((b) => b.name.includes('待確認')) },
     { title: '樓層高度', items: names((b) => b.floorHeight.value === null) },
     { title: '出入口位置', items: names((b) => b.entrances.value === null) },
     { title: '樓梯位置', items: names((b) => b.stairs.value === null) },

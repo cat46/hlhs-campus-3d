@@ -50,7 +50,7 @@ export class Panel {
     const floors = [...new Set([...Array.from({ length: b.floors.value }, (_, i) => i + 1), ...b.rooms.value.map((r) => r.floor)])].sort((x, y) => y - x);
     $('floors').replaceChildren(...floors.map((f) => {
       const li = el('li', '', room?.floor === f ? 'on' : ''), rooms = b.rooms.value.filter((r) => r.floor === f);
-      li.append(el('b', floorLabel(f)), el('span', rooms.map(roomLabel).join('、') || (b.zone === 'campus' ? '待確認' : '不公開')));
+      li.append(el('b', floorLabel(f)), el('span', rooms.map(roomLabel).join('、') || (b.zone === 'dorm' ? '不公開' : '待確認')));
       return li;
     }));
     const notes = [elevatorNote(b), ...(b.notes ?? []).map((n) => n.value), ...linkNotes(this.campus, b)].filter(Boolean);
