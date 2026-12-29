@@ -11,7 +11,8 @@ export interface Building {
 type Rect = [x0: number, z0: number, x1: number, z1: number];
 type Spot = [x: number, z: number, y: number];
 /** 已建細部模型的建築。座標為建築區域座標（公尺）：X 沿長向，Z 負向為正面 */
-interface DetailBase { origin: Point; baysSouthWest: number; baysNorthEast: number; sizes: Record<string, Fact<number>>; views: { name: string; eye: Spot; look: Spot }[] }
+interface DetailBase { origin: Point; baysSouthWest: number; baysNorthEast: number; baysSource?: string; sizes: Record<string, Fact<number>>; /** room：搜尋這個空間時直接帶到此視角 */
+  views: { name: string; eye: Spot; look: Spot; room?: string }[] }
 export interface ZhongxiaoDetail extends DetailBase { kind: 'zhongxiao'; terraces: Point[]; steps: Point; garden: Garden }
 /** endWall：東北端開口，沿牆由海側往中庭側的比例起訖、高度起訖、是否為花磚 */
 export interface RenaiDetail extends DetailBase { kind: 'renai'; linkStart: number; endWall: [f0: number, f1: number, y0: number, y1: number, screen: number][] }
@@ -62,7 +63,7 @@ export function search(campus: Campus, text: string): Hit[] {
 const SIZE_NAMES: Record<string, string> = {
   slab: '樓板厚度', length: '全長', bay: '柱距', roomDepth: '教室深度', rearLine: '背面牆位置', porticoWidth: '門廊寬度',
   porticoDepth: '門廊深度', porticoHeight: '門廊柱高', porticoCentre: '門廊中心偏移', wingLength: '端部樓梯間長度',
-  clearHeight: '地板到天花板', corridorWidth: '中庭側走廊寬', seaCorridorWidth: '海側走道寬', depth: '建築深度', plinth: '1 樓地板高出地面', hallWidth: '穿堂寬度', shortBay: '門廊旁短開間',
+  clearHeight: '地板到天花板', corridorWidth: '中庭側走廊寬', seaCorridorWidth: '海側走道寬', depth: '建築深度', plinth: '1 樓地板高出地面', basementDepth: '地下室樓梯深度', hallWidth: '穿堂寬度', shortBay: '門廊旁短開間',
   endSouthWest: '西南端位置', endNorthEast: '東北端位置', linkWidth: '兩端連廊寬', sideStairWidth: '側樓梯寬', sideLandingWidth: '側樓梯平台長', sideLandingDepth: '側樓梯平台深',
 };
 

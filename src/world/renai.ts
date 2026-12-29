@@ -1,7 +1,21 @@
 import * as THREE from 'three';
-import type { Building, RenaiDetail } from '../data/campus.ts';
+import type { Building, Point, RenaiDetail } from '../data/campus.ts';
 import { boxes, Kit, type Hole } from './kit.ts';
 import { palette, plates, trim } from './trim.ts';
+
+/** 往地下室樓梯的開口，區域座標 x0、x1、z0、z1 */
+function stairwell(d: RenaiDetail) {
+  const v = (k: string) => d.sizes[k]!.value, half = v('depth') / 2, pc = v('porticoCentre');
+  const foot = -half + 0.2 + v('corridorWidth') + 1.4;
+  return { x0: pc - v('hallWidth') / 2 + 0.1, x1: pc - 1.1, z0: foot + 0.05, z1: foot + 7.4 };
+}
+
+/** 同一個開口在場景中的四角，用來在地面挖空 */
+export function wellOutline(b: Building, d: RenaiDetail): Point[] {
+  const w = stairwell(d), h = THREE.MathUtils.degToRad(b.heading), m = 0.3;
+  return ([[w.x0 - m, w.z0 - m], [w.x1 + m, w.z0 - m], [w.x1 + m, w.z1 + m], [w.x0 - m, w.z1 + m]] as const)
+    .map(([x, z]) => [d.origin[0] + x * Math.sin(h) + z * Math.cos(h), d.origin[1] + x * Math.cos(h) - z * Math.sin(h)]);
+}
 
 /**
  * 仁愛樓與三條連廊。區域座標：X 沿長向（正向為東北端），Z 負向為中庭側、正向為海側門廊。
@@ -28,7 +42,13 @@ export function buildRenai(b: Building, d: RenaiDetail) {
     const hall = [pc - pi, pc + pi] as const, gate = 1.1, foot = line + 1.4, head = foot + 6.6;
 
     // 樓板與天花；中央樓梯上方挑空
-    k.box('terrazzo', [L, base, C], [R, 0, S], inside);
+    const w = stairwell(d);
+    for (const [x0, x1, z0, z1] of [[L, w.x0, C, S], [w.x1, R, C, S], [w.x0, w.x1, C, w.z0], [w.x0, w.x1, w.z1, S]] as const) k.box('terrazzo', [x0, base, z0], [x1, 0, z1], inside);
+    // 往地下室的樓梯：在西南側主樓梯下方，由海側往中庭側下行
+    const deep = size('basementDepth'), down = Math.round(deep / 0.15), gloom = (_x: number, y: number) => 1 - 0.4 * THREE.MathUtils.clamp(-y / deep, 0, 1);
+    for (let i = 1; i <= down; i++) k.box('terrazzo', [w.x0, (-deep * i) / down - 0.3, w.z1 - 0.3 * (i - 1)], [w.x1, (-deep * i) / down, w.z1 - 0.3 * i], gloom);
+    k.box('terrazzo', [w.x0, -deep - 0.2, w.z0], [w.x1, -deep, w.z1 - 0.3 * down], 0.62);
+    for (const [x0, x1, z0, z1] of [[w.x0 - 0.2, w.x0, w.z0 - 0.2, w.z1 + 0.2], [w.x1, w.x1 + 0.2, w.z0 - 0.2, w.z1 + 0.2], [w.x0, w.x1, w.z0 - 0.2, w.z0], [w.x0, w.x1, w.z1, w.z1 + 0.2]] as const) k.box('white', [x0, -deep, z0], [x1, base, z1], gloom);
     const floor2 = (x0: number, x1: number, z0: number, z1: number, y = F) => k.box('white', [x0, y - slab, z0], [x1, y, z1], (x, yy, z) => (yy < y - 0.1 ? inside(x, F - 0.05, z) : 0.97));
     floor2(L, hall[0], rail, S - 0.05);
     floor2(hall[1], R, rail, S - 0.05);
@@ -49,6 +69,14 @@ export function buildRenai(b: Building, d: RenaiDetail) {
       k.sideWall('steel', foot, head - 0.6, F + 0.9, F + 0.98, pc + s * gate, 0.06);
       if (fine) for (let z = foot; z < head - 0.6; z += 0.15) k.part('bridgeBar', 'steel', () => new THREE.BoxGeometry(0.035, 0.9, 0.035).translate(0, 0.45, 0), pc + s * gate, F, z);
     }
+
+    // 樓梯開口旁的欄杆：直桿到主樓梯底，扶手為暗紅色
+    k.sideWall('handrail', foot + 3.1, w.z1, 0.92, 1, w.x1 + 0.05, 0.08);
+    for (let z = foot + 3.1; z <= w.z1; z += 0.16) k.part('wellBar', 'steel', () => new THREE.BoxGeometry(0.035, 0.92, 0.035).translate(0, 0.46, 0), w.x1 + 0.05, 0, z);
+    for (let z = foot + 1.1; z < foot + 3.1; z += 0.16) { const y = ((z - foot - 0.9) * (F - drop - 0.45)) / 5.7; k.box('steel', [w.x1 + 0.033, 0, z - 0.017], [w.x1 + 0.067, y, z + 0.017]); }
+    k.add('handrail', slope([[-w.z1, 0.85], [-w.z1 + 0.3 * down, 0.85 - deep], [-w.z1 + 0.3 * down, 0.78 - deep], [-w.z1, 0.78]], 0.06).rotateY(P / 2).translate(w.x1 - 0.12, 0, 0), 0.9);
+    // 主樓梯靠走道側的藍色直桿圍欄，由踏階頂到樓板底
+    if (fine) for (const s of [-1, 1]) for (let i = 0; i < 20; i++) k.box('bars', [pc + s * gate - 0.02, rise * (i + 1), foot + 0.3 * i + 0.13], [pc + s * gate + 0.02, F - slab, foot + 0.3 * i + 0.17]);
 
     // 主屋簷，以及中央貫穿前後的高屋頂
     eave(L - 1.1, pc - pi - 0.2, C - 1.1, S + 1.1, top, 'tan');

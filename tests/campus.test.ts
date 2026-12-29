@@ -52,3 +52,9 @@ test('細部模型的每個尺寸都有來源，未實測的不可標為已核�
     if (/推估|沿用|OpenStreetMap/.test(f.source!)) assert.equal(f.verified, false, `${b.name} ${k}`);
   }
 });
+
+test('搜尋合作社會帶到地下室樓梯', () => {
+  const hit = search(campus, '合作社')[0];
+  assert.equal(hit?.room?.floor, -1);
+  assert.ok(hit?.building.detail?.views.some((v) => v.room === hit.room!.name));
+});

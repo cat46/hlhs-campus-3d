@@ -4,8 +4,10 @@ import type { Point } from '../data/campus.ts';
 /** [東, 北] 公尺 → 場景座標：X 向東、Y 向上、Z 向南 */
 export const toWorld = ([e, n]: Point, y = 0) => new THREE.Vector3(e, y, -n);
 
-export function prism(points: Point[], bottom: number, top: number) {
-  const g = new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([e, n]) => new THREE.Vector2(e, n))), { depth: top - bottom, bevelEnabled: false });
+export function prism(points: Point[], bottom: number, top: number, holes: Point[][] = []) {
+  const flat = (p: Point[]) => p.map(([e, n]) => new THREE.Vector2(e, n)), shape = new THREE.Shape(flat(points));
+  shape.holes.push(...holes.map((h) => new THREE.Path(flat(h))));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: top - bottom, bevelEnabled: false });
   return g.rotateX(-Math.PI / 2).translate(0, bottom, 0);
 }
 

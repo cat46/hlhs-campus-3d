@@ -11,6 +11,7 @@ import { buildBackdrop } from './world/backdrop.ts';
 import { buildGarden } from './world/garden.ts';
 import { buildMass } from './world/buildings.ts';
 import { offset, prism, toWorld } from './world/shapes.ts';
+import { wellOutline } from './world/renai.ts';
 import { buildSite } from './world/site.ts';
 
 async function start() {
@@ -23,7 +24,7 @@ async function start() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 2, 5000);
   scene.fog = new THREE.Fog('#ffffff', 420, 1500);
   const light = new Daylight(renderer, scene, campus.meta.location, 330, mobile);
-  scene.add(buildBackdrop(light.high, light.low, light.cloud), buildSite(campus));
+  scene.add(buildBackdrop(light.high, light.low, light.cloud), buildSite(campus, campus.buildings.flatMap((b) => (b.detail?.kind === 'renai' ? [wellOutline(b, b.detail)] : []))));
   const models = campus.buildings.map(buildMass);
   scene.add(...models.map((m) => m.group), ...campus.buildings.flatMap((b) => (b.detail?.kind === 'zhongxiao' ? [buildGarden(b, b.detail)] : [])));
 
@@ -48,6 +49,8 @@ async function start() {
     }
     const size = Math.max(...b.footprint.map((p) => Math.hypot(p[0] - b.center[0], p[1] - b.center[1])));
     light.focus(b.center[0], -b.center[1], 75);
+    const spot = b.detail?.views.findIndex((v) => !!room && v.room === room.name) ?? -1;
+    if (spot >= 0) return view(b, spot);
     if (b.detail && !room) return view(b, 1);
     orbit.fly(toWorld(b.center, buildingHeight(b) / 2), size * (camera.aspect < 0.9 ? 5.2 : 3.4) + 30, orbit.azimuth(), 0.55);
   };

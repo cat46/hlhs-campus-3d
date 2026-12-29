@@ -228,6 +228,7 @@
     "origin": [37.7, 48.3],
     "baysSouthWest": 4,
     "baysNorthEast": 5,
+    "baysSource": "校方確認 2026-12-29",
     "sizes": {
      "clearHeight": { "value": 3.0, "verified": true, "source": "校方實測，確認為地板到天花板 2026-12-28" },
      "corridorWidth": { "value": 2.9, "verified": true, "source": "校方實測標註照片 2026-12-28" },
@@ -498,7 +499,8 @@
      "wingLength": { "value": 8.8, "verified": false, "source": "照片與地圖比對推估" },
      "linkWidth": { "value": 3, "verified": false, "source": "照片與地圖比對推估" },
      "endSouthWest": { "value": -42.6, "verified": false, "source": "OpenStreetMap 輪廓" },
-     "endNorthEast": { "value": 42, "verified": false, "source": "OpenStreetMap 輪廓" }
+     "endNorthEast": { "value": 42, "verified": false, "source": "OpenStreetMap 輪廓" },
+     "basementDepth": { "value": 3.3, "verified": false, "source": "照片推估，底部未拍到" }
     },
     "endWall": [
      [0.1, 0.37, 5.5, 6, 0],
@@ -529,6 +531,12 @@
       "name": "海側走道",
       "eye": [9.8, 6.4, 1.65],
       "look": [30, 6.4, 1.5]
+     },
+     {
+      "name": "合作社樓梯",
+      "room": "合作社",
+      "eye": [-4.1, 7.3, 2.2],
+      "look": [-5, 2.6, -1]
      },
      {
       "name": "穿堂樓梯",

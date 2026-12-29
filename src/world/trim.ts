@@ -9,6 +9,7 @@ export const palette = (accent: string) => ({
   white: std('#f0eee9'), tan: std('#dccbb0'), concrete: rainable(std('#c9c5bb')), terrazzo: rainable(std('#bdbbb4')), steel: std('#8b8379', { roughness: 0.55, metalness: 0.25 }),
   dark: std('#59605f'), glass: std('#7f9ba0', { roughness: 0.25 }), curtain: std('#a9c4c0', { roughness: 0.5 }), solar: std('#4b5a6b', { roughness: 0.35 }),
   roof: rainable(std('#b9c4ab')), accent: std(accent), louver: std('#6d645c', { roughness: 0.6 }), block: std('#9a9b98'), stone: std('#a3a5a3'), beam: std('#5a5654'),
+  bars: std('#5b8794', { roughness: 0.6 }), handrail: std('#6f4a42', { roughness: 0.6 }),
   pane: std('#eef0ec', { transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }),
 });
 
