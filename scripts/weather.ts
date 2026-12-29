@@ -37,10 +37,16 @@ const taiwan = (now: Date) => { const t = new Date(now.getTime() + 8 * 36e5); re
 type Days = WeatherFile['days'];
 const put = (days: Days, date: string, slot: Slot, m: Moment) => { (days[date] ??= {})[slot] = m; };
 
+/** 逐時觀測的原始紀錄；查詢接口與整份檔案的外層不同，整份檔案含全部測站 */
+export function hours(json: Any): Any[] {
+  const places = json?.records?.location ?? json?.cwaopendata?.resources?.resource?.data?.surfaceObs?.location ?? [];
+  return places.filter((p: Any) => (p?.station?.StationID ?? STATION) === STATION).flatMap((p: Any) => p?.stationObsTimes?.stationObsTime ?? []);
+}
+
 /** 30 天逐時觀測。沒有天空狀況欄位：有雨看雨量，白天以日照時數分晴陰，黃昏與夜晚不猜 */
 export function fromHourly(json: Any): Days {
   const days: Days = {};
-  for (const place of json?.records?.location ?? []) for (const o of place?.stationObsTimes?.stationObsTime ?? []) {
+  for (const o of hours(json)) {
     const at = stamp(o.DateTime), w = o.weatherElements ?? {};
     if (!at) continue;
     for (const slot of SLOTS) {
@@ -105,18 +111,30 @@ export function merge(old: WeatherFile, got: { hourly?: Days; now?: Days; foreca
 async function main(path: string) {
   const key = process.env.CWA_KEY;
   if (!key) return console.log('沒有設定 CWA_KEY，略過氣象資料');
-  const get = async (name: string, id: string, query: Record<string, string>, read: (j: Any) => Days): Promise<Days | undefined> => {
+  const get = async (name: string, id: string, query: Record<string, string>, read: (j: Any) => Days, api = 'api/v1/rest/datastore'): Promise<Days | undefined> => {
     try {
-      const r = await fetch(`https://opendata.cwa.gov.tw/api/v1/rest/datastore/${id}?${new URLSearchParams({ Authorization: key, format: 'JSON', ...query })}`, { signal: AbortSignal.timeout(40000) });
+      const r = await fetch(`https://opendata.cwa.gov.tw/${api}/${id}?${new URLSearchParams({ Authorization: key, format: 'JSON', ...query })}`, { signal: AbortSignal.timeout(40000) });
       if (!r.ok) { console.log(`::warning::${name} 失敗，HTTP ${r.status}`); return undefined; }
       const json = await r.json(), days = read(json), n = Object.keys(days).length;
       console.log(`${name}：${n} 天`);
-      if (!n) console.log(`::warning::${name} 沒有可用資料`, JSON.stringify(json.records ?? null).slice(0, 1500));
+      if (!n) console.log(`::warning::${name} 沒有可用資料`, JSON.stringify(json.records ?? json).slice(0, 1500));
       return days;
     } catch (e) { console.log(`::warning::${name} 失敗，${(e as Error).name}`); return undefined; }
   };
+  const range = (j: Any) => {
+    const h = hours(j);
+    console.log(`逐時紀錄 ${h.length} 筆，${h[0]?.DateTime} 至 ${h.at(-1)?.DateTime}`);
+    return fromHourly(j);
+  };
+  const month = async () => {
+    const from = taiwan(new Date(Date.now() - 31 * 864e5)).date;
+    const some = await get('30 天觀測', 'C-B0024-001', { StationID: STATION, DataType: 'stationObsTimes', timeFrom: `${from}T00:00:00` }, range);
+    if (some && Object.keys(some).length >= 20) return some;
+    const all = await get('30 天觀測整份檔案', 'C-B0024-001', { downloadType: 'WEB' }, range, 'fileapi/v1/opendataapi');
+    return { ...some, ...all };
+  };
   const [hourly, now, forecast] = await Promise.all([
-    get('30 天觀測', 'C-B0024-001', { StationID: STATION, DataType: 'stationObsTimes' }, fromHourly),
+    month(),
     get('目前天氣', 'O-A0003-001', { StationId: STATION }, fromNow),
     get('1 週預報', 'F-D0047-043', { LocationName: TOWN }, fromForecast),
   ]);
