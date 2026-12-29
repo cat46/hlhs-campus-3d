@@ -1022,17 +1022,23 @@
     [7.5, 116.3],
     [12.9, 113.5]
    ],
-   "floors": { "value": 3, "verified": false, "source": "照片可見三層；教室配置圖只標到 2 樓" },
+   "floors": { "value": 3, "verified": true, "source": "校方確認 2026-12-29" },
    "floorHeight": { "value": null, "verified": false, "source": null },
    "entrances": { "value": null, "verified": false, "source": null },
    "stairs": { "value": null, "verified": false, "source": null },
    "rooms": {
     "value": [
-     { "name": "國防教室", "floor": 2, "type": "room" }
+     { "name": "目前閒置，日後規劃為合作社", "floor": 1, "type": "note" },
+     { "name": "國防教室", "floor": 2, "type": "room" },
+     { "name": "國際教育教室", "floor": 3, "type": "room" },
+     { "name": "會議室", "floor": 3, "type": "room" }
     ],
     "verified": false,
-    "source": "115學年度教室配置圖"
+    "source": "2 樓：115學年度教室配置圖；1、3 樓：校方確認 2026-12-29"
    },
+   "notes": [
+    { "value": "2 樓天橋端的鐵捲門平時不開放通行。", "verified": true, "source": "校方確認 2026-12-29" }
+   ],
    "audio": {
     "script": null,
     "captions": []
@@ -1072,6 +1078,11 @@
       "name": "入口轉角",
       "eye": [25, 24, 1.4],
       "look": [5, 7, 6]
+     },
+     {
+      "name": "入口正面",
+      "eye": [1.2, 25.6, 2.2],
+      "look": [0, 14, 6]
      },
      {
       "name": "路口轉角",

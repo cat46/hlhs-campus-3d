@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Building, OldLibraryDetail, Point } from '../data/campus.ts';
 import { boxes, Kit, type Hole, type Shade } from './kit.ts';
 import { prism } from './shapes.ts';
-import { palette, trim } from './trim.ts';
+import { palette, plates, trim } from './trim.ts';
 
 const flat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.93, vertexColors: true, ...extra });
 
@@ -15,7 +15,7 @@ export function buildOldLibrary(b: Building, d: OldLibraryDetail) {
   const slab = size('slab'), F = size('clearHeight') + slab, base = -size('plinth');
   const [X0, X1, Z0, Z1] = d.box, [W0, W1, V0, V1] = d.wing, low = 2 * F - 0.5, crown = low + size('boxHeight'), wingTop = crown - 0.8;
   const inset = size('overhang'), gx0 = X0 + inset, gx1 = X1 - inset, front = Z1 - size('arcadeDepth');
-  const materials = { ...palette(b.color), tile: flat('#e9e6de'), rail: flat('#a7a49d', { roughness: 0.5, metalness: 0.25 }), shutter: flat('#7f8d92', { roughness: 0.6 }), rust: flat('#a89c8c'), plaque: flat('#d9c6b8'), topiary: flat('#7d9272') };
+  const materials = { ...palette(b.color), tile: flat('#e9e6de'), rail: flat('#a7a49d', { roughness: 0.5, metalness: 0.25 }), shutter: flat('#7f8d92', { roughness: 0.6 }), rust: flat('#a89c8c'), topiary: flat('#7d9272') };
 
   function make(fine: boolean) {
     const k = new Kit(materials), P = Math.PI, { window, solarRoof, rail } = trim(k, fine, F);
@@ -77,7 +77,6 @@ export function buildOldLibrary(b: Building, d: OldLibraryDetail) {
     k.box('tile', [p0 + fin, low - 0.35, Z1 - 0.6], [p1 - fin, w0 + 0.3, out - 0.3], under(low - 0.2));
     k.box('tile', [p0 + fin, w0, Z1 - 0.6], [p1 - fin, crown + 0.1, Z1 + 0.05], 0.88);
     window((p0 + p1) / 2, w0 + 0.3, 2.6, 2.2, Z1 + 0.09, 'glass', 0, 3, 2, 'dark');
-    for (const o of [-1, 0, 1]) k.box('plaque', [(p0 + p1) / 2 + o - 0.36, low + 0.45, out - 0.31], [(p0 + p1) / 2 + o + 0.36, low + 1.35, out - 0.26]);
     solarRoof(X0 + 1, X1 - 1, (Z0 + Z1) / 2, crown - 0.75);
 
     // ---- 前後段之間的內凹處：1 樓側門、2 樓天橋門 ----
@@ -143,8 +142,12 @@ export function buildOldLibrary(b: Building, d: OldLibraryDetail) {
     return k.build(b.id);
   }
 
+  // 入口字牌：校方確認為「圖書館」，照片中由右往左排列
+  const near = make(true), sign = plates('館書圖', (d.pavilion[0] + d.pavilion[1]) / 2, low + 0.9, Z1 + size('pavilionDepth') - 0.28, 0.65, '#e9e6de', '#dcc3b4', '#6b5148');
+  sign.rotation.y = 0;
+  near.add(sign);
   const lod = new THREE.LOD(), far = mass();
-  lod.addLevel(make(true), 0);
+  lod.addLevel(near, 0);
   lod.addLevel(make(false), 150, 0.08);
   lod.addLevel(far, 330, 0.08);
   lod.position.set(d.origin[0], -base, -d.origin[1]);

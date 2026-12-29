@@ -1,12 +1,12 @@
 export type Point = [east: number, north: number];
 /** 每項資料都帶來源與核實狀態；value 為 null 代表待確認 */
 export interface Fact<T> { value: T; verified: boolean; source: string | null }
-export interface Room { name: string; floor: number; type: 'class' | 'room' | 'aed' }
+export interface Room { name: string; floor: number; type: 'class' | 'room' | 'aed' | 'note' }
 export interface Building {
   id: string; name: string; nameEn: string | null; zone: 'campus' | 'dorm' | 'outside'; color: string;
   center: Point; heading: number; footprint: Point[]; footprintSource: string; footprintVerified: boolean;
   floors: Fact<number>; floorHeight: Fact<number | null>; entrances: Fact<Point[] | null>; stairs: Fact<Point[] | null>;
-  rooms: Fact<Room[]>; audio: { script: string | null; captions: string[] }; detail?: Detail;
+  rooms: Fact<Room[]>; notes?: Fact<string>[]; audio: { script: string | null; captions: string[] }; detail?: Detail;
 }
 type Rect = [x0: number, z0: number, x1: number, z1: number];
 type Spot = [x: number, z: number, y: number];
@@ -58,13 +58,13 @@ export const floorLabel = (f: number) => (f < 0 ? '地下室' : `${f} 樓`);
 
 export interface Hit { building: Building; room?: Room }
 
-/** 搜尋樓名、處室、班級。三位數是班級名稱，不代表樓層。 */
+/** 搜尋樓名、處室、班級。三位數是班級名稱，不代表樓層；note 只是樓層說明，不列入搜尋。 */
 export function search(campus: Campus, text: string): Hit[] {
   const q = text.trim().toLowerCase();
   if (!q) return campus.buildings.map((building) => ({ building }));
   return campus.buildings.flatMap((building): Hit[] => {
     const named = building.name.includes(q) || (building.nameEn ?? '').toLowerCase().includes(q);
-    const rooms = building.rooms.value.filter((r) => roomLabel(r).toLowerCase().includes(q));
+    const rooms = building.rooms.value.filter((r) => r.type !== 'note' && roomLabel(r).toLowerCase().includes(q));
     return [...(named ? [{ building }] : []), ...rooms.map((room) => ({ building, room }))];
   });
 }

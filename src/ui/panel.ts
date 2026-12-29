@@ -53,6 +53,8 @@ export class Panel {
       li.append(el('b', floorLabel(f)), el('span', rooms.map(roomLabel).join('、') || (b.zone === 'campus' ? '待確認' : '不公開')));
       return li;
     }));
+    $('notes').hidden = !b.notes?.length;
+    $('notes').textContent = (b.notes ?? []).map((n) => n.value).join('');
     $('views').hidden = !b.detail;
     $('views').replaceChildren(...(b.detail?.views ?? []).map((v, i) => { const n = el('button', v.name); n.onclick = () => this.view(b, i); return n; }));
     const missing = [b.floorHeight.value === null && '樓高', b.entrances.value === null && '出入口', b.stairs.value === null && '樓梯', !b.detail && '外觀'].filter(Boolean);

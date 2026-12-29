@@ -123,7 +123,7 @@ export function trim(k: Kit, fine: boolean, F: number) {
 }
 
 /** 門廊上的三塊樓名字牌 */
-export function plates(name: string, x: number, y: number, z: number, scale = 1, ground = '#dccbb0') {
+export function plates(name: string, x: number, y: number, z: number, scale = 1, ground = '#dccbb0', plate = '#4a4640', ink = '#efe3c4') {
   const c = document.createElement('canvas');
   c.width = 768;
   c.height = 192;
@@ -131,9 +131,9 @@ export function plates(name: string, x: number, y: number, z: number, scale = 1,
   g.fillStyle = ground;
   g.fillRect(0, 0, 768, 192);
   [...name].forEach((t, i) => {
-    g.fillStyle = '#4a4640';
+    g.fillStyle = plate;
     g.fillRect(100 + i * 212, 24, 144, 144);
-    g.fillStyle = '#efe3c4';
+    g.fillStyle = ink;
     g.font = '700 112px "Noto Serif TC", "LXGW WenKai TC", serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';

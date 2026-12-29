@@ -58,3 +58,8 @@ test('搜尋合作社會帶到地下室樓梯', () => {
   assert.equal(hit?.room?.floor, -1);
   assert.ok(hit?.building.detail?.views.some((v) => v.room === hit.room!.name));
 });
+
+test('舊館 3 樓教室可搜尋，1 樓的規劃說明不會被當成合作社', () => {
+  assert.deepEqual(search(campus, '國際教育').map((h) => [h.building.id, h.room?.floor]), [['b1', 3]]);
+  assert.ok(search(campus, '合作社').every((h) => h.building.id !== 'b1'));
+});
