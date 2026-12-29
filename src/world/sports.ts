@@ -1,0 +1,108 @@
+import * as THREE from 'three';
+import type { Sports } from '../data/campus.ts';
+import { rainable } from '../light/rain.ts';
+import { Kit } from './kit.ts';
+
+const mat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => rainable(new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true, ...extra }));
+
+/** 籃球場、網球場與田徑場看台。區域座標與藝能大樓相同：X 正向東北、Z 正向海側。位置依空拍圖推估。 */
+export function buildSports(d: Sports) {
+  const k = new Kit({
+    green: mat('#a8bba6'), blue: mat('#93adc4'), red: mat('#c49a90'), line: mat('#edece6'), net: mat('#565f60', { transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }),
+    fence: mat('#7391ae'), wall: mat('#6f9078'), grey: mat('#b4b6b2'), post: mat('#8c908f'), pad: mat('#6689a8'), board: mat('#f0eee9'), sand: mat('#dcd6c6'),
+    seatA: mat('#9dbbd0'), seatB: mat('#86a5c2'), aisle: mat('#ece5cf'), sun: mat('#d9c37c'), orange: mat('#cf9f7c'), wine: mat('#b3817c'), white: mat('#ebe9e3'), mesh: mat('#8c908f', { transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }),
+  });
+  const pad = (m: string, x0: number, z0: number, x1: number, z1: number, y: number, deep = 0.12) => k.box(m, [x0, y - deep, z0], [x1, y, z1]);
+  const stroke = (x0: number, z0: number, x1: number, z1: number, y: number) => pad('line', Math.min(x0, x1) - 0.05, Math.min(z0, z1) - 0.05, Math.max(x0, x1) + 0.05, Math.max(z0, z1) + 0.05, y, 0.03);
+  const frame = (x0: number, z0: number, x1: number, z1: number, y: number) => { stroke(x0, z0, x1, z0, y); stroke(x0, z1, x1, z1, y); stroke(x0, z0, x0, z1, y); stroke(x1, z0, x1, z1, y); };
+  const ring = (m: string, x: number, z: number, r0: number, r1: number, y: number, from = 0, span = Math.PI * 2) => k.add(m, new THREE.RingGeometry(r0, r1, 40, 1, from, span).rotateX(-Math.PI / 2).translate(x, y, z));
+  /** 圍網：立柱加布面 */
+  const screen = (m: string, x0: number, z0: number, x1: number, z1: number, h: number, y = 0) => {
+    const len = Math.hypot(x1 - x0, z1 - z0), turn = -Math.atan2(z1 - z0, x1 - x0), n = Math.max(1, Math.round(len / 3.5));
+    k.add(m, new THREE.BoxGeometry(len, h, 0.06).rotateY(turn).translate((x0 + x1) / 2, y + h / 2 + 0.15, (z0 + z1) / 2));
+    for (let i = 0; i <= n; i++) k.part(`fencePost${h}`, 'post', () => new THREE.BoxGeometry(0.09, h + 0.3, 0.09).translate(0, (h + 0.3) / 2, 0), x0 + ((x1 - x0) * i) / n, y, z0 + ((z1 - z0) * i) / n);
+  };
+
+  // ---- 網球場 ----
+  {
+    const [x0, z0, x1, z1] = d.tennis.pad, y = 0.14;
+    pad('green', x0, z0, x1, z1, y, 0.3);
+    for (const [a, c, e, f] of d.tennis.courts) {
+      const m = (a + e) / 2, zc = (c + f) / 2, L = 11.885, w = 5.485, s = 4.115, t = y + 0.055;
+      pad('blue', a, c, e, f, y + 0.04);
+      frame(m - L, zc - w, m + L, zc + w, t);
+      for (const q of [-s, s]) stroke(m - L, zc + q, m + L, zc + q, t);
+      for (const q of [-6.4, 6.4]) stroke(m + q, zc - s, m + q, zc + s, t);
+      stroke(m - 6.4, zc, m + 6.4, zc, t);
+      k.box('net', [m - 0.02, y, zc - w - 0.9], [m + 0.02, y + 0.98, zc + w + 0.9]);
+      k.box('line', [m - 0.03, y + 0.95, zc - w - 0.9], [m + 0.03, y + 1.03, zc + w + 0.9]);
+      for (const q of [-1, 1]) k.box('post', [m - 0.05, y, zc + q * (w + 0.9) - 0.05], [m + 0.05, y + 1.1, zc + q * (w + 0.9) + 0.05]);
+    }
+    const half = z0 + (z1 - z0) * 0.55;
+    screen('wall', x1, z0 + 2.5, x1, half, 1.7);
+    screen('wall', x1, half, x1, z1, 3);
+    screen('fence', x0, z0, x0 + 14, z0, 2.8);
+    screen('fence', x1 - 7, z0, x1, z0, 2);
+    screen('mesh', x0, z1, x1, z1, 2.8);
+    screen('fence', x0, z0, x0, z0 + 9, 2.8);
+    screen('mesh', x0, z0 + 9, x0, z1, 2.8);
+    // 場邊的休息棚
+    const a = x0 + 14.5, c = x1 - 7.5;
+    k.add('grey', new THREE.BoxGeometry(c - a, 0.12, 2.4).rotateX(-0.12).translate((a + c) / 2, 2.5, z0 + 0.6));
+    for (let i = 0; i <= 4; i++) k.box('post', [a + 0.3 + ((c - a - 0.6) * i) / 4 - 0.06, 0, z0 - 0.3], [a + 0.3 + ((c - a - 0.6) * i) / 4 + 0.06, 2.45, z0 - 0.18]);
+    k.box('grey', [a + 0.5, y, z0 + 0.5], [c - 0.5, 0.55, z0 + 0.95]);
+  }
+
+  // ---- 籃球場 ----
+  {
+    const [x0, z0, x1, z1] = d.basketball.pad, n = d.basketball.courts, pitch = (z1 - z0) / n, y = 0.14, m = (x0 + x1) / 2, L = 14, w = pitch / 2 - 0.55, t = y + 0.055;
+    pad('red', x0, z0, x1, z1, y, 0.3);
+    for (let i = 0; i < n; i++) {
+      const zc = z0 + pitch * (i + 0.5);
+      pad('green', m - L, zc - w, m + L, zc + w, y + 0.04);
+      frame(m - L, zc - w, m + L, zc + w, t);
+      stroke(m, zc - w, m, zc + w, t);
+      ring('red', m, zc, 0, 1.75, t - 0.005);
+      ring('line', m, zc, 1.75, 1.85, t);
+      for (const s of [-1, 1]) {
+        const at = m + s * L, from = s > 0 ? Math.PI / 2 : -Math.PI / 2;
+        frame(at, zc - 2.45, at - s * 5.8, zc + 2.45, t);
+        ring('line', at - s * 5.8, zc, 1.75, 1.85, t, from, Math.PI);
+        ring('line', at - s * 1.6, zc, w - 0.7, w - 0.6, t, from, Math.PI);
+        // 籃架：藍色護墊、斜臂、籃板與籃框
+        k.part('hoopPad', 'pad', () => new THREE.BoxGeometry(0.5, 2, 0.5).translate(0, 1, 0), at + s * 1.3, 0, zc);
+        k.part('hoopArm', 'post', () => new THREE.BoxGeometry(2.5, 0.18, 0.18).rotateZ(-0.28).translate(-1.1, 3.05, 0), at + s * 1.3, 0, zc, s > 0 ? 0 : Math.PI);
+        k.part('hoopPole', 'post', () => new THREE.BoxGeometry(0.2, 2.8, 0.2).translate(0, 1.4, 0), at + s * 1.3, 0, zc);
+        k.part('board', 'board', () => new THREE.BoxGeometry(0.06, 1.05, 1.8).translate(0, 3.4, 0), at - s * 1.2, 0, zc);
+        k.part('rim', 'red', () => new THREE.TorusGeometry(0.23, 0.02, 6, 16).rotateX(Math.PI / 2).translate(-0.3, 3.05, 0), at - s * 1.2, 0, zc, s > 0 ? 0 : Math.PI);
+      }
+    }
+    screen('mesh', x1 + 0.9, z0, x1 + 0.9, z1 - 3, 1.7);
+    screen('mesh', x0 - 0.8, z0, x0 - 0.8, z1, 1.7);
+  }
+  for (const [x, z] of d.lamps) { k.part('lamp', 'post', () => new THREE.CylinderGeometry(0.11, 0.17, 10, 8).translate(0, 5, 0), x, 0, z); k.part('lampHead', 'pad', () => new THREE.BoxGeometry(1.5, 0.3, 0.4).translate(0, 9.7, 0), x, 0, z); }
+
+  // ---- 看台：分段換色，段與段之間是米色走道 ----
+  for (const s of d.stands) {
+    const steps = s.steps, run = s.depth / steps, up = s.rise / steps, colours = s.colours, seg = (s.to - s.from) / s.sections;
+    const [ox, oz] = { x: [0, 1], z: [1, 0] }[s.axis] as [number, number];
+    /** a：沿看台方向的起訖；q：往外退的距離 */
+    const put = (m: string, a0: number, a1: number, q0: number, q1: number, y0: number, y1: number) => {
+      const lo = s.at + s.outward * q0, hi = s.at + s.outward * q1;
+      if (s.axis === 'z') k.box(m, [Math.min(lo, hi), y0, a0], [Math.max(lo, hi), y1, a1]); else k.box(m, [a0, y0, Math.min(lo, hi)], [a1, y1, Math.max(lo, hi)]);
+    };
+    if (s.raise) put('white', s.from, s.to, 0, s.depth, -0.7, s.raise);
+    for (let j = 0; j < steps; j++) {
+      const y = s.raise + up * (j + 1), miter = s.miter ? run * (j + 0.5) : 0;
+      for (let i = 0; i < s.sections; i++) put(colours.length > 2 ? colours[Math.floor((j * colours.length) / steps)]! : colours[i % colours.length]!, s.from + seg * i + 0.75 - (i === 0 && ox + oz ? miter * (s.miter < 0 ? 1 : 0) : 0), s.from + seg * (i + 1) - 0.75 + (i === s.sections - 1 && s.miter > 0 ? miter : 0), run * j, s.depth, s.raise ? s.raise : -0.7, y);
+      for (let i = 0; i <= s.sections; i++) { if ((i === 0 && s.miter < 0) || (i === s.sections && s.miter > 0)) continue; put('aisle', s.from + seg * i - 0.75, s.from + seg * i + 0.75, run * j, s.depth, s.raise ? s.raise : -0.7, y - 0.02); }
+    }
+  }
+  // 跑道外側的跳遠助跑道與沙坑
+  { const [x0, z0, x1, z1] = d.runway; pad('red', x0, z0, x1, z1, -0.08); for (const x of [x0 - 8, x1]) pad('sand', x, z0 - 0.8, x + 8, z1 + 0.8, -0.075); }
+
+  const g = k.build();
+  g.position.set(d.origin[0], 0, -d.origin[1]);
+  g.rotation.y = Math.PI / 2 - THREE.MathUtils.degToRad(d.heading);
+  return g;
+}

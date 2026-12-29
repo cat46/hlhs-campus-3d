@@ -15,7 +15,7 @@ export function buildOldLibrary(b: Building, d: OldLibraryDetail) {
   const slab = size('slab'), F = size('clearHeight') + slab, base = -size('plinth');
   const [X0, X1, Z0, Z1] = d.box, [W0, W1, V0, V1] = d.wing, low = 2 * F - 0.5, crown = low + size('boxHeight'), wingTop = crown - 0.8;
   const inset = size('overhang'), gx0 = X0 + inset, gx1 = X1 - inset, front = Z1 - size('arcadeDepth');
-  const materials = { ...palette(b.color), tile: flat('#e9e6de'), rail: flat('#a7a49d', { roughness: 0.5, metalness: 0.25 }), shutter: flat('#7f8d92', { roughness: 0.6 }), rust: flat('#a89c8c'), topiary: flat('#7d9272') };
+  const materials = { ...palette(b.color, '#dedfd9'), tile: flat('#e9e6de'), rail: flat('#a7a49d', { roughness: 0.5, metalness: 0.25 }), shutter: flat('#7f8d92', { roughness: 0.6 }), rust: flat('#a89c8c'), topiary: flat('#7d9272') };
 
   function make(fine: boolean) {
     const k = new Kit(materials), P = Math.PI, { window, solarRoof, rail } = trim(k, fine, F);

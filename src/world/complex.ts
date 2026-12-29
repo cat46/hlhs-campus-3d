@@ -28,7 +28,7 @@ export function buildComplex(b: Building, d: ComplexDetail) {
   const poly = (pts: Point[], y0: number, y1: number) => prism(pts.map(([x, z]): Point => [x, -z]), y0, y1);
 
   function make(fine: boolean) {
-    const k = new Kit(materials), P = Math.PI, { window, rail, slope } = trim(k, fine, F);
+    const k = new Kit(materials), P = Math.PI, { window, rail, slope, solarBed } = trim(k, fine, F);
     const deep = 0.5;
     /** 開口：中心、底、寬、高、直分格、橫分格、材質 */
     type Win = [at: number, y: number, w: number, h: number, panes: number, rows: number, mat?: string];
@@ -90,6 +90,14 @@ export function buildComplex(b: Building, d: ComplexDetail) {
       k.box('cap', [s * (face - deep - 0.05), top, -ends], [s * (face + 0.08), top + 0.3, ends]);
       k.box('cap', [-tx, top, s * (side - deep - 0.05)], [tx, top + 0.3, s * (side + 0.08)]);
     }
+
+    // ---- 屋頂：樓梯間、水塔與太陽能板（依空拍圖示意） ----
+    solarBed(-7, 7, -10, -2.6, top + 2, top + 2.5, top - 0.7);
+    solarBed(-7, 7, -2.5, 3.2, top + 2.5, top + 1.9, top - 0.7);
+    solarBed(3, 9, 5, 10, top + 1.3, top + 0.9, top - 0.7);
+    k.box('tile', [-7, top - 0.7, 4.4], [2.4, top + 1.6, 12]);
+    k.box('tile', [-5, top - 0.7, -14.5], [5, top + 2, -10.8]);
+    for (const [x, m] of [[5, 'curtain'], [7.6, 'dark']] as const) k.part(`tank${m}`, m, () => new THREE.CylinderGeometry(1, 1, 2, 18), x, top + 0.5, 12.4);
 
     // ---- 四角方塔：外角切斜面裝玻璃，頂段維持方正 ----
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {

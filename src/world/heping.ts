@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Building, HepingDetail, Point } from '../data/campus.ts';
+import { rainable } from '../light/rain.ts';
 import { boxes, Kit, type Hole, type Shade } from './kit.ts';
 import { offset, prism } from './shapes.ts';
 import { palette, trim } from './trim.ts';
@@ -17,7 +18,7 @@ export function buildHeping(b: Building, d: HepingDetail) {
   const fin = c - size('drumStraight'), west = L + size('endGap'), over = size('canopyHeight'), reach = size('balconyDepth'), ring = r + size('terraceDepth');
   const grid = Array.from({ length: 16 }, (_, i) => fin - bay * i).filter((x) => x > west + 1);
   const [bridge0, bridge1] = [fin - 7 * bay, fin - 6 * bay], block = grid[9]! - 0.8, tower = [grid[12]! - 1.4, grid[11]!] as const;
-  const materials = { ...palette(b.color), granite: flat('#b9bbba'), mosaic: flat('#a3c6cf'), teal: flat('#a3cfc4', { roughness: 0.22 }), rail: flat('#e9e9e5', { roughness: 0.6 }), ivy: flat('#7f9372') };
+  const materials = { ...palette(b.color), turf: rainable(flat('#aebd9b')), granite: flat('#b9bbba'), mosaic: flat('#a3c6cf'), teal: flat('#a3cfc4', { roughness: 0.22 }), rail: flat('#e9e9e5', { roughness: 0.6 }), ivy: flat('#7f9372') };
 
   /** 圓弧端的 U 形輪廓：直段接半圓 */
   const drum = (rad: number, x0 = fin, n = 24): Point[] => [[x0, rad], ...Array.from({ length: n + 1 }, (_, i): Point => { const a = Math.PI / 2 - (Math.PI * i) / n; return [c + rad * Math.cos(a), rad * Math.sin(a)]; }), [x0, -rad]];
@@ -259,7 +260,9 @@ export function buildHeping(b: Building, d: HepingDetail) {
     k.add('white', prism(cap, high + 0.02, high + 0.2), 0.88);
     k.add('concrete', prism(cap, high + 0.2, high + 0.55));
     k.add('accent', prism(cap, high + 0.55, high + 0.63));
-    k.add('roof', prism(offset(cap, -0.35), high + 0.55, high + 0.67));
+    k.add('turf', prism(offset(cap, -0.35), high + 0.55, high + 0.67));
+    // 頂樓露台的草地花台
+    { const w = fin - 1.5 - (block + 2.5); for (const [a, c] of [[0, 0.45], [0.55, 1]] as const) { k.box('concrete', [block + 2.5 + w * a, top, -3.9], [block + 2.5 + w * c, top + 0.3, -0.9]); k.box('turf', [block + 2.7 + w * a, top + 0.25, -3.7], [block + 2.3 + w * c, top + 0.42, -1.1]); } }
 
     // ---- 大階梯：由校門側往上到 2 樓平台 ----
     const [s0, s1] = stairX, landing = ring * 0.86, steps = Math.round((F - base) / 0.165), run = 0.34;

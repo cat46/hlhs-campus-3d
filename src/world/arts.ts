@@ -11,23 +11,25 @@ const flat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) =
 /**
  * 藝能大樓。區域座標：X 正向為東北（體育館側），負向為西南（籃球場側）；Z 負向為正面（操場側）。y=0 是 1 樓地板。
  * 正面左右對稱：兩翼有橫條窗，兩座圓塔凸出，中段退縮，下方是兩層樓高的門廊，上方是格框走廊。
- * 兩側端牆為凸柱與深窗。背面沒有照片，只做素牆。尺寸皆為照片與地圖推估。
+ * 兩側端牆為凸柱與深窗。背面依空拍圖：籃球場側翼棟較突出，中段退縮，有弧形窗台、拱形開口與樓梯塔。尺寸皆為照片與地圖推估。
  */
 export function buildArts(b: Building, d: ArtsDetail) {
   const size = (k: string) => { const f = d.sizes[k]; if (!f) throw new Error(`缺少尺寸 ${k}`); return f.value; };
   const F = size('clearHeight') + size('slab'), up = size('plinth'), base = -up - 0.5, H = size('length') / 2, front = -size('depth') / 2, rear = -front;
   const r = size('drumRadius'), wing = H - size('wingWidth'), mid = wing - 2 * r, cx = wing - r, face = front + size('recess'), hall = face + size('arcadeDepth'), nose = front - size('towerReach') + r;
-  const roof = 4 * F, cap = roof + size('parapetHeight'), peak = cap + size('towerRise'), back = rear - size('backRecess'), beam = 2 * F - 2.15;
+  const roof = 4 * F, cap = roof + size('parapetHeight'), peak = cap + size('towerRise'), back = rear - size('backRecess') - 1.5, beam = 2 * F - 2.15;
   const materials = {
     ...palette(b.color), pink: flat('#cebcb8'), olive: flat('#cac3b6'), tile: flat('#e2e2de'), cream: flat('#ebe6d3'), red: flat('#b3716a', { roughness: 0.6 }), rail: flat('#8d857c', { roughness: 0.5, metalness: 0.25 }),
-    granite: rainable(flat('#c5b1ac')), plate: flat('#4c5150'), shed: flat('#8fa396', { roughness: 0.55 }),
+    leaf: flat('#a9b89c'), granite: rainable(flat('#c5b1ac')), plate: flat('#4c5150'), shed: flat('#8fa396', { roughness: 0.55 }),
   };
+  /** 兩翼的背面位置不同：籃球場側往海側突出，體育館側較淺 */
+  const rearAt = (s: number) => (s < 0 ? rear + size('wingBack') : rear - size('wingShort'));
   /** 牆面顏色逐層交替；0 為 1 樓 */
   const tone = (f: number) => (f % 2 ? 'olive' : 'pink');
   const lights = Array.from({ length: 5 }, (_, i): [number, number] => [i * F + 0.04, i * F + 1.46]);
 
   function make(fine: boolean) {
-    const k = new Kit(materials), P = Math.PI, n = fine ? 28 : 12, { window, rail, slope } = trim(k, fine, F);
+    const k = new Kit(materials), P = Math.PI, n = fine ? 28 : 12, { window, rail, slope, solarBed } = trim(k, fine, F);
     const under = (y0: number) => (_x: number, y: number) => (y < y0 ? 0.76 : 1);
     /** 牆面依樓層換色 */
     const bands = (y0: number, y1: number, put: (mat: string, a: number, c: number) => void) => {
@@ -35,7 +37,7 @@ export function buildArts(b: Building, d: ArtsDetail) {
     };
 
     for (const s of [1, -1]) {
-      const span = (a: number, c: number): [number, number] => [Math.min(s * a, s * c), Math.max(s * a, s * c)], inner = H - 0.9;
+      const span = (a: number, c: number): [number, number] => [Math.min(s * a, s * c), Math.max(s * a, s * c)], inner = H - 0.9, rear = rearAt(s);
       // ---- 兩翼：正面橫條窗 ----
       k.box('tile', [span(mid + 0.05, inner)[0], base, front + 0.6], [span(mid + 0.05, inner)[1], roof, rear], 0.96);
       const [w0, w1] = span(wing, H), pitch = (size('wingWidth') - 1.1) / 6;
@@ -80,7 +82,7 @@ export function buildArts(b: Building, d: ArtsDetail) {
       if (fine) for (const [x, z] of [[mid + 0.4, nose], [wing - 0.4, nose], [cx, nose - r + 0.4], [mid + 0.4, face + 1.5], [wing - 0.4, face + 1.5]] as const) k.box('beam', [s * x - 0.05, peak - 0.05, z - 0.05], [s * x + 0.05, peak + 0.4 - (z - nose) * 0.085, z + 0.05]);
 
       // ---- 兩翼的紅色鐵皮屋頂；籃球場側中段沒有屋頂 ----
-      const rx = s * (wing + H) / 2, half2 = (H - wing) / 2 + 0.5, pieces = s > 0 ? [[front - 0.5, rear + 0.5]] : [[front - 0.5, front + 3.6], [front + 13.6, rear + 0.5]];
+      const rx = s * (wing + H) / 2, half2 = (H - wing) / 2 + 0.5, pieces = s > 0 ? [[front - 0.5, rear + 0.5]] : [[front - 0.5, front + 3.6], [front + 11.6, rear + 0.5]];
       for (const [p, q] of pieces as [number, number][]) {
         const gable = (y: number, t: number) => slope([[-half2, y], [0, y + 0.6], [half2, y], [half2, y + t], [0, y + 0.6 + t], [-half2, y + t]], q - p).translate(rx, 0, (p + q) / 2);
         k.add('red', gable(cap + 0.16, 0.12));
@@ -89,6 +91,7 @@ export function buildArts(b: Building, d: ArtsDetail) {
       k.box('concrete', [span(wing, H)[0], roof, front + 0.4], [span(wing, H - 0.9)[1] * +(s > 0) + span(wing, H)[1] * +(s < 0), roof + 0.06, rear]);
       k.box('tile', [span(wing, H)[0], roof - 0.05, rear - 0.3], [span(wing, H)[1], cap, rear]);
       bands(roof, cap, (m, a, c) => k.box(m, [span(wing - 0.01, wing + 0.3)[0], a, front], [span(wing - 0.01, wing + 0.3)[1], c, rear]));
+      if (s < 0) solarBed(-H + 0.4, -wing + 0.6, front + 4.4, rear - 0.6, cap + 1.7, cap + 1.05, roof);
       if (s > 0) for (let j = 0; j < 2; j++) for (let i = 0; i < (fine ? 10 : 1); i++) {
         const w = fine ? 1.66 : 17.5, z = fine ? front + 3.5 + i * 1.75 : front + 11.4;
         k.part(`solar${fine}`, 'solar', () => new THREE.BoxGeometry(3.6, 0.06, w).rotateZ(-0.1), rx - 2 + j * 3.8, cap + 1.45 - j * 0.38, z);
@@ -140,16 +143,40 @@ export function buildArts(b: Building, d: ArtsDetail) {
     k.box('olive', [-4, beam + 0.05, face - size('porchReach')], [4, beam + 1.25, face + 0.02], under(beam + 0.1));
     k.box('concrete', [-mid, roof, face + 0.3], [mid, roof + 0.06, back]);
     k.box('tile', [-mid, roof - 0.05, back - 0.3], [mid, cap, back]);
-    const lid = (y: number, t: number) => slope([[-mid, y], [0, y + 0.42], [mid, y], [mid, y + t], [0, y + 0.42 + t], [-mid, y + t]], 6).translate(0, 0, face + 2.5);
+    const deepLid = back + 0.4 - (face - 0.5), lid = (y: number, t: number) => slope([[-mid, y], [0, y + 0.42], [mid, y], [mid, y + t], [0, y + 0.42 + t], [-mid, y + t]], deepLid).translate(0, 0, face - 0.5 + deepLid / 2);
     k.add('red', lid(cap + 0.16, 0.12));
     k.add('beam', lid(cap + 0.05, 0.105));
+    for (const [z0, z1] of [[face + 3, face + 7.6], [face + 8, back - 0.2]] as const) solarBed(-mid + 0.3, mid - 0.3, z0, z1, cap + 1.45, cap + 0.95, cap + 0.2);
+
+    // ---- 背面（海側） ----
+    const rs = rearAt(-1), rn = rearAt(1), tw = [wing - 5.4, wing + 0.2] as const, drumX = -wing + 3.1, dr = 2.7;
+    // 兩翼的雙排窗；1 樓為小窗
+    for (const [x0, x1, z] of [[-H + 0.6, -wing - 0.5, rs], [wing + 2.6, H - 0.5, rn]] as const) for (let f = 0; f < 4; f++) {
+      const w = x1 - x0, m = (x0 + x1) / 2;
+      if (f) { window(m, f * F + 0.85, w, 0.95, z + 0.03, 'glass', 0, 6, 1); window(m, f * F + 1.95, w, 0.95, z + 0.03, 'dark', 0, 6, 1); } else window(m, 1.9, w * 0.5, 0.7, z + 0.03, 'dark', 0, 3, 1);
+    }
+    for (const [z, y0, y1] of [[back, base, roof], [back, roof, cap]] as const) k.box('tile', [-mid, y0, z - 0.02], [mid, y1, z + 0.02]);
+    // 樓梯塔
+    k.box('cream', [tw[0], base, back - 0.5], [tw[1], cap + 1.1, rn + 0.35]);
+    for (let f = 1; f < 4; f++) window(wing + 1.4, f * F + 1.3, 1, 0.75, rn + 0.03, 'dark', 0, 2, 1);
+    // 弧形窗台：1 到 3 樓深色玻璃，頂上是 4 樓的露台
+    const bay2 = (rad: number): Point[] => Array.from({ length: n + 1 }, (_, i): Point => { const a = (P * i) / n; return [drumX + rad * Math.cos(a), -back - rad * Math.sin(a)]; });
+    k.add('dark', prism([...bay2(dr - 0.12)].reverse(), 0, 3 * F));
+    for (let f = 1; f <= 3; f++) k.add('tile', prism([...bay2(dr)].reverse(), f * F - 0.45, f * F + 0.85), under(f * F - 0.42));
+    k.add('leaf', prism([...bay2(dr - 0.35)].reverse(), 3 * F + 0.7, 3 * F + 1.05));
+    // 4 樓兩個拱形開口與陽台
+    for (const x of [-1.6, 3.4]) {
+      const arch = new THREE.Shape(); arch.moveTo(-1.35, 0); arch.lineTo(1.35, 0); arch.lineTo(1.35, 1.5); arch.absarc(0, 1.5, 1.35, 0, P, false); arch.closePath();
+      k.add('dark', new THREE.ShapeGeometry(arch, fine ? 16 : 6).translate(x, 3 * F + 0.25, back + 0.05));
+      for (let f = 1; f < 4; f++) { k.box('tile', [x - 1.6, f * F - 0.25, back], [x + 1.6, f * F + 0.9, back + 1.1], under(f * F - 0.2)); if (f < 3) window(x, f * F + 0.9, 2.6, 1.6, back + 0.05, 'dark', 0, 3, 1); }
+    }
     return k.build(b.id);
   }
 
   function mass() {
     const k = new Kit(materials);
     for (const s of [1, -1]) {
-      const span = (a: number, c: number): [number, number] => [Math.min(s * a, s * c), Math.max(s * a, s * c)];
+      const span = (a: number, c: number): [number, number] => [Math.min(s * a, s * c), Math.max(s * a, s * c)], rear = rearAt(s);
       k.box('pink', [span(wing, H)[0], base, front], [span(wing, H)[1], cap, front + 0.5]);
       k.box('tile', [span(wing, H)[0], base, front + 0.5], [span(wing, H)[1], cap, rear]);
       k.box('red', [span(wing, H + 0.5)[0], cap, front - 0.5], [span(wing, H + 0.5)[1], cap + 0.4, rear + 0.5]);

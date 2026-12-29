@@ -6,10 +6,10 @@ import { signFont, signTexture } from './sign.ts';
 const std = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.93, vertexColors: true, ...extra });
 
 /** 校舍共用的材質；accent 是各棟代表色 */
-export const palette = (accent: string) => ({
+export const palette = (accent: string, roof = '#c5c2b9') => ({
   white: std('#f0eee9'), tan: std('#dccbb0'), concrete: rainable(std('#c9c5bb')), terrazzo: rainable(std('#bdbbb4')), steel: std('#8b8379', { roughness: 0.55, metalness: 0.25 }),
   dark: std('#59605f'), glass: std('#7f9ba0', { roughness: 0.25 }), curtain: std('#a9c4c0', { roughness: 0.5 }), solar: std('#4b5a6b', { roughness: 0.35 }),
-  roof: rainable(std('#b9c4ab')), accent: std(accent), louver: std('#6d645c', { roughness: 0.6 }), block: std('#9a9b98'), stone: std('#a3a5a3'), beam: std('#5a5654'),
+  roof: rainable(std(roof)), accent: std(accent), louver: std('#6d645c', { roughness: 0.6 }), block: std('#9a9b98'), stone: std('#a3a5a3'), beam: std('#5a5654'),
   bars: std('#5b8794', { roughness: 0.6 }), handrail: std('#6f4a42', { roughness: 0.6 }),
   pane: std('#eef0ec', { transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }),
 });
@@ -72,6 +72,15 @@ export function trim(k: Kit, fine: boolean, F: number) {
         for (let i = 0; i <= 18; i++) k.part('strut', 'steel', () => new THREE.BoxGeometry(0.09, 0.6, 0.09).translate(0, 0.3, 0), x0 + 0.5 + (i * (x1 - x0 - 1)) / 18, top + 0.6, zr + s * 4.1);
       }
     };
+    /** 單斜的太陽能板：z0 側高度 y0、z1 側高度 y1，底下以細柱撐到 floor */
+    const solarBed = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, floor: number) => {
+      const run = Math.hypot(z1 - z0, y1 - y0), tilt = -Math.atan2(y1 - y0, z1 - z0);
+      if (!fine) { k.add('solar', new THREE.BoxGeometry(x1 - x0, 0.06, run).rotateX(tilt).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); return; }
+      const n = Math.max(1, Math.round((x1 - x0) / 1.7)), m = Math.max(1, Math.round(run / 1.05)), w = (x1 - x0) / n, h = run / m;
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const t = (j + 0.5) / m; k.part(`bed${w.toFixed(3)}x${h.toFixed(3)}@${tilt.toFixed(3)}`, 'solar', () => new THREE.BoxGeometry(w - 0.05, 0.05, h - 0.05).rotateX(tilt), x0 + w * (i + 0.5), y0 + (y1 - y0) * t, z0 + (z1 - z0) * t); }
+      const q = Math.max(1, Math.round((x1 - x0) / 4));
+      for (let i = 0; i <= q; i++) for (const [z, y] of [[z0 + 0.4, y0], [z1 - 0.4, y1]] as const) { const x = x0 + 0.3 + ((x1 - x0 - 0.6) * i) / q; k.box('steel', [x - 0.05, floor, z - 0.05], [x + 0.05, y - 0.03, z + 0.05]); }
+    };
     /** 有深度的橫式百葉窗 */
     const louver = (x: number, y: number, w: number, h: number, z: number) => {
       k.part(`louver${w}x${h}`, 'louver', () => {
@@ -120,7 +129,7 @@ export function trim(k: Kit, fine: boolean, F: number) {
       arch(...span(c2, 0.25), top, out);
       if (fine) k.part('stairArch', 'white', () => haunch(0.85, 0.34).rotateY(P / 2), at(c1), top, rail - 0.42);
     };
-    return { columnAt, arch, railing, window, flight, flightZ, slope, eave, solarRoof, louver, lowRail, stairWing, rail };
+    return { columnAt, arch, railing, window, flight, flightZ, slope, eave, solarRoof, solarBed, louver, lowRail, stairWing, rail };
 }
 
 /** 門廊上的三塊樓名字牌 */

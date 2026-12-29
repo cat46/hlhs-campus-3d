@@ -15,10 +15,10 @@ export function buildXinyi(b: Building, d: XinyiDetail) {
   const slab = size('slab'), F = size('clearHeight') + slab, top = 4 * F, base = -size('plinth');
   const R = size('length') / 2, L = -R, S = size('depth') / 2, line = S - size('corridorWidth'), hall = L + size('wingLength');
   const n = d.bays, bay = (R - hall) / n, mid = hall + bay * (n / 2), crown = top + size('parapetHeight'), tower = crown + size('towerRise');
-  const materials = { ...palette(b.color), tan: flat('#e2d8c2'), rail: flat('#a7a49d', { roughness: 0.5, metalness: 0.25 }), marble: flat('#dad8d1', { roughness: 0.6 }), dado: flat('#8db9cc'), kerb: flat('#b3b1aa') };
+  const materials = { ...palette(b.color, '#c9d2d4'), tan: flat('#e2d8c2'), rail: flat('#a7a49d', { roughness: 0.5, metalness: 0.25 }), marble: flat('#dad8d1', { roughness: 0.6 }), dado: flat('#8db9cc'), kerb: flat('#b3b1aa') };
 
   function make(fine: boolean) {
-    const k = new Kit(materials), P = Math.PI, { window, slope, rail, flightZ, solarRoof } = trim(k, fine, F);
+    const k = new Kit(materials), P = Math.PI, { window, slope, rail, flightZ, solarBed } = trim(k, fine, F);
     const under = (y: number): Shade => (_x, yy) => (yy < y ? 0.78 : 1);
     const dim: Shade = (_x, y) => 0.95 - 0.13 * ((((y % F) + F) % F) / F);
 
@@ -146,7 +146,9 @@ export function buildXinyi(b: Building, d: XinyiDetail) {
     k.box('tan', [mid - bay, top + 0.1, S - 0.28], [mid + bay, crown + 0.02, S + 0.08]);
     k.box('roof', [L + 0.2, top, -S], [R - 0.2, top + 0.08, S - 0.3]);
     k.box('accent', [L + 0.05, crown, S - 0.3], [R - 0.05, crown + 0.07, S + 0.08]);
-    solarRoof(mid - bay * 2, R - 1.5, -0.1, top);
+    // 兩排單斜太陽能板，中間留走道；樓梯塔外側另有一小排
+    solarBed(hall + 2, R - 0.8, S - 3.2, S - 0.2, top + 1.7, top + 2.15, top);
+    solarBed(hall + 9, R - 4, -S + 0.2, -S + 3.4, top + 1.5, top + 1.95, top);
 
     // ---- 2 樓平台天橋：由樓梯間三階而上，直達圖書館舊館 2 樓 ----
     const rise = size('deckRise'), y = F + rise, [s0, s1] = d.steps, zs = S + 1.1;

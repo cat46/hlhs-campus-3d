@@ -14,7 +14,7 @@ export function buildZhongxiao(b: Building, d: ZhongxiaoDetail) {
   const corridor = size('corridorWidth'), pc = size('porticoCentre'), cw = 0.46;
   const back = size('rearLine'), line = back - size('roomDepth'), rail = line - corridor, col = rail - 0.2;
   const wing = size('wingLength'), pw = size('porticoWidth') / 2, front = col - size('porticoDepth'), top = 2 * F;
-  const materials = palette(b.color);
+  const materials = palette(b.color, '#b9c4ab');
 
   function make(fine: boolean) {
     const k = new Kit(materials), P = Math.PI;
@@ -111,7 +111,7 @@ export function buildZhongxiao(b: Building, d: ZhongxiaoDetail) {
     k.box('white', [pc - pw - 1.5, high - 0.01, front - 1.5], [pc + pw + 1.5, high + 0.1, col + 0.8], 0.86);
     k.box('tan', [pc - pw - 1.6, high, front - 1.6], [pc + pw + 1.6, high + 0.95, col + 0.9]);
     k.box('accent', [pc - pw - 1.62, high + 0.95, front - 1.62], [pc + pw + 1.62, high + 1.05, col + 0.92]);
-    k.box('roof', [pc - pw - 1.3, high + 1, front - 1.3], [pc + pw + 1.3, high + 1.09, col + 0.6]);
+    k.box('concrete', [pc - pw - 1.3, high + 1, front - 1.3], [pc + pw + 1.3, high + 1.09, col + 0.6]);
     k.box('tan', [pc - mid + 0.3, F * 2 + 0.25, front - 0.12], [pc + mid - 0.3, F * 2 + 1.75, front + 0.12]);
     for (const s of [-1, 1]) {
       const x0 = pc + s * inn, x1 = pc + s * pw, yl = F / 2, zl = front + 0.3 + md, lo = Math.min(x0, x1), hi = Math.max(x0, x1);

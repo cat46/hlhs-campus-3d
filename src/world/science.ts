@@ -27,7 +27,7 @@ export function buildScience(b: Building, d: ScienceDetail) {
   const roof = 4 * F, cap = roof + size('parapetHeight'), base = -1.2, high = size('sunken') - size('plinth');
   const materials = {
     ...palette(b.color), cream: flat('#dbd1c5'), clay: flat('#c9a698'), rust: flat('#bd9486'), pale: flat('#d3ccd0'), rib: flat('#e6e4de'), yellow: flat('#d9ceb6'), bronze: flat('#6b645c', { roughness: 0.6 }),
-    rail: flat('#8d7f72', { roughness: 0.5, metalness: 0.25 }), shed: flat('#75827d', { roughness: 0.55 }), granite: rainable(flat('#b9b1a6')), slat: flat('#cfd1ce'),
+    rail: flat('#8d7f72', { roughness: 0.5, metalness: 0.25 }), shed: flat('#e6e6df', { roughness: 0.55 }), granite: rainable(flat('#b9b1a6')), slat: flat('#cfd1ce'),
   };
   const bays = [...south.map((kind, i) => ({ kind, x: sx0 + bay * (i + 0.5), i, block: 0 })), ...east.map((kind, i) => ({ kind, x: nx + bay * (i + 0.5), i, block: 1 }))];
   /** 六角框內緣；ground 為 1 樓落地的開口 */
@@ -162,6 +162,13 @@ export function buildScience(b: Building, d: ScienceDetail) {
       const y0 = cap + 0.25, y1 = cap + 1.35;
       k.add('shed', slope([[-(face + 0.5), y0], [-(back - 0.5), y1], [-(back - 0.5), y1 + 0.12], [-(face + 0.5), y0 + 0.12]], x1 - x0).rotateY(P / 2).translate((x0 + x1) / 2, 0, 0), (_x, _y, z) => (z > face ? 0.95 : 1));
       if (fine) for (const x of [x0 + 0.8, (x0 + x1) / 2, x1 - 0.5]) for (const [z, y] of [[face - 0.6, y0 + 0.1], [(face + back) / 2, (y0 + y1) / 2], [back + 0.6, y1 - 0.1]] as const) k.box('steel', [x - 0.05, roof, z - 0.05], [x + 0.05, y, z + 0.05]);
+    }
+
+    // 東北段長條白色鐵皮屋頂，屋脊上有通風器
+    {
+      const y0 = cap + 0.12, zs = face + 0.35, ze = rear + 0.1, zm = (zs + ze) / 2;
+      k.add('shed', slope([[-zs, y0], [-zm, y0 + 0.75], [-ze, y0], [-ze, y0 + 0.1], [-zm, y0 + 0.85], [-zs, y0 + 0.1]], end - nx - 3.2).rotateY(P / 2).translate((nx + 3.6 + end + 0.4) / 2, 0, 0));
+      if (fine) for (let x = nx + 9; x < end - 2; x += 7.5) k.part('vent', 'steel', () => new THREE.CylinderGeometry(0.32, 0.26, 0.6, 12), x, y0 + 1.1, zm);
     }
 
     // ---- 路側東北段：三層樓高的拱形牆 ----

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Campus, Point } from '../data/campus.ts';
+import { buildSports } from './sports.ts';
 import { rainable } from '../light/rain.ts';
 import { offset, prism, ribbon } from './shapes.ts';
 import { drape, reach, worldRelief } from './terrain.ts';
@@ -18,17 +19,18 @@ export function buildSite({ site }: Campus, wells: Point[][] = []) {
   const slab = (shapes: Point[][], top: number, deep = 0.6) => shapes.map((p) => prism(p, top - deep, top));
   lay('#dcdcd6', [prism(Array.from({ length: 64 }, (_, i): Point => [1500 * Math.cos((i * Math.PI) / 32), 1500 * Math.sin((i * Math.PI) / 32)]), -0.7, -0.6, [offset(site.campus, -1)])]);
   lay('#b9c2b4', slab([site.shoreWoods], -0.3));
-  lay('#bfc7ba', slab([site.stadium.ground], -0.2));
-  lay('#c9aaa0', slab([site.stadium.track], -0.1));
-  lay('#bfc7ba', slab([site.stadium.infield], 0));
+  lay('#aebfab', slab([site.stadium.ground], -0.2));
+  lay('#c49a90', slab([site.stadium.track], -0.1));
+  // 跑道內側兩端的半圓是紅土色，中間直段才是草地
+  lay('#b88c83', slab([site.stadium.infield], -0.04));
+  lay('#b3bfab', slab([site.stadium.grass], 0.02));
   lay('#bfc1c0', site.roads.flatMap((r, i) => ribbon(r.line, r.width, -0.36 + i * 0.02)));
   lay('#e2e1db', slab(site.neighbours, 0.4, 1));
   lay('#e4e1d9', [prism(site.campus, -0.6, 0, wells), ...slab([site.dorm], 0)]);
   lay('#cfccc4', site.paths.flatMap((p, i) => ribbon(p.line, p.width, 0.05 + (i % 6) * 0.004)));
   lay('#b3bfab', slab(site.lawns, 0.12, 0.2));
-  // 操場是草地，其餘為硬地球場
-  const turf = (c: { name: string }) => c.name === '操場';
-  lay('#b3bfab', slab(site.courts.filter(turf).map((c) => c.shape), 0.1, 0.2));
-  lay('#cbb5aa', slab(site.courts.filter((c) => !turf(c)).map((c) => c.shape), 0.1, 0.2));
+  lay('#b3bfab', slab(site.courts.filter((c) => c.name === '操場').map((c) => c.shape), 0.1, 0.2));
+  lay('#cbb5aa', slab(site.courts.filter((c) => c.name === '排球場').map((c) => c.shape), 0.1, 0.2));
+  group.add(buildSports(site.sports));
   return group;
 }

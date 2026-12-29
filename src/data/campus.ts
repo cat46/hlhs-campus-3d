@@ -41,11 +41,19 @@ export interface ArtsDetail extends DetailBase { kind: 'arts'; endBays: number; 
 export interface GymDetail extends DetailBase { kind: 'gym'; baysLong: number; baysWide: number; sign: string; garden: Garden }
 /** 傳達室與校門，皆為區域座標。body：[x0,x1,z0,z1]；lane：柵欄機兩端的 x；gateLine：大門線的 z；pier：伸縮門另一端門柱的 x；steps：[x,z0,z1,高] */
 export interface GatehouseDetail extends DetailBase { kind: 'gatehouse'; body: [number, number, number, number]; eaveEnd: number; lane: Point; gateLine: number; /** 出入口順坡的起訖 z */ ramp: Point; pier: number; pillar: Point; post: Point; wallEnds: Point; banyan: Point; steps: [number, number, number, number]; sign: string; garden: Garden }
-export type Detail = GatehouseDetail | GymDetail | ArtsDetail | ScienceDetail | ComplexDetail | LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
+/** 游泳池。bands：波浪屋頂的段數；terrace：西南側平台的 x0、x1、z0、z1 */
+export interface PoolDetail extends DetailBase { kind: 'pool'; bands: number; terrace: Span4; garden: Garden }
+/** 觀海平台（下方為車棚） */
+export interface DeckDetail extends DetailBase { kind: 'deck'; garden: Garden }
+export type Detail = PoolDetail | DeckDetail | GatehouseDetail | GymDetail | ArtsDetail | ScienceDetail | ComplexDetail | LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
 /** 忠孝、仁愛兩棟之間的庭院與前後庭；surfaces 依序鋪設 */
 export interface Garden { verified: boolean; source: string; surfaces: { kind: string; rect: Rect }[]; lines: Rect[]; beds: Rect[]; trees: Spot[]; shrubs: Spot[]; palms?: Spot[]; /** 無障礙停車格的藍線 */ blue?: Rect[]; /** 黃色標線 */ yellow?: Rect[] }
 /** 操場低地，採綜合大樓區域座標。near：建築兩側由高到低的 [z, 高處 x, 低處 x]；far、side：遠端與側邊漸升範圍；back：沿科學樓牆面的界線 */
 export interface Terrain { drop: Fact<number>; origin: Point; heading: number; near: [[number, number, number], [number, number, number]]; far: Point; side: Point; back: { x: number; at: number; slope: number; inset: Point } }
+/** 看台。axis：沿哪一軸延伸；at：最低一階的位置；outward：往外的方向；miter：與相鄰看台斜接的一端 */
+export interface Stand { axis: 'x' | 'z'; at: number; outward: 1 | -1; from: number; to: number; sections: number; depth: number; rise: number; steps: number; raise: number; miter: -1 | 0 | 1; colours: string[] }
+/** 球場與看台，採藝能大樓的區域座標 */
+export interface Sports { verified: boolean; source: string; origin: Point; heading: number; tennis: { pad: Rect; courts: Rect[] }; basketball: { pad: Rect; courts: number }; lamps: Point[]; stands: Stand[]; runway: Rect }
 export interface Strip { width: number; line: Point[] }
 export interface Campus {
   meta: {
@@ -56,9 +64,9 @@ export interface Campus {
   buildings: Building[];
   site: {
     campus: Point[]; dorm: Point[]; lawns: Point[][]; courts: { name: string; shape: Point[] }[];
-    stadium: { name: string; ground: Point[]; track: Point[]; infield: Point[] };
+    stadium: { name: string; ground: Point[]; track: Point[]; infield: Point[]; grass: Point[] };
     shoreWoods: Point[]; paths: Strip[]; roads: Strip[];
-    walkways: { shapes: Point[][]; height: Fact<number | null> }; neighbours: Point[][]; terrain: Terrain;
+    walkways: { shapes: Point[][]; height: Fact<number | null> }; neighbours: Point[][]; terrain: Terrain; sports: Sports;
   };
   gate: { name: string; at: Point; verified: boolean; source: string };
   links: Link[];
@@ -69,7 +77,7 @@ export interface Campus {
 export const PLACEHOLDER_FLOOR_HEIGHT = 3.6;
 /** 1 樓地板相對校園地面（大門側）的高度；sunken 為 1 樓所在地面較低的量 */
 export const plinth = (b: Building) => (b.detail?.sizes.plinth?.value ?? 0) - (b.detail?.sizes.sunken?.value ?? 0);
-export const floorHeight = (b: Building) => b.floorHeight.value ?? (b.detail && b.detail.sizes.clearHeight!.value + b.detail.sizes.slab!.value) ?? PLACEHOLDER_FLOOR_HEIGHT;
+export const floorHeight = (b: Building) => b.floorHeight.value ?? b.detail?.sizes.crestHeight?.value ?? (b.detail?.sizes.clearHeight && b.detail.sizes.clearHeight.value + b.detail.sizes.slab!.value) ?? PLACEHOLDER_FLOOR_HEIGHT;
 export const buildingHeight = (b: Building) => b.floors.value * floorHeight(b);
 
 export const roomLabel = (r: Room) => (r.type === 'class' ? `${r.name} 班教室` : r.name);
@@ -106,6 +114,7 @@ export function search(campus: Campus, text: string): Hit[] {
 }
 
 const SIZE_NAMES: Record<string, string> = {
+  width: '寬度', eaveHeight: '屋簷高', crestHeight: '高段屋頂最高點', lowCrestHeight: '低段屋頂最高點', bowFoot: '拱形雨棚落腳高', bowHeight: '拱形雨棚頂高', bowOut: '拱形雨棚出挑', terraceHeight: '西南側平台高', deckHeight: '平台高出校園地面', gap: '平台到海側矮牆的距離', wingBack: '籃球場側翼棟往海側突出', wingShort: '體育館側翼棟內縮',
   slab: '樓板厚度', length: '全長', bay: '柱距', roomDepth: '教室深度', rearLine: '背面牆位置', porticoWidth: '門廊寬度',
   porticoDepth: '門廊深度', porticoHeight: '門廊柱高', porticoCentre: '門廊中心偏移', wingLength: '端部樓梯間長度',
   clearHeight: '地板到天花板', corridorWidth: '中庭側走廊寬', seaCorridorWidth: '海側走道寬', depth: '建築深度', plinth: '1 樓地板高出地面', basementDepth: '地下室樓梯深度', hallWidth: '穿堂寬度', shortBay: '門廊旁短開間',
@@ -132,6 +141,7 @@ export function pending(campus: Campus): { title: string; items: string[] }[] {
     { title: '連通走廊高度', items: campus.site.walkways.height.value === null ? ['連通走廊'] : [] },
     { title: '通道是否開放', items: campus.links.filter((l) => l.open.value === null).map((l) => `${l.between.map((id) => campus.buildings.find((b) => b.id === id)!.name).join('—')} ${l.floors.join('、')} 樓${l.kind}`) },
     { title: '地形高低差', items: campus.site.terrain.drop.verified ? [] : [`綜合大樓操場側低 ${campus.site.terrain.drop.value} 公尺，範圍與邊坡為示意`] },
+    { title: '球場與看台', items: campus.site.sports.verified ? [] : [campus.site.sports.source] },
     { title: '已有資料，等待核實樓層數', items: names((b) => !b.floors.verified) },
   ].filter((g) => g.items.length);
 }

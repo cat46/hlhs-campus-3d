@@ -162,6 +162,8 @@ export function buildLibrary(b: Building, d: LibraryDetail) {
     for (const y of [F, 2 * F]) k.box('glass', [L + 1, y + 0.72, -S + 1], [R - 1, y + 2.9, S + 0.02]);
     for (const x of pier) k.box('brick', [x - q, base, S - 0.4], [x + q, top, S + 0.22]);
     k.box('pebble', [d.tower[0], base, -S - 0.6], [d.tower[1], top + size('towerRise'), -S + 5.6]);
+    k.box('brick', [d.tower[0], ridge - 1, -S - 0.6], [d.tower[1], top + size('towerRise'), -S + 5.6]);
+    k.box('white', [d.tower[0] - 0.12, top + size('towerRise') - 0.02, -S - 0.72], [d.tower[1] + 0.12, top + size('towerRise') + 0.2, -S + 5.78]);
     const s = S + out;
     k.add('clay', new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-s, top), new THREE.Vector2(s, top), new THREE.Vector2(0, ridge + 0.3)]), { depth: 2 * R + 1.8, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-R - 0.9, 0, 0));
     return k.build(b.id);

@@ -35,7 +35,7 @@ export function buildRenai(b: Building, d: RenaiDetail) {
 
   function make(fine: boolean) {
     const k = new Kit(materials), P = Math.PI;
-    const { columnAt, arch, railing, window, slope, eave, solarRoof, louver, lowRail, stairWing } = trim(k, fine, F);
+    const { columnAt, arch, railing, window, slope, eave, solarRoof, solarBed, louver, lowRail, stairWing } = trim(k, fine, F);
     const inside = (_x: number, y: number, z: number) => {
       const deep = Math.max(THREE.MathUtils.clamp((z - rail) / (line - rail), 0, 1) * Number(z <= line), THREE.MathUtils.clamp((S - z) / (S - sea), 0, 1) * Number(z >= sea));
       return 1 - 0.13 * deep - 0.1 * deep * ((((y % F) + F) % F) / F);
@@ -205,6 +205,7 @@ export function buildRenai(b: Building, d: RenaiDetail) {
 
     solarRoof(L + 1.5, pc - po - 2.5, 0, top);
     solarRoof(pc + po + 2.5, R - 1.5, 0, top);
+    for (const [z0, z1, y0, y1] of [[C + 1.5, 2.6, 1.3, 1.75], [2.7, front - 0.6, 1.75, 1.2]] as const) solarBed(pc - po, pc + po, z0, z1, high + y0, high + y1, high + 0.8);
 
     // ---- 三條連廊：由忠孝樓後牆接到本棟，地坪隨兩棟高差緩緩抬升 ----
     const from = d.linkStart, deck = F - 0.35;

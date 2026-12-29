@@ -33,7 +33,7 @@ export function buildGym(b: Building, d: GymDetail) {
   const sill = F + 0.45, head = sill + size('louvreHeight'), soffit = head + 0.2, lip = soffit + 0.35, top = soffit + size('fasciaHeight'), over = size('eaveReach'), flare = size('fasciaFlare');
   const box = Z + size('boxReach'), wide = ((d.baysLong - 2) / 2) * p, deck = box + size('porticoDepth'), porch = size('porticoHeight'), pw = size('porticoWidth') / 2;
   const materials = {
-    ...palette(b.color), tile: flat('#e3ddd2'), band: flat(BAND), pink: flat('#cbaba0'), rose: flat('#d6bfb5'), louvre: flat('#6f6259', { roughness: 0.7 }), mint: flat('#b0c8bf', { roughness: 0.55 }), moss: flat('#869888'),
+    ...palette(b.color), tile: flat('#e3ddd2'), band: flat(BAND), pink: flat('#cbaba0'), rose: flat('#d6bfb5'), louvre: flat('#6f6259', { roughness: 0.7 }), mint: flat('#e5e3db', { roughness: 0.55 }), moss: flat('#a9a8a2'),
     rail: flat('#a5a6a3', { roughness: 0.4, metalness: 0.3 }), step: rainable(flat('#dcc3b6')), carpet: rainable(flat('#a38384')), door: flat('#8d6263'), tar: rainable(flat('#8a8a85')),
   };
   const long = Array.from({ length: d.baysLong - 2 }, (_, i) => -wide + p * (i + 0.5)), short = Array.from({ length: d.baysWide }, (_, i) => -Z + ps * (i + 0.5));
@@ -108,7 +108,7 @@ export function buildGym(b: Building, d: GymDetail) {
     for (const x of [-end, ...long, end]) k.part('hook', 'pink', hook, x, lip - 0.06, -Z - over, P);
     for (const z of short) k.part('hook', 'pink', hook, X + over, lip - 0.06, z, P / 2);
 
-    // ---- 綠色金屬屋頂 ----
+    // ---- 淺色金屬屋頂 ----
     const rx = X + over - 1.5, rz = Z + over - 1.3, eave = top + 0.05, ridge = eave + 1.15;
     k.box('moss', [-rx + 0.1, lip, -rz + 0.1], [rx - 0.1, eave, rz - 0.1]);
     k.add('mint', slope([[-rz - 0.15, eave - 0.05], [rz + 0.15, eave - 0.05], [rz + 0.15, eave + 0.08], [0, ridge], [-rz - 0.15, eave + 0.08]], rx * 2).rotateY(P / 2));
