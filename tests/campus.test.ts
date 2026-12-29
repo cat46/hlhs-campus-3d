@@ -70,3 +70,10 @@ test('通道兩端的建築與樓層都存在，且說明正確', () => {
   assert.ok(linkNotes(campus, at('b9')).includes('1、2、3、4 樓走廊與信義樓相通。'));
   assert.ok(linkNotes(campus, at('b1')).includes('2 樓天橋連接信義樓，平時不開放通行。'));
 });
+
+test('和平樓的廁所與電梯可搜尋，無障礙廁所只在 1 樓', () => {
+  const floors = (q: string) => search(campus, q).filter((h) => h.building.id === 'b9').map((h) => h.room?.floor);
+  assert.deepEqual(floors('電梯'), [1, 2, 3, 4]);
+  assert.deepEqual(floors('無障礙'), [1]);
+  assert.equal(new Set(floors('廁所')).size, 4);
+});

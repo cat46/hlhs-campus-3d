@@ -8,7 +8,7 @@ export interface Building {
   id: string; name: string; nameEn: string | null; zone: 'campus' | 'dorm' | 'outside'; color: string;
   center: Point; heading: number; footprint: Point[]; footprintSource: string; footprintVerified: boolean;
   floors: Fact<number>; floorHeight: Fact<number | null>; entrances: Fact<Point[] | null>; stairs: Fact<Point[] | null>;
-  rooms: Fact<Room[]>; audio: { script: string | null; captions: string[] }; detail?: Detail;
+  rooms: Fact<Room[]>; notes?: Fact<string>[]; audio: { script: string | null; captions: string[] }; detail?: Detail;
 }
 type Rect = [x0: number, z0: number, x1: number, z1: number];
 type Spot = [x: number, z: number, y: number];

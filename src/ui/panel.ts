@@ -53,7 +53,7 @@ export class Panel {
       li.append(el('b', floorLabel(f)), el('span', rooms.map(roomLabel).join('、') || (b.zone === 'campus' ? '待確認' : '不公開')));
       return li;
     }));
-    const notes = linkNotes(this.campus, b);
+    const notes = [...(b.notes ?? []).map((n) => n.value), ...linkNotes(this.campus, b)];
     $('notes').hidden = !notes.length;
     $('notes').textContent = notes.join('');
     $('views').hidden = !b.detail;
