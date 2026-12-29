@@ -37,7 +37,9 @@ export interface ComplexDetail extends DetailBase { kind: 'complex'; northBridge
 export interface ScienceDetail extends DetailBase { kind: 'science'; southWest: string[]; northEast: string[]; face: number; end: number; fifth: Point; door: number; sign: [string, number][]; flag: Point; garden: Garden }
 /** 藝能大樓。endBays：兩側端牆的開間數；sign：正面字牌，由右往左 */
 export interface ArtsDetail extends DetailBase { kind: 'arts'; endBays: number; sign: string; garden: Garden }
-export type Detail = ArtsDetail | ScienceDetail | ComplexDetail | LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
+/** 體育館。baysLong、baysWide：長短向的柱網格數；sign：大門字牌，由右往左 */
+export interface GymDetail extends DetailBase { kind: 'gym'; baysLong: number; baysWide: number; sign: string; garden: Garden }
+export type Detail = GymDetail | ArtsDetail | ScienceDetail | ComplexDetail | LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
 /** 忠孝、仁愛兩棟之間的庭院與前後庭；surfaces 依序鋪設 */
 export interface Garden { verified: boolean; source: string; surfaces: { kind: string; rect: Rect }[]; lines: Rect[]; beds: Rect[]; trees: Spot[]; shrubs: Spot[]; palms?: Spot[]; /** 無障礙停車格的藍線 */ blue?: Rect[] }
 /** 操場低地，採綜合大樓區域座標。near：建築兩側由高到低的 [z, 高處 x, 低處 x]；far、side：遠端與側邊漸升範圍；back：沿科學樓牆面的界線 */
@@ -106,7 +108,7 @@ const SIZE_NAMES: Record<string, string> = {
   porticoDepth: '門廊深度', porticoHeight: '門廊柱高', porticoCentre: '門廊中心偏移', wingLength: '端部樓梯間長度',
   clearHeight: '地板到天花板', corridorWidth: '中庭側走廊寬', seaCorridorWidth: '海側走道寬', depth: '建築深度', plinth: '1 樓地板高出地面', basementDepth: '地下室樓梯深度', hallWidth: '穿堂寬度', shortBay: '門廊旁短開間',
   endSouthWest: '西南端位置', endNorthEast: '東北端位置', linkWidth: '兩端連廊寬', sideStairWidth: '側樓梯寬', sideLandingWidth: '側樓梯平台長', sideLandingDepth: '側樓梯平台深',
-  drumRadius: '圓弧端半徑', drumStraight: '圓弧端直段長', endGap: '與信義樓間距', canopyHeight: '頂樓露台淨高', canopyReach: '弧形屋簷出挑', balconyDepth: '外挑陽台深', terraceDepth: '2 樓環狀平台寬', bridgeLength: '與仁愛樓連橋長', mosaicDepth: '磁磚量體外凸', grandStairWidth: '海側大階梯寬', courtLinkHeight: '忠孝樓往信義樓連廊起點高', courtLinkEnd: '忠孝樓往信義樓連廊終點高', parapetHeight: '女兒牆高', deckRise: '天橋平台高出 2 樓', topHeight: '3 樓地板到屋簷', roofRise: '屋脊高出屋簷', eaveReach: '屋簷出挑', finReach: '兩端牆板出挑', boxHeight: '3 樓方盒高', overhang: '3 樓兩側外挑', arcadeDepth: '入口柱廊深', pavilionDepth: '入口上方外凸', towerReach: '樓梯塔外凸', towerRise: '塔樓高出女兒牆', towerWidth: '角塔寬', sunken: '1 樓所在的操場側地面，低於大門側', gapWidth: '兩段之間凹縫寬', archDepth: '拱形牆外凸', archStep: '拱形間距', lowerGround: '操場側地面低於正面', boxReach: '4 樓外挑', bowReach: '弧形窗帶外凸', porchReach: '大門雨庇深', wingWidth: '兩翼正面寬', recess: '正面中段退縮', backRecess: '背面中段退縮',
+  drumRadius: '圓弧端半徑', drumStraight: '圓弧端直段長', endGap: '與信義樓間距', canopyHeight: '頂樓露台淨高', canopyReach: '弧形屋簷出挑', balconyDepth: '外挑陽台深', terraceDepth: '2 樓環狀平台寬', bridgeLength: '與仁愛樓連橋長', mosaicDepth: '磁磚量體外凸', grandStairWidth: '海側大階梯寬', courtLinkHeight: '忠孝樓往信義樓連廊起點高', courtLinkEnd: '忠孝樓往信義樓連廊終點高', parapetHeight: '女兒牆高', deckRise: '天橋平台高出 2 樓', topHeight: '3 樓地板到屋簷', roofRise: '屋脊高出屋簷', eaveReach: '屋簷出挑', finReach: '兩端牆板出挑', boxHeight: '3 樓方盒高', overhang: '3 樓兩側外挑', arcadeDepth: '入口柱廊深', pavilionDepth: '入口上方外凸', towerReach: '樓梯塔外凸', towerRise: '塔樓高出女兒牆', towerWidth: '角塔寬', sunken: '1 樓所在的操場側地面，低於大門側', gapWidth: '兩段之間凹縫寬', archDepth: '拱形牆外凸', archStep: '拱形間距', lowerGround: '操場側地面低於正面', boxReach: '4 樓外挑', bowReach: '弧形窗帶外凸', porchReach: '大門雨庇深', wingWidth: '兩翼正面寬', louvreHeight: '2 樓百葉窗高', fasciaHeight: '大屋簷高', fasciaFlare: '大屋簷上緣外斜', recess: '正面中段退縮', backRecess: '背面中段退縮',
 };
 
 /** 由資料本身產生待確認清單，不另外維護一份 */
