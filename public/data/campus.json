@@ -380,7 +380,7 @@
       "look": [-8, 2, 6.6]
      },
      {
-      "name": "往科學樓空橋",
+      "name": "往科學館空橋",
       "eye": [29, -21.6, 1.2],
       "look": [-2, -20.6, 4]
      },
@@ -484,8 +484,8 @@
   },
   {
    "id": "g4",
-   "name": "科學樓",
-   "aliases": ["科學館"],
+   "name": "科學館",
+   "aliases": ["科學樓"],
    "nameEn": "Science Building",
    "zone": "campus",
    "color": "#6f9488",
@@ -599,17 +599,41 @@
       "type": "room"
      },
      {
-      "name": "天文台",
+      "name": "天文台（不開放）",
       "floor": 5,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 4,
       "type": "room"
      }
     ],
     "verified": false,
-    "source": "115學年度教室配置圖"
+    "source": "115學年度教室配置圖；電梯、天文台：校方確認 2026-12-29"
    },
    "elevator": {
-    "floors": { "value": null, "verified": false, "source": null },
-    "access": { "value": null, "verified": false, "source": null }
+    "floors": {
+     "value": [1, 2, 3, 4],
+     "verified": true,
+     "source": "校方確認 2026-12-29"
+    },
+    "access": { "value": "需向總務處借用鑰匙", "verified": true, "source": "校方確認 2026-12-29" }
    },
    "audio": {
     "script": null,
@@ -618,7 +642,9 @@
    "footprintSource": "OpenStreetMap 位置，長寬依照片開間數推估，待確認",
    "footprintVerified": false,
    "notes": [
-    { "value": "操場側地面與 1 樓同高，靠大門一側的坡道通到 2 樓。", "verified": false, "source": "照片可見" }
+    { "value": "操場側地面與 1 樓同高，靠大門一側的坡道通到 2 樓。", "verified": true, "source": "校方確認 2026-12-29" },
+    { "value": "5 樓天文台平時不開放，無法上去。", "verified": true, "source": "校方確認 2026-12-29" },
+    { "value": "沒有無障礙廁所。", "verified": true, "source": "校方確認 2026-12-29" }
    ],
    "detail": {
     "kind": "science",

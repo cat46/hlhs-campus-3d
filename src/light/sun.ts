@@ -25,10 +25,10 @@ export const taiwanTime = (year: number, month: number, day: number, hour: numbe
   new Date(Date.UTC(year, month - 1, day) + (hour - 8) * 36e5);
 
 /** 早晨 8 點、正午為太陽最高時、黃昏為日落前 35 分鐘、夜晚 20 點 */
-export function slotHour(season: Season, slot: Slot, lat: number, lon: number, year = new Date().getFullYear()): number {
+export function slotHour(when: Season | [month: number, day: number], slot: Slot, lat: number, lon: number, year = new Date().getFullYear()): number {
   if (slot === '早晨') return 8;
   if (slot === '夜晚') return 20;
-  const [m, d] = SEASONS[season];
+  const [m, d] = typeof when === 'string' ? SEASONS[when] : when;
   const alt = (h: number) => sunPosition(taiwanTime(year, m, d, h), lat, lon).altitude;
   if (slot === '正午') {
     let best = 11;

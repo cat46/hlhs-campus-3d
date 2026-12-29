@@ -31,6 +31,8 @@ export class Daylight {
   season: Season = '春';
   slot: Slot = '早晨';
   weather: Weather = '晴天';
+  /** 指定日期時，太陽依當天計算；否則用該季的代表日 */
+  day: [year: number, month: number, day: number] | null = null;
   readonly cloud = { value: 0 };
   private now: State;
   private from: State;
@@ -75,8 +77,8 @@ export class Daylight {
   }
 
   private state(): State {
-    const [m, d] = SEASONS[this.season], { lat, lon } = this.at, year = new Date().getFullYear();
-    const pos = sunPosition(taiwanTime(year, m, d, slotHour(this.season, this.slot, lat, lon, year)), lat, lon);
+    const { lat, lon } = this.at, [year, m, d] = this.day ?? [new Date().getFullYear(), ...SEASONS[this.season]];
+    const pos = sunPosition(taiwanTime(year, m, d, slotHour([m, d], this.slot, lat, lon, year)), lat, lon);
     const k = LOOKS[this.slot], air = AIR[this.weather], tint = new THREE.Color(TINT[this.season]);
     const c = (v: string, dim = 1) => {
       const x = new THREE.Color(v).multiply(tint), y = x.r * 0.3 + x.g * 0.59 + x.b * 0.11;

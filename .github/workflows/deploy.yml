@@ -3,21 +3,54 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # 臺灣時間 08:23、12:23、17:23、20:23，對應四個時段
+    - cron: '23 0,4,9,12 * * *'
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  # 氣象資料累積在 weather-data 分支；失敗不影響網站部署
+  weather:
     runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 抓取並累積
+        env:
+          CWA_KEY: ${{ secrets.CWA_KEY }}
+        run: |
+          if git fetch --depth 1 origin weather-data 2>/dev/null; then git worktree add -B weather-data ../data origin/weather-data
+          else git worktree add --orphan -b weather-data ../data; fi
+          node scripts/weather.ts ../data/weather.json
+          cd ../data
+          [ -f weather.json ] || exit 0
+          git add weather.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "氣象資料"
+          git push origin weather-data
+  deploy:
+    needs: weather
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: 取用累積的氣象資料
+        run: git fetch --depth 1 origin weather-data 2>/dev/null && git show FETCH_HEAD:weather.json > public/data/weather.json || git checkout -- public/data/weather.json
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci

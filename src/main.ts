@@ -12,6 +12,7 @@ import { buildGarden } from './world/garden.ts';
 import { buildMass } from './world/buildings.ts';
 import { offset, prism, toWorld } from './world/shapes.ts';
 import { wellOutline } from './world/renai.ts';
+import { describe, loadWeather, parseDay, seasonOf, type WeatherFile } from './data/weather.ts';
 import { buildSite } from './world/site.ts';
 import { localGround, worldRelief } from './world/terrain.ts';
 
@@ -81,15 +82,40 @@ async function start() {
   });
 
   // 季節與時段
+  const paints: (() => void)[] = [];
   const segment = <T extends string>(id: string, values: T[], current: () => T, set: (v: T) => void) => {
     const root = document.getElementById(id)!;
     const paint = () => root.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === current())));
     root.append(...values.map((v) => { const b = document.createElement('button'); b.textContent = v; b.onclick = () => { set(v); paint(); }; return b; }));
+    paints.push(paint);
     paint();
   };
+  const picker = document.getElementById('date') as HTMLInputElement, report = document.getElementById('report')!;
+  let forecast: WeatherFile = { station: '', updated: null, days: {} };
+  /** 套用所選日期與時段的天氣；沒有資料時保留使用者選的天氣 */
+  const applyDay = () => {
+    const day = parseDay(picker.value);
+    light.day = day;
+    report.hidden = !day;
+    if (day) {
+      light.season = seasonOf(day);
+      report.textContent = describe(forecast, picker.value, light.slot);
+      const m = forecast.days[picker.value]?.[light.slot];
+      if (m?.weather) light.weather = m.weather;
+      else if (m && light.weather === '下雨') light.weather = '陰天';
+    }
+    light.set(light.season, light.slot);
+    for (const p of paints) p();
+  };
+  picker.onchange = applyDay;
+  void loadWeather().then((f) => {
+    forecast = f;
+    if (picker.value) applyDay();
+  });
+
   const night = () => document.body.classList.toggle('night', light.slot === '夜晚');
-  segment<Season>('season', Object.keys(SEASONS) as Season[], () => light.season, (v) => light.set(v, light.slot));
-  segment<Slot>('slot', SLOTS, () => light.slot, (v) => { light.set(light.season, v); night(); });
+  segment<Season>('season', Object.keys(SEASONS) as Season[], () => light.season, (v) => { picker.value = ''; light.season = v; applyDay(); });
+  segment<Slot>('slot', SLOTS, () => light.slot, (v) => { light.slot = v; applyDay(); night(); });
 
   segment<Weather>('weather', [...WEATHERS], () => light.weather, (v) => light.setWeather(v));
 

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { pending, search, type Campus, linkNotes, elevatorNote } from '../src/data/campus.ts';
+import { describe, parseDay, seasonOf } from '../src/data/weather.ts';
+import { classify, fromForecast, fromHourly, fromNow, merge, num } from '../scripts/weather.ts';
 import { sunPosition, slotHour, taiwanTime } from '../src/light/sun.ts';
 
 const campus: Campus = JSON.parse(readFileSync(new URL('../public/data/campus.json', import.meta.url), 'utf8'));
@@ -84,7 +86,7 @@ test('五棟有電梯；未知的樓層與搭乘方式列為待確認', () => {
   assert.equal(note('b9'), '有電梯，停 1、2、3、4 樓，需向總務處借用鑰匙。');
   assert.equal(note('g3'), '有電梯，停靠樓層與搭乘方式待確認。');
   assert.equal(note('b1'), '');
-  assert.equal(pending(campus).find((g) => g.title.startsWith('電梯'))?.items.length, 3);
+  assert.equal(pending(campus).find((g) => g.title.startsWith('電梯'))?.items.length, 2);
 });
 
 test('操場低地：綜合大樓正面維持原高，操場側下降，且不影響鄰棟', async () => {
@@ -103,9 +105,9 @@ test('操場低地：綜合大樓正面維持原高，操場側下降，且不�
 
 test('綜合大樓：空橋開放、電梯到 1 至 5 樓，且不提及不公開的樓層', () => {
   const b3 = campus.buildings.find((b) => b.id === 'b3')!;
-  assert.ok(linkNotes(campus, b3).includes('2 樓空橋與科學樓 3 樓相通。'));
+  assert.ok(linkNotes(campus, b3).includes('2 樓空橋與科學館 3 樓相通。'));
   assert.ok(linkNotes(campus, campus.buildings.find((b) => b.id === 'g4')!).includes('3 樓空橋與綜合大樓 2 樓相通。'));
-  assert.deepEqual(search(campus, '科學館').map((h) => h.building.id), ['g4']);
+  assert.deepEqual(search(campus, '科學樓').map((h) => h.building.id), ['g4']);
   assert.ok(linkNotes(campus, b3).includes('2 樓空橋與忠孝樓相通。'));
   assert.deepEqual(search(campus, '電梯').filter((h) => h.building.id === 'b3').map((h) => h.room?.floor), [1, 2, 3, 4, 5]);
   assert.ok(!JSON.stringify(b3).includes('地下'));
@@ -113,6 +115,39 @@ test('綜合大樓：空橋開放、電梯到 1 至 5 樓，且不提及不公�
 
 test('是否開放未知的通道標示待確認', () => {
   const unknown: Campus = { ...campus, links: [{ between: ['b3', 'g4'], floors: [2], kind: '空橋', open: { value: null, verified: false, source: null } }] };
-  assert.deepEqual(linkNotes(unknown, campus.buildings.find((b) => b.id === 'b3')!), ['2 樓空橋連接科學樓，平時是否開放待確認。']);
+  assert.deepEqual(linkNotes(unknown, campus.buildings.find((b) => b.id === 'b3')!), ['2 樓空橋連接科學館，平時是否開放待確認。']);
   assert.equal(pending(unknown).find((g) => g.title === '通道是否開放')?.items.length, 1);
+});
+
+test('日期選擇：無效日期不採用，沒有資料時直接說明', () => {
+  assert.deepEqual(parseDay('2026-12-29'), [2026, 12, 29]);
+  assert.equal(parseDay('2026-02-30'), null);
+  assert.equal(parseDay(''), null);
+  assert.equal(seasonOf([2027, 1, 5]), '冬');
+  const file = { station: '花蓮', updated: '2026-12-29', days: { '2026-12-28': { 正午: { weather: '下雨' as const, text: '有雨', temp: 18.4, rain: 2.5, kind: '觀測' as const } } } };
+  assert.equal(describe(file, '2026-12-28', '正午'), '氣象署觀測：有雨，18°C，雨量 2.5 毫米');
+  assert.ok(describe(file, '2026-12-27', '正午').includes('沒有氣象資料'));
+  assert.ok(Math.abs(slotHour([6, 21], '黃昏', 24, 121.6, 2026) - slotHour('夏', '黃昏', 24, 121.6, 2026)) < 1e-9);
+});
+
+test('氣象資料：晴陰雨分類、缺測、觀測優先於預報', () => {
+  assert.equal(classify('晴時多雲', '正午'), '晴天');
+  assert.equal(classify('多雲時陰', '正午'), '陰天');
+  assert.equal(classify('多雲午後短暫雷陣雨', '早晨'), '陰天');
+  assert.equal(classify('多雲午後短暫雷陣雨', '黃昏'), '下雨');
+  assert.equal(classify('-99', '正午'), null);
+  assert.equal(num('-99'), null);
+  assert.equal(num('T'), 0);
+  const obs = (h: string, Precipitation: string, SunshineDuration: string) => ({ DateTime: `2026-12-28T${h}:00:00+08:00`, weatherElements: { AirTemperature: '18.4', Precipitation, SunshineDuration } });
+  const hourly = fromHourly({ records: { location: [{ stationObsTimes: { stationObsTime: [obs('08', '0.0', '0.9'), obs('12', '2.5', '0.0'), obs('20', '0.0', '0.0')] } }] } });
+  const d = hourly['2026-12-28']!;
+  assert.deepEqual([d.早晨?.weather, d.正午?.weather, d.夜晚?.weather, d.黃昏], ['晴天', '下雨', null, undefined]);
+  const now = fromNow({ records: { Station: [{ ObsTime: { DateTime: '2026-12-29T08:20:00+08:00' }, WeatherElement: { Weather: '陰', AirTemperature: '17.1' } }] } });
+  assert.deepEqual(Object.keys(now['2026-12-29']!), ['早晨']);
+  const span = (a: string, b: string, v: object) => ({ StartTime: `${a}:00:00+08:00`, EndTime: `${b}:00:00+08:00`, ElementValue: [v] });
+  const forecast = fromForecast({ records: { Locations: [{ Location: [{ LocationName: '花蓮市', WeatherElement: [{ ElementName: '天氣現象', Time: [span('2026-12-29T06', '2026-12-29T18', { Weather: '多雲短暫雨' }), span('2026-12-29T18', '2026-12-30T06', { Weather: '晴' })] }] }] }] } });
+  const file = merge({ station: '', updated: null, days: { '2026-12-27': { 早晨: { weather: '晴天', text: '晴', temp: 20, rain: null, kind: '預報' } } } }, { hourly, now, forecast }, new Date('2026-12-29T08:30:00+08:00'));
+  assert.equal(file.days['2026-12-27'], undefined);
+  const t = file.days['2026-12-29']!;
+  assert.deepEqual([t.早晨?.kind, t.早晨?.weather, t.正午?.kind, t.正午?.weather, t.夜晚?.weather], ['觀測', '陰天', '預報', '下雨', '晴天']);
 });
