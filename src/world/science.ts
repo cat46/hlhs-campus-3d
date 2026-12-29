@@ -126,7 +126,7 @@ export function buildScience(b: Building, d: ScienceDetail) {
     // ---- 東北端立面 ----
     k.box('cream', [end - 0.3, base, rear], [end, cap, face - 0.02]);
     for (const f of [2, 3]) window(end + 0.02, f * F + 0.85, 1.3, 1.6, face - 1.6, 'glass', P / 2, 2, 2);
-    window(end + 0.02, F + 0.02, 1.3, 2.2, face - 3, 'dark', P / 2, 2, 1, 'bronze');
+    window(end + 0.02, F + 0.02, 1.9, 2.2, face - 2, 'dark', P / 2, 2, 1, 'bronze');
 
     // ---- 路側西南段：柱、窗、層層出挑的雨庇 ----
     const back = rear, order = [...south];
