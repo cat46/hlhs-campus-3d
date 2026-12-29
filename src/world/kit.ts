@@ -8,6 +8,8 @@ export interface Hole { x: number; y: number; w: number; h: number; round?: numb
 export class Kit {
   private solid = new Map<string, THREE.BufferGeometry[]>();
   private parts = new Map<string, { geo: THREE.BufferGeometry; mat: string; at: THREE.Matrix4[] }>();
+  /** 設定後，加入的零件都會套用這個變形 */
+  warp?: THREE.Matrix4;
   private materials: Record<string, THREE.Material>;
   constructor(materials: Record<string, THREE.Material>) { this.materials = materials; }
 
@@ -18,6 +20,7 @@ export class Kit {
     const p = g.getAttribute('position'), c = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) c.fill(typeof shade === 'number' ? shade : shade(p.getX(i), p.getY(i), p.getZ(i)), i * 3, i * 3 + 3);
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    if (this.warp) g.applyMatrix4(this.warp);
     const list = this.solid.get(mat);
     if (list) list.push(g); else this.solid.set(mat, [g]);
   }
@@ -37,11 +40,12 @@ export class Kit {
   part(key: string, mat: string, make: () => THREE.BufferGeometry, x: number, y: number, z: number, turn = 0, scale = 1) {
     let p = this.parts.get(key);
     if (!p) this.parts.set(key, (p = { geo: make(), mat, at: [] }));
-    p.at.push(new THREE.Matrix4().makeRotationY(turn).scale(new THREE.Vector3(scale, scale, scale)).setPosition(x, y, z));
+    const m = new THREE.Matrix4().makeRotationY(turn).scale(new THREE.Vector3(scale, scale, scale)).setPosition(x, y, z);
+    p.at.push(this.warp ? m.premultiply(this.warp) : m);
   }
   build(id?: string) {
     const group = new THREE.Group();
-    const put = (m: THREE.Mesh, mat: string) => { m.castShadow = mat !== 'glass'; m.receiveShadow = true; if (id) m.userData.id = id; group.add(m); };
+    const put = (m: THREE.Mesh, mat: string) => { m.castShadow = mat !== 'glass' && mat !== 'pane'; m.receiveShadow = true; if (id) m.userData.id = id; group.add(m); };
     for (const [mat, list] of this.solid) put(new THREE.Mesh(mergeGeometries(list)!, this.materials[mat]), mat);
     for (const { geo, mat, at } of this.parts.values()) {
       if (!geo.getAttribute('color')) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.getAttribute('position').count * 3).fill(1), 3));

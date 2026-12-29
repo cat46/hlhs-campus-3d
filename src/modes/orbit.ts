@@ -28,7 +28,7 @@ export class OrbitMode {
     if (this.still || secs === 0) {
       this.camera.position.copy(p1);
       this.controls.target.copy(target);
-      this.controls.update();
+      this.settle();
     } else this.flight = { t: 0, secs, p0: this.camera.position.clone(), p1, t0: this.controls.target.clone(), t1: target.clone() };
     this.changed();
   }
@@ -50,6 +50,13 @@ export class OrbitMode {
       this.controls.target.lerpVectors(f.t0, f.t1, k);
       if (f.t === 1) this.flight = null;
     }
-    return this.controls.update() || !!f;
+    return this.settle() || !!f;
+  }
+
+  /** 近看可以仰望，但鏡頭不會鑽進地面 */
+  private settle() {
+    const c = this.controls, d = this.camera.position.distanceTo(c.target);
+    c.maxPolarAngle = d > 60 ? 1.5 : Math.min(2.1, Math.acos(THREE.MathUtils.clamp((0.6 - c.target.y) / d, -1, 1)));
+    return c.update();
   }
 }

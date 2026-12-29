@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './style.css';
-import { buildingHeight, floorHeight, loadCampus, type Building, type Room } from './data/campus.ts';
+import { buildingHeight, floorHeight, plinth, loadCampus, type Building, type Room } from './data/campus.ts';
 import { Daylight, WEATHERS, type Weather } from './light/daylight.ts';
 import { Rain } from './light/rain.ts';
 import { SEASONS, SLOTS, type Season, type Slot } from './light/sun.ts';
@@ -25,7 +25,7 @@ async function start() {
   const light = new Daylight(renderer, scene, campus.meta.location, 330, mobile);
   scene.add(buildBackdrop(light.high, light.low, light.cloud), buildSite(campus));
   const models = campus.buildings.map(buildMass);
-  scene.add(...models.map((m) => m.group), ...campus.buildings.flatMap((b) => (b.detail ? [buildGarden(b, b.detail)] : [])));
+  scene.add(...models.map((m) => m.group), ...campus.buildings.flatMap((b) => (b.detail?.kind === 'zhongxiao' ? [buildGarden(b, b.detail)] : [])));
 
   const rain = new Rain(mobile);
   scene.add(rain.mesh);
@@ -42,9 +42,9 @@ async function start() {
     panel.show(b, room);
     band.visible = !!room && room.floor > 0;
     if (room && room.floor > 0) {
-      const h = floorHeight(b);
+      const h = floorHeight(b), up = plinth(b);
       band.geometry.dispose();
-      band.geometry = prism(offset(b.footprint, 0.35), (room.floor - 1) * h + 0.2, room.floor * h - 0.2);
+      band.geometry = prism(offset(b.footprint, 0.35), up + (room.floor - 1) * h + 0.2, up + room.floor * h - 0.2);
     }
     const size = Math.max(...b.footprint.map((p) => Math.hypot(p[0] - b.center[0], p[1] - b.center[1])));
     light.focus(b.center[0], -b.center[1], 75);
@@ -128,7 +128,7 @@ async function start() {
   };
   requestAnimationFrame(frame);
   document.body.classList.add('ready');
-  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { light, orbit, renderer, night, scene, camera, view: (i: number) => { const b = campus.buildings.find((x) => x.detail)!; choose(b); view(b, i); } } });
+  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { light, orbit, renderer, night, scene, camera, view: (i: number, id = 'b4') => { const b = campus.buildings.find((x) => x.id === id)!; choose(b); view(b, i); } } });
 }
 
 start().catch((e: unknown) => {

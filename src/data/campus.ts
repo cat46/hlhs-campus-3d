@@ -11,12 +11,13 @@ export interface Building {
 type Rect = [x0: number, z0: number, x1: number, z1: number];
 type Spot = [x: number, z: number, y: number];
 /** 已建細部模型的建築。座標為建築區域座標（公尺）：X 沿長向，Z 負向為正面 */
-export interface Detail {
-  kind: 'zhongxiao'; origin: Point; baysSouthWest: number; baysNorthEast: number;
-  sizes: Record<string, Fact<number>>; terrace: Point; steps: Point;
-  garden: { verified: boolean; source: string; drive: Rect; path: Rect; court: Rect; beds: Rect[]; trees: Spot[] };
-  views: { name: string; eye: Spot; look: Spot }[];
-}
+interface DetailBase { origin: Point; baysSouthWest: number; baysNorthEast: number; sizes: Record<string, Fact<number>>; views: { name: string; eye: Spot; look: Spot }[] }
+export interface ZhongxiaoDetail extends DetailBase { kind: 'zhongxiao'; terraces: Point[]; steps: Point; garden: Garden }
+/** endWall：東北端開口，沿牆由海側往中庭側的比例起訖、高度起訖、是否為花磚 */
+export interface RenaiDetail extends DetailBase { kind: 'renai'; linkStart: number; endWall: [f0: number, f1: number, y0: number, y1: number, screen: number][] }
+export type Detail = ZhongxiaoDetail | RenaiDetail;
+/** 忠孝、仁愛兩棟之間的庭院與前後庭；surfaces 依序鋪設 */
+export interface Garden { verified: boolean; source: string; surfaces: { kind: string; rect: Rect }[]; lines: Rect[]; beds: Rect[]; trees: Spot[]; shrubs: Spot[] }
 export interface Strip { width: number; line: Point[] }
 export interface Campus {
   meta: {
@@ -37,6 +38,8 @@ export interface Campus {
 
 /** 樓高尚未提供時，只供畫面示意的高度（公尺）。不寫回 campus.json。 */
 export const PLACEHOLDER_FLOOR_HEIGHT = 3.6;
+/** 1 樓地板高出地面的高度 */
+export const plinth = (b: Building) => b.detail?.sizes.plinth?.value ?? 0;
 export const floorHeight = (b: Building) => b.floorHeight.value ?? (b.detail && b.detail.sizes.clearHeight!.value + b.detail.sizes.slab!.value) ?? PLACEHOLDER_FLOOR_HEIGHT;
 export const buildingHeight = (b: Building) => b.floors.value * floorHeight(b);
 
@@ -59,6 +62,8 @@ export function search(campus: Campus, text: string): Hit[] {
 const SIZE_NAMES: Record<string, string> = {
   slab: '樓板厚度', length: '全長', bay: '柱距', roomDepth: '教室深度', rearLine: '背面牆位置', porticoWidth: '門廊寬度',
   porticoDepth: '門廊深度', porticoHeight: '門廊柱高', porticoCentre: '門廊中心偏移', wingLength: '端部樓梯間長度',
+  clearHeight: '地板到天花板', corridorWidth: '中庭側走廊寬', seaCorridorWidth: '海側走道寬', depth: '建築深度', plinth: '1 樓地板高出地面', hallWidth: '穿堂寬度', shortBay: '門廊旁短開間',
+  endSouthWest: '西南端位置', endNorthEast: '東北端位置', linkWidth: '兩端連廊寬', sideStairWidth: '側樓梯寬', sideLandingWidth: '側樓梯平台長', sideLandingDepth: '側樓梯平台深',
 };
 
 /** 由資料本身產生待確認清單，不另外維護一份 */
@@ -74,7 +79,7 @@ export function pending(campus: Campus): { title: string; items: string[] }[] {
     { title: '出入口位置', items: names((b) => b.entrances.value === null) },
     { title: '樓梯位置', items: names((b) => b.stairs.value === null) },
     { title: '樓層用途', items: emptyFloors },
-    { title: '忠孝樓：以照片推估的尺寸', items: campus.buildings.flatMap((b) => Object.entries(b.detail?.sizes ?? {}).filter(([, f]) => !f.verified).map(([k, f]) => `${SIZE_NAMES[k] ?? k} ${f.value} 公尺`)) },
+    ...campus.buildings.map((b) => ({ title: `${b.name}：以照片推估的尺寸`, items: Object.entries(b.detail?.sizes ?? {}).filter(([, f]) => !f.verified).map(([k, f]) => `${SIZE_NAMES[k] ?? k} ${f.value} 公尺`) })),
     { title: '連通走廊高度', items: campus.site.walkways.height.value === null ? ['連通走廊'] : [] },
     { title: '已有資料，等待核實樓層數', items: names((b) => !b.floors.verified) },
   ].filter((g) => g.items.length);

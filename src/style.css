@@ -14,7 +14,8 @@ h1, h2 { font-family: 'LXGW WenKai TC', 'Noto Serif TC', serif; font-weight: 700
 h1 { font-size: clamp(26px, 3.4vw, 42px); }
 header p { margin: 4px 0 0; font-size: 14px; }
 header, header p { transition: color .8s; }
-.night header { color: #f2efe6; }
+header { text-shadow: 0 0 10px #f7f5efd9, 0 0 3px #f7f5efb3; }
+.night header { color: #f2efe6; text-shadow: 0 0 10px #1c2632; }
 #error { position: absolute; inset: 40% 24px auto; text-align: center; }
 #labels button { position: absolute; left: 0; top: 0; min-height: 30px; padding: 1px 10px; border: 0; border-bottom: 3px solid var(--c); border-radius: 2px; font-size: 14px; white-space: nowrap; background: #fbfaf6; box-shadow: 0 1px 4px #0003; }
 #labels button.on { background: var(--ink); color: var(--paper); }

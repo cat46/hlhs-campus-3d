@@ -56,7 +56,7 @@ export class Panel {
     $('views').hidden = !b.detail;
     $('views').replaceChildren(...(b.detail?.views ?? []).map((v, i) => { const n = el('button', v.name); n.onclick = () => this.view(b, i); return n; }));
     const missing = [b.floorHeight.value === null && '樓高', b.entrances.value === null && '出入口', b.stairs.value === null && '樓梯', !b.detail && '外觀'].filter(Boolean);
-    $('status').textContent = b.detail ? '依校方照片與實測尺寸建模。未量測的尺寸為照片推估，列在待確認清單。' : `${missing.join('、')}待確認，目前為示意量體。`;
+    $('status').textContent = b.detail ? `依校方照片${Object.values(b.detail.sizes).some((f) => f.verified) ? '與實測尺寸' : ''}建模。未量測的尺寸為推估，列在待確認清單。` : `${missing.join('、')}待確認，目前為示意量體。`;
     $('panel').scrollTop = 0;
   }
 }

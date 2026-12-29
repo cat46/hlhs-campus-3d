@@ -248,18 +248,79 @@
      "porticoCentre": { "value": -2.5, "verified": false, "source": "照片與地圖比對推估" },
      "wingLength": { "value": 9.6, "verified": false, "source": "照片與地圖比對推估" }
     },
-    "terrace": [-40.5, -9],
     "steps": [-25.7, -17],
     "garden": {
      "verified": false,
      "source": "依照片推估位置",
-     "drive": [-8.5, -35, 3.5, -12.4],
-     "path": [-40, -10.6, 40, -8.4],
-     "court": [-38, 12.6, -10, 24.5],
+     "surfaces": [
+      {
+       "kind": "drive",
+       "rect": [-8.5, -35, 3.5, -12.4]
+      },
+      {
+       "kind": "marble",
+       "rect": [-40, -10.6, 40, -8.4]
+      },
+      {
+       "kind": "brick",
+       "rect": [-39.4, 12.6, -6.6, 25.6]
+      },
+      {
+       "kind": "ground",
+       "rect": [0.8, 10.6, 38.4, 25.8]
+      },
+      {
+       "kind": "drive",
+       "rect": [0.8, 17.2, 38.4, 18.8]
+      },
+      {
+       "kind": "drive",
+       "rect": [14.4, 10.6, 19.2, 25.8]
+      },
+      {
+       "kind": "marble",
+       "rect": [-39.4, 24.6, -6.6, 25.6]
+      },
+      {
+       "kind": "drive",
+       "rect": [-42, 43.2, 41, 46.4]
+      },
+      {
+       "kind": "paver",
+       "rect": [-40, 46.6, -7.5, 58.5]
+      },
+      {
+       "kind": "grass",
+       "rect": [1.5, 46.6, 40, 58.5]
+      },
+      {
+       "kind": "marble",
+       "rect": [-6.9, 43.2, 0.9, 58.8]
+      }
+     ],
+     "lines": [
+      [-5.56, -35, -5.44, -12.4],
+      [0.44, -35, 0.56, -12.4],
+      [-37, 47, -36.9, 52],
+      [-34, 47, -33.9, 52],
+      [-31, 47, -30.9, 52],
+      [-28, 47, -27.9, 52],
+      [-25, 47, -24.9, 52],
+      [-22, 47, -21.9, 52],
+      [-19, 47, -18.9, 52],
+      [-16, 47, -15.9, 52],
+      [-13, 47, -12.9, 52],
+      [-10, 47, -9.9, 52]
+     ],
      "beds": [
-      [-37, 11.2, -27, 13.2],
-      [-15.6, 11.2, -10, 13.2],
-      [-34, 15.2, -27, 18.2]
+      [-38, 10.8, -27, 13.4],
+      [-15.8, 10.8, -8, 13.4],
+      [-33, 17, -26.5, 20.4],
+      [2, 13, 13.4, 16.6],
+      [20.2, 13, 36.5, 16.6],
+      [2, 19.4, 13.4, 24],
+      [20.2, 19.4, 36.5, 24],
+      [15.6, 20.2, 18, 22]
      ],
      "trees": [
       [-14, -15, 9],
@@ -269,13 +330,36 @@
       [-17, -26, 8.5],
       [34, -14, 4.5],
       [30.5, -13.5, 4.2],
-      [-30, 12.2, 8],
-      [-36, 20.5, 6.5],
-      [-13, 12.4, 8.5],
-      [-31, 16.8, 7],
-      [12, 13.5, 8],
-      [24, 13.5, 9],
-      [33, 14, 8]
+      [-31.8, 18.7, 6],
+      [-34.5, 12.1, 9],
+      [-30, 12.1, 8],
+      [-12, 12.1, 8.5],
+      [8, 14.8, 8.5],
+      [27, 14.8, 9.5],
+      [33.5, 21.8, 8],
+      [6, 21.8, 6.5]
+     ],
+     "shrubs": [
+      [4, 14, 1.1],
+      [11.5, 15.5, 1.3],
+      [22, 14.2, 1],
+      [24, 16, 1.2],
+      [31, 14.4, 1.3],
+      [35.5, 15.4, 1],
+      [3.6, 20.6, 1.2],
+      [9.5, 22.4, 1.4],
+      [12.2, 20.8, 1],
+      [21.6, 20.4, 1.3],
+      [24.6, 22.6, 1.1],
+      [28.4, 20.8, 1.4],
+      [30.2, 23, 1],
+      [16.8, 21.1, 1],
+      [-29, 18, 0.8],
+      [-28, 19.4, 0.9],
+      [-36.5, 12.2, 1],
+      [-28.2, 12.2, 1.1],
+      [-14.4, 12.2, 1],
+      [-9.4, 12.2, 1.1]
      ]
     },
     "views": [
@@ -306,9 +390,13 @@
      },
      {
       "name": "中庭",
-      "eye": [-21, 28, 2.6],
-      "look": [-21, 8, 3.6]
+      "eye": [-21, 24, 2],
+      "look": [-21, 8, 3.4]
      }
+    ],
+    "terraces": [
+     [-39.3, -9],
+     [2, 38.2]
     ]
    }
   },
@@ -319,7 +407,7 @@
    "zone": "campus",
    "color": "#7f8fae",
    "center": [62.6, 22.7],
-   "heading": 39.9,
+   "heading": 40.6,
    "footprint": [
     [84.9, 64.2],
     [81.1, 59.8],
@@ -341,8 +429,23 @@
    ],
    "floors": { "value": 2, "verified": false, "source": "115學年度教室配置圖" },
    "floorHeight": { "value": null, "verified": false, "source": null },
-   "entrances": { "value": null, "verified": false, "source": null },
-   "stairs": { "value": null, "verified": false, "source": null },
+   "entrances": {
+    "value": [
+     [67.64, 18.69]
+    ],
+    "verified": false,
+    "source": "照片：海側門廊"
+   },
+   "stairs": {
+    "value": [
+     [59.06, 23.28],
+     [61.8, 26.47],
+     [32.17, 4.97],
+     [79.68, 60.4]
+    ],
+    "verified": false,
+    "source": "照片確認穿堂兩座、兩端各一座，位置為推估"
+   },
    "rooms": {
     "value": [
      { "name": "305", "floor": 1, "type": "class" },
@@ -368,8 +471,92 @@
     "script": null,
     "captions": []
    },
-   "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintSource": "OpenStreetMap（細部模型改依照片）",
+   "footprintVerified": false,
+   "detail": {
+    "kind": "renai",
+    "origin": [63.14, 26.5],
+    "baysSouthWest": 5,
+    "baysNorthEast": 6,
+    "linkStart": -24.9,
+    "sizes": {
+     "clearHeight": { "value": 3.0, "verified": false, "source": "沿用忠孝樓實測，照片外觀相同" },
+     "slab": { "value": 0.3, "verified": false, "source": "沿用忠孝樓實測，照片外觀相同" },
+     "corridorWidth": { "value": 2.9, "verified": false, "source": "沿用忠孝樓實測，照片外觀相同" },
+     "sideStairWidth": { "value": 1.65, "verified": false, "source": "沿用忠孝樓實測，照片外觀相同" },
+     "sideLandingWidth": { "value": 3.5, "verified": false, "source": "沿用忠孝樓實測，照片外觀相同" },
+     "sideLandingDepth": { "value": 2.2, "verified": false, "source": "沿用忠孝樓實測，照片外觀相同" },
+     "seaCorridorWidth": { "value": 1.7, "verified": false, "source": "照片與地圖比對推估" },
+     "depth": { "value": 15, "verified": false, "source": "OpenStreetMap 輪廓" },
+     "plinth": { "value": 0.7, "verified": false, "source": "照片台階數推估" },
+     "porticoHeight": { "value": 8.4, "verified": false, "source": "照片與地圖比對推估" },
+     "porticoDepth": { "value": 4, "verified": false, "source": "OpenStreetMap 輪廓" },
+     "porticoWidth": { "value": 11.1, "verified": false, "source": "OpenStreetMap 輪廓" },
+     "porticoCentre": { "value": -3, "verified": false, "source": "OpenStreetMap 輪廓" },
+     "hallWidth": { "value": 6.3, "verified": false, "source": "照片與地圖比對推估" },
+     "shortBay": { "value": 2.3, "verified": false, "source": "照片與地圖比對推估" },
+     "wingLength": { "value": 8.8, "verified": false, "source": "照片與地圖比對推估" },
+     "linkWidth": { "value": 3, "verified": false, "source": "照片與地圖比對推估" },
+     "endSouthWest": { "value": -42.6, "verified": false, "source": "OpenStreetMap 輪廓" },
+     "endNorthEast": { "value": 42, "verified": false, "source": "OpenStreetMap 輪廓" }
+    },
+    "endWall": [
+     [0.1, 0.37, 5.5, 6, 0],
+     [0.42, 0.655, 5.5, 6, 0],
+     [0.8, 0.93, 4.2, 5.9, 1],
+     [0.09, 0.36, 1.5, 2.1, 1],
+     [0.42, 0.545, 1.5, 2.1, 1],
+     [0.63, 0.75, 0.02, 2.1, 1],
+     [0.82, 0.96, 1.5, 2.1, 1]
+    ],
+    "views": [
+     {
+      "name": "海側正面",
+      "eye": [-3, 25.5, 1.6],
+      "look": [-3, 0, 4.4]
+     },
+     {
+      "name": "海側斜角",
+      "eye": [-36, 36, 16],
+      "look": [-4, 0, 2.5]
+     },
+     {
+      "name": "中庭側走廊",
+      "eye": [9.8, -5.6, 1.65],
+      "look": [30, -5.6, 1.5]
+     },
+     {
+      "name": "海側走道",
+      "eye": [9.8, 6.4, 1.65],
+      "look": [30, 6.4, 1.5]
+     },
+     {
+      "name": "穿堂樓梯",
+      "eye": [-3, -9.5, 1.65],
+      "look": [-3, 6, 1.7]
+     },
+     {
+      "name": "側樓梯",
+      "eye": [-33.2, -18.5, 1.2],
+      "look": [-37.4, -9, 2.8]
+     },
+     {
+      "name": "西南中庭",
+      "eye": [-10, -13, 1.2],
+      "look": [-34, -16.5, 2.6]
+     },
+     {
+      "name": "東北中庭",
+      "eye": [5, -16, 1.4],
+      "look": [34, -14.6, 3]
+     },
+     {
+      "name": "二樓連廊",
+      "eye": [-3, -8.4, 4.95],
+      "look": [-3, -26, 4.4]
+     }
+    ]
+   }
   },
   {
    "id": "g1",

@@ -45,3 +45,10 @@ test('牆面開口互相重疊時會被擋下', async () => {
   assert.throws(() => panel(10, 3, 0.2, [{ x: 1, y: 1, w: 2, h: 1 }, { x: 2.5, y: 1, w: 2, h: 1 }]));
   assert.doesNotThrow(() => panel(10, 3, 0.2, [{ x: 1, y: 1, w: 2, h: 1 }, { x: 3.5, y: 1, w: 2, h: 1 }]));
 });
+
+test('細部模型的每個尺寸都有來源，未實測的不可標為已核實', () => {
+  for (const b of campus.buildings) for (const [k, f] of Object.entries(b.detail?.sizes ?? {})) {
+    assert.ok(Number.isFinite(f.value) && f.source, `${b.name} ${k}`);
+    if (/推估|沿用|OpenStreetMap/.test(f.source!)) assert.equal(f.verified, false, `${b.name} ${k}`);
+  }
+});
