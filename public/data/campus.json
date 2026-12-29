@@ -770,7 +770,7 @@
    "detail": {
     "kind": "heping",
     "origin": [104.9, 63.1],
-    "court": [-42.2, -36.7, 4, 12.2],
+    "court": [-42.2, -36.7, 4.95, 12.2],
     "sizes": {
      "clearHeight": { "value": 3.3, "verified": false, "source": "照片推估" },
      "slab": { "value": 0.3, "verified": false, "source": "照片推估" },

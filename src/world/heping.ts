@@ -291,9 +291,10 @@ export function buildHeping(b: Building, d: HepingDetail) {
     k.box('concrete', [w0 - 0.3, y2 + 2.7, z0], [w1 + 0.3, y2 + 2.95, z1]);
     if (fine) for (let zz = z0 + 0.2; zz < z1; zz += 0.35) k.box('louver', [w0 - 0.1, y2 + 2.58, zz - 0.03], [w1 + 0.1, y2 + 2.68, zz + 0.03]);
     for (const x of [w0 + 0.12, w1 - 0.12]) {
-      rail(x, z0, x, z1, y2);
-      rail(x, z0, x, z1, y2 + 2.95);
-      for (const t of [0.04, 0.35, 0.65, 0.96]) k.part('linkPost', 'white', () => new THREE.CylinderGeometry(0.1, 0.1, 2.7, 10).translate(0, 1.35, 0), x, y2, z0 + (z1 - z0) * t);
+      // 樓板與屋頂搭到信義樓樓板邊；欄杆和柱退到走廊外
+      rail(x, z0 + 0.25, x, z1, y2);
+      rail(x, z0 + 0.25, x, z1, y2 + 2.95);
+      for (const t of [0.06, 0.35, 0.65, 0.96]) k.part('linkPost', 'white', () => new THREE.CylinderGeometry(0.1, 0.1, 2.7, 10).translate(0, 1.35, 0), x, y2, z0 + (z1 - z0) * t);
       for (const t of [0.08, 0.92]) k.part('linkLeg', 'tan', () => new THREE.BoxGeometry(0.5, y2 - 0.35 - base, 0.5).translate(0, (y2 - 0.35 - base) / 2, 0), x, base, z0 + (z1 - z0) * t);
     }
     k.warp = undefined;
