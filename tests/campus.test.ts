@@ -67,6 +67,6 @@ test('舊館 3 樓教室可搜尋，1 樓的規劃說明不會被當成合作社
 test('通道兩端的建築與樓層都存在，且說明正確', () => {
   const at = (id: string) => campus.buildings.find((b) => b.id === id)!;
   for (const l of campus.links) for (const id of l.between) assert.ok(l.floors.every((f) => f >= 1 && f <= at(id).floors.value), `${id} ${l.floors}`);
-  assert.ok(linkNotes(campus, at('b9')).includes('2、3、4 樓走廊與信義樓相通。'));
+  assert.ok(linkNotes(campus, at('b9')).includes('1、2、3、4 樓走廊與信義樓相通。'));
   assert.ok(linkNotes(campus, at('b1')).includes('2 樓天橋連接信義樓，平時不開放通行。'));
 });

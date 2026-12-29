@@ -118,10 +118,10 @@ export function buildHeping(b: Building, d: HepingDetail) {
     for (const f of [1, 2]) k.add('tan', lobes(grid[10]! - tower[1] - 0.1, 1.6).translate(tower[1], F * f - 0.4, S));
     k.add('tan', lobes(4.8, 2.2).translate(grid[10]! - 2.4, base, S + 2.8));
     // 樓梯塔與爬藤
-    // 外殼中空，2 至 4 樓走廊由內側穿過；塔內用途待確認
+    // 外殼中空，各樓走廊由內側穿過；塔內是電梯與廁所（校方確認），位置待照片
     k.box('granite', [tower[0], base, S - 0.1], [tower[1], top - slab, S + 0.35], 0.95);
     k.box('granite', [tower[0], top - slab, line + 0.1], [tower[1], top + over, S + 0.35], 0.95);
-    for (const x of [tower[0] + 0.12, tower[1] - 0.12]) k.sideWall('granite', line + 0.1, S - 0.05, base, top - slab, x, 0.24, [1, 2, 3].map((f) => ({ x: line + 0.25, y: F * f + 0.02, w: S - 0.6 - line, h: 2.75 })), 0.95);
+    for (const x of [tower[0] + 0.12, tower[1] - 0.12]) k.sideWall('granite', line + 0.1, S - 0.05, base, top - slab, x, 0.24, [0, 1, 2, 3].map((f) => ({ x: line + 0.25, y: F * f + 0.02, w: S - 0.6 - line, h: 2.75 })), 0.95);
     for (const f of [0, 1, 2, 3]) k.box('dark', [tower[0] + 0.5, F * f + 1.2, S + 0.3], [tower[0] + 0.95, F * f + 2.7, S + 0.37]);
     if (fine) for (const [x0, x1, y0, y1, n] of [[tower[0] + 1.2, tower[1], 0.5, top + 1, 84], [tower[1], grid[10]!, F, F * 3.4, 34], [g0 + 0.6, g1 - 2, F * 3 - 0.5, F * 3 + 0.1, 16]] as const)
       for (let i = 0; i < n; i++) {
@@ -142,6 +142,7 @@ export function buildHeping(b: Building, d: HepingDetail) {
     k.box('terrazzo', [bridge0 - 0.4, base, S], [bridge1 + 0.4, base + 0.14, far]);
 
     // ---- 信義樓側：各層短廊 ----
+    k.box('terrazzo', [L - 0.1, base, -0.4], [west, 0, S], 0.95);
     for (const f of [1, 2, 3]) {
       k.box('white', [L - 0.1, F * f - slab, -0.4], [west, F * f, S], under(F * f - 0.1));
       for (const zz of [-0.4, S - 0.1]) k.box('granite', [L - 0.1, F * f - 0.5, zz - 0.09], [west, F * f + 1, zz + 0.09]);
@@ -160,8 +161,8 @@ export function buildHeping(b: Building, d: HepingDetail) {
     }
     k.wall('granite', west, block, base, high, -S, 0.24, strips);
     const side: Hole[] = [0, 1, 2, 3, 4].map((f) => ({ x: -S + 1.2, y: F * f + 1.95, w: 3, h: 0.75 }));
-    // 2 至 4 樓走廊與信義樓相通（校方確認），開口寬度為示意
-    const through: Hole[] = [1, 2, 3].map((f) => ({ x: line + 0.12, y: F * f + 0.02, w: S - 0.55 - line - 0.12, h: 2.75 }));
+    // 1 至 4 樓走廊都與信義樓相通（校方確認），開口寬度為示意
+    const through: Hole[] = [0, 1, 2, 3].map((f) => ({ x: line + 0.12, y: F * f + 0.02, w: S - 0.55 - line - 0.12, h: 2.75 }));
     k.sideWall('granite', -S, S - 0.3, base, top, west, 0.24, [...side.slice(0, 4), ...through]);
     k.sideWall('granite', -S, 1.4, top, high, west, 0.24, side.slice(4));
     for (const h of side) window(west, h.y, 3, 0.75, h.x + 1.5, 'glass', P / 2, 4);

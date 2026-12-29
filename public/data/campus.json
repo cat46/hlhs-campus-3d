@@ -2395,7 +2395,7 @@
   "source": "地圖位置推估"
  },
  "links": [
-  { "between": ["g1", "b9"], "floors": [2, 3, 4], "kind": "走廊", "open": { "value": true, "verified": true, "source": "校方確認 2026-12-29" } },
+  { "between": ["g1", "b9"], "floors": [1, 2, 3, 4], "kind": "走廊", "open": { "value": true, "verified": true, "source": "校方確認 2026-12-29" } },
   { "between": ["g1", "b1"], "floors": [2], "kind": "天橋", "open": { "value": false, "verified": true, "source": "校方確認 2026-12-29" } }
  ],
  "tours": []
