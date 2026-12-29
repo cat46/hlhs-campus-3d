@@ -246,7 +246,7 @@
     [-31, 26.8],
     [-29.1, 30.1]
    ],
-   "floors": { "value": 5, "verified": false, "source": "115學年度教室配置圖；照片可見地上五層，操場側多一層地下室" },
+   "floors": { "value": 5, "verified": false, "source": "115學年度教室配置圖；照片可見地上五層" },
    "floorHeight": { "value": null, "verified": false, "source": null },
    "entrances": { "value": null, "verified": false, "source": null },
    "stairs": { "value": null, "verified": false, "source": null },
@@ -291,14 +291,48 @@
       "name": "演藝廳",
       "floor": 5,
       "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 4,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 5,
+      "type": "room"
      }
     ],
     "verified": false,
-    "source": "115學年度教室配置圖"
+    "source": "115學年度教室配置圖；總務處位置、電梯：校方確認 2026-12-29"
    },
+   "notes": [
+    { "value": "坡道旁的 1 樓門平時開放，輪椅可以進出。", "verified": true, "source": "校方確認 2026-12-29" },
+    { "value": "電梯可到 4、5 樓演藝廳。", "verified": true, "source": "校方確認 2026-12-29" },
+    { "value": "設有無障礙廁所，樓層待確認。", "verified": true, "source": "校方確認 2026-12-29" }
+   ],
    "elevator": {
-    "floors": { "value": null, "verified": false, "source": null },
-    "access": { "value": null, "verified": false, "source": null }
+    "floors": {
+     "value": [1, 2, 3, 4, 5],
+     "verified": true,
+     "source": "校方確認 2026-12-29"
+    },
+    "access": { "value": "需向總務處借用鑰匙", "verified": true, "source": "校方確認 2026-12-29" }
    },
    "audio": {
     "script": null,
@@ -3201,13 +3235,13 @@
    "between": ["b3", "g4"],
    "floors": [2],
    "kind": "空橋",
-   "open": { "value": null, "verified": false, "source": null }
+   "open": { "value": true, "verified": true, "source": "校方確認 2026-12-29" }
   },
   {
    "between": ["b3", "b4"],
    "floors": [2],
    "kind": "空橋",
-   "open": { "value": null, "verified": false, "source": null }
+   "open": { "value": true, "verified": true, "source": "校方確認 2026-12-29" }
   }
  ],
  "tours": []
