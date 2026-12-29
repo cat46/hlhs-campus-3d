@@ -26,6 +26,9 @@ export function buildSite({ site }: Campus, wells: Point[][] = []) {
   lay('#e4e1d9', [prism(site.campus, -0.6, 0, wells), ...slab([site.dorm], 0)]);
   lay('#cfccc4', site.paths.flatMap((p, i) => ribbon(p.line, p.width, 0.05 + (i % 6) * 0.004)));
   lay('#b3bfab', slab(site.lawns, 0.12, 0.2));
-  lay('#cbb5aa', slab(site.courts.map((c) => c.shape), 0.1, 0.2));
+  // 操場是草地，其餘為硬地球場
+  const turf = (c: { name: string }) => c.name === '操場';
+  lay('#b3bfab', slab(site.courts.filter(turf).map((c) => c.shape), 0.1, 0.2));
+  lay('#cbb5aa', slab(site.courts.filter((c) => !turf(c)).map((c) => c.shape), 0.1, 0.2));
   return group;
 }

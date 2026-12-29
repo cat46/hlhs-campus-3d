@@ -2,10 +2,10 @@ export type Point = [east: number, north: number];
 /** 每項資料都帶來源與核實狀態；value 為 null 代表待確認 */
 export interface Fact<T> { value: T; verified: boolean; source: string | null }
 /** 兩棟之間的通道；open 為平時是否可通行，步行導覽依此判斷 */
-export interface Link { between: [string, string]; floors: number[]; kind: string; open: Fact<boolean | null> }
+export interface Link { between: [string, string]; floors: number[]; kind: string; open: Fact<boolean | null>; /** 兩端樓層不同時，各棟自己的樓層 */ at?: Record<string, number> }
 export interface Room { name: string; floor: number; type: 'class' | 'room' | 'aed' | 'note' }
 export interface Building {
-  id: string; name: string; nameEn: string | null; zone: 'campus' | 'dorm' | 'outside'; color: string;
+  id: string; name: string; /** 別稱，只供搜尋 */ aliases?: string[]; nameEn: string | null; zone: 'campus' | 'dorm' | 'outside'; color: string;
   center: Point; heading: number; footprint: Point[]; footprintSource: string; footprintVerified: boolean;
   floors: Fact<number>; floorHeight: Fact<number | null>; entrances: Fact<Point[] | null>; stairs: Fact<Point[] | null>;
   rooms: Fact<Room[]>; notes?: Fact<string>[];
@@ -33,7 +33,9 @@ export interface OldLibraryDetail extends DetailBase { kind: 'oldlibrary'; box: 
 export interface LibraryDetail extends DetailBase { kind: 'library'; brickEnd: number; westFin: number; eastRibs: [number, number, number]; tower: Point; garden: Garden }
 /** 綜合大樓。northBridge：往科學樓空橋的 x 範圍；northEnd：科學樓牆面距離；terrace：2 樓露台 x0、x1 與外緣 z；southEnd：空橋接忠孝樓處 x、z、高度 */
 export interface ComplexDetail extends DetailBase { kind: 'complex'; northBridge: Point; northEnd: number; terrace: [number, number, number]; southEnd: Spot; southWidth: number; garden: Garden }
-export type Detail = ComplexDetail | LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
+/** 科學樓。bays 由西南往東北：O 開放走廊、P 實牆、W 裝窗。face：操場側牆面 z；end：東北端 x；fifth：5 樓的開間起訖；door：空橋與坡道門的開間；sign：字牌與開間；flag：旗桿 x、z */
+export interface ScienceDetail extends DetailBase { kind: 'science'; southWest: string[]; northEast: string[]; face: number; end: number; fifth: Point; door: number; sign: [string, number][]; flag: Point; garden: Garden }
+export type Detail = ScienceDetail | ComplexDetail | LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
 /** 忠孝、仁愛兩棟之間的庭院與前後庭；surfaces 依序鋪設 */
 export interface Garden { verified: boolean; source: string; surfaces: { kind: string; rect: Rect }[]; lines: Rect[]; beds: Rect[]; trees: Spot[]; shrubs: Spot[]; palms?: Spot[]; /** 無障礙停車格的藍線 */ blue?: Rect[] }
 /** 操場低地，採綜合大樓區域座標。near：建築兩側由高到低的 [z, 高處 x, 低處 x]；far、side：遠端與側邊漸升範圍；back：沿科學樓牆面的界線 */
@@ -59,8 +61,8 @@ export interface Campus {
 
 /** 樓高尚未提供時，只供畫面示意的高度（公尺）。不寫回 campus.json。 */
 export const PLACEHOLDER_FLOOR_HEIGHT = 3.6;
-/** 1 樓地板高出地面的高度 */
-export const plinth = (b: Building) => b.detail?.sizes.plinth?.value ?? 0;
+/** 1 樓地板相對校園地面（大門側）的高度；sunken 為 1 樓所在地面較低的量 */
+export const plinth = (b: Building) => (b.detail?.sizes.plinth?.value ?? 0) - (b.detail?.sizes.sunken?.value ?? 0);
 export const floorHeight = (b: Building) => b.floorHeight.value ?? (b.detail && b.detail.sizes.clearHeight!.value + b.detail.sizes.slab!.value) ?? PLACEHOLDER_FLOOR_HEIGHT;
 export const buildingHeight = (b: Building) => b.floors.value * floorHeight(b);
 
@@ -76,7 +78,8 @@ export const elevatorNote = ({ elevator: e }: Building) => {
 
 /** 資訊卡上的通道說明 */
 export const linkNotes = (campus: Campus, b: Building) => campus.links.filter((l) => l.between.includes(b.id)).map((l) => {
-  const other = campus.buildings.find((x) => x.id === l.between.find((id) => id !== b.id))!.name, at = `${l.floors.join('、')} 樓${l.kind}`;
+  const next = l.between.find((id) => id !== b.id)!, level = l.at && l.at[next] !== l.at[b.id] ? ` ${l.at[next]} 樓` : '';
+  const other = campus.buildings.find((x) => x.id === next)!.name + level, at = `${l.at ? l.at[b.id] : l.floors.join('、')} 樓${l.kind}`;
   if (l.open.value === null) return `${at}連接${other}，平時是否開放待確認。`;
   return l.open.value ? `${at}與${other}相通。` : `${at}連接${other}，平時不開放通行。`;
 });
@@ -88,7 +91,7 @@ export function search(campus: Campus, text: string): Hit[] {
   const q = text.trim().toLowerCase();
   if (!q) return campus.buildings.map((building) => ({ building }));
   return campus.buildings.flatMap((building): Hit[] => {
-    const named = building.name.includes(q) || (building.nameEn ?? '').toLowerCase().includes(q);
+    const named = building.name.includes(q) || !!building.aliases?.some((a) => a.includes(q)) || (building.nameEn ?? '').toLowerCase().includes(q);
     const rooms = building.rooms.value.filter((r) => r.type !== 'note' && roomLabel(r).toLowerCase().includes(q));
     // 樓層還不知道的電梯，先帶到整棟
     const lift = building.elevator && !building.elevator.floors.value && '電梯'.includes(q);
@@ -101,7 +104,7 @@ const SIZE_NAMES: Record<string, string> = {
   porticoDepth: '門廊深度', porticoHeight: '門廊柱高', porticoCentre: '門廊中心偏移', wingLength: '端部樓梯間長度',
   clearHeight: '地板到天花板', corridorWidth: '中庭側走廊寬', seaCorridorWidth: '海側走道寬', depth: '建築深度', plinth: '1 樓地板高出地面', basementDepth: '地下室樓梯深度', hallWidth: '穿堂寬度', shortBay: '門廊旁短開間',
   endSouthWest: '西南端位置', endNorthEast: '東北端位置', linkWidth: '兩端連廊寬', sideStairWidth: '側樓梯寬', sideLandingWidth: '側樓梯平台長', sideLandingDepth: '側樓梯平台深',
-  drumRadius: '圓弧端半徑', drumStraight: '圓弧端直段長', endGap: '與信義樓間距', canopyHeight: '頂樓露台淨高', canopyReach: '弧形屋簷出挑', balconyDepth: '外挑陽台深', terraceDepth: '2 樓環狀平台寬', bridgeLength: '與仁愛樓連橋長', mosaicDepth: '磁磚量體外凸', grandStairWidth: '海側大階梯寬', courtLinkHeight: '忠孝樓往信義樓連廊起點高', courtLinkEnd: '忠孝樓往信義樓連廊終點高', parapetHeight: '女兒牆高', deckRise: '天橋平台高出 2 樓', topHeight: '3 樓地板到屋簷', roofRise: '屋脊高出屋簷', eaveReach: '屋簷出挑', finReach: '兩端牆板出挑', boxHeight: '3 樓方盒高', overhang: '3 樓兩側外挑', arcadeDepth: '入口柱廊深', pavilionDepth: '入口上方外凸', towerReach: '樓梯塔外凸', towerRise: '塔樓高出女兒牆', towerWidth: '角塔寬', lowerGround: '操場側地面低於正面', boxReach: '4 樓外挑', bowReach: '弧形窗帶外凸', porchReach: '大門雨庇深',
+  drumRadius: '圓弧端半徑', drumStraight: '圓弧端直段長', endGap: '與信義樓間距', canopyHeight: '頂樓露台淨高', canopyReach: '弧形屋簷出挑', balconyDepth: '外挑陽台深', terraceDepth: '2 樓環狀平台寬', bridgeLength: '與仁愛樓連橋長', mosaicDepth: '磁磚量體外凸', grandStairWidth: '海側大階梯寬', courtLinkHeight: '忠孝樓往信義樓連廊起點高', courtLinkEnd: '忠孝樓往信義樓連廊終點高', parapetHeight: '女兒牆高', deckRise: '天橋平台高出 2 樓', topHeight: '3 樓地板到屋簷', roofRise: '屋脊高出屋簷', eaveReach: '屋簷出挑', finReach: '兩端牆板出挑', boxHeight: '3 樓方盒高', overhang: '3 樓兩側外挑', arcadeDepth: '入口柱廊深', pavilionDepth: '入口上方外凸', towerReach: '樓梯塔外凸', towerRise: '塔樓高出女兒牆', towerWidth: '角塔寬', sunken: '1 樓所在的操場側地面，低於大門側', gapWidth: '兩段之間凹縫寬', archDepth: '拱形牆外凸', archStep: '拱形間距', lowerGround: '操場側地面低於正面', boxReach: '4 樓外挑', bowReach: '弧形窗帶外凸', porchReach: '大門雨庇深',
 };
 
 /** 由資料本身產生待確認清單，不另外維護一份 */

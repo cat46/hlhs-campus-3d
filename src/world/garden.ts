@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Building, ComplexDetail, HepingDetail, LibraryDetail, OldLibraryDetail, XinyiDetail, ZhongxiaoDetail } from '../data/campus.ts';
+import type { Building, Detail, Garden } from '../data/campus.ts';
 import { rainable } from '../light/rain.ts';
 import { Kit } from './kit.ts';
 import { drape, type Relief } from './terrain.ts';
@@ -7,14 +7,18 @@ import { drape, type Relief } from './terrain.ts';
 const mat = (color: string) => rainable(new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true }));
 
 /** 建築周邊的庭院。樹木與花圃位置依照片推估，見 campus.json。 */
-export function buildGarden(b: Building, d: ZhongxiaoDetail | HepingDetail | XinyiDetail | OldLibraryDetail | LibraryDetail | ComplexDetail, relief?: Relief) {
+export function buildGarden(b: Building, d: Extract<Detail, { garden: Garden }>, relief?: Relief) {
   const k = new Kit({ drive: mat('#a9aaa6'), paver: mat('#c4c5c0'), grass: mat('#b3bfab'), ground: mat('#a9b39c'), blue: mat('#7ba3c0'), clay: mat('#c4a096'), line: mat('#e9e8e2'), marble: mat('#dedcd3'), brick: mat('#c3a298'), stone: mat('#b7b3a8'), soil: mat('#a1ad93'), trunk: mat('#8d7f70'), leaf: mat('#93a487'), kerb: mat('#a58b7d') });
   const slab = (m: string, [x0, z0, x1, z1]: readonly [number, number, number, number], y: number, deep = 0.3) => k.box(m, [x0, y - deep, z0], [x1, y, z1]);
   d.garden.surfaces.forEach((s, i) => slab(s.kind, s.rect, 0.1 + i * 0.012));
   // 停車線
-  const paint = 0.125 + d.garden.surfaces.length * 0.012;
-  for (const r of d.garden.lines) slab('line', r, paint, 0.1);
-  for (const r of d.garden.blue ?? []) slab('blue', r, paint, 0.1);
+  // 標線貼在所在的那層鋪面上
+  const paint = ([x0, z0, x1, z1]: readonly [number, number, number, number]) => {
+    const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+    return 0.115 + 0.012 * d.garden.surfaces.reduce((top, { rect: r }, i) => (x > r[0] && x < r[2] && z > r[1] && z < r[3] ? i : top), 0);
+  };
+  for (const r of d.garden.lines) slab('line', r, paint(r), 0.1);
+  for (const r of d.garden.blue ?? []) slab('blue', r, paint(r), 0.1);
   for (const [x, z, h] of d.garden.shrubs) k.part('shrub', 'leaf', () => new THREE.IcosahedronGeometry(0.62, 2).scale(1, 0.85, 1).translate(0, 0.42, 0), x, 0.25, z, x + z, h);
   for (const [a, c, e, f] of d.garden.beds) {
     k.box('kerb', [a, 0, c], [e, 0.42, f]);

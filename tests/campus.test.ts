@@ -103,7 +103,9 @@ test('操場低地：綜合大樓正面維持原高，操場側下降，且不�
 
 test('綜合大樓：空橋開放、電梯到 1 至 5 樓，且不提及不公開的樓層', () => {
   const b3 = campus.buildings.find((b) => b.id === 'b3')!;
-  assert.ok(linkNotes(campus, b3).includes('2 樓空橋與科學樓相通。'));
+  assert.ok(linkNotes(campus, b3).includes('2 樓空橋與科學樓 3 樓相通。'));
+  assert.ok(linkNotes(campus, campus.buildings.find((b) => b.id === 'g4')!).includes('3 樓空橋與綜合大樓 2 樓相通。'));
+  assert.deepEqual(search(campus, '科學館').map((h) => h.building.id), ['g4']);
   assert.ok(linkNotes(campus, b3).includes('2 樓空橋與忠孝樓相通。'));
   assert.deepEqual(search(campus, '電梯').filter((h) => h.building.id === 'b3').map((h) => h.room?.floor), [1, 2, 3, 4, 5]);
   assert.ok(!JSON.stringify(b3).includes('地下'));

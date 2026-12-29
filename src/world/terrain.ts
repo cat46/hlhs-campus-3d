@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import type { Terrain } from '../data/campus.ts';
+import type { Point, Terrain } from '../data/campus.ts';
 
 const { lerp, smoothstep, degToRad } = THREE.MathUtils;
 export type Relief = (x: number, z: number) => number;
 
 /** 綜合大樓西南側操場的低地。回傳區域座標（與綜合大樓相同）中，地面相對校園的高度（0 或負值） */
-export function localRelief({ drop, near: [[z0, hi0, lo0], [z1, hi1, lo1]], far, side, back }: Terrain): Relief {
+function localRelief({ drop, near: [[z0, hi0, lo0], [z1, hi1, lo1]], far, side, back }: Terrain): Relief {
   return (x, z) => {
     const t = smoothstep(z, z0, z1), face = back.at + (x - back.x) * back.slope;
     return -drop.value * (1 - smoothstep(x, lerp(lo0, lo1, t), lerp(hi0, hi1, t))) * smoothstep(x, far[0], far[1]) * (1 - smoothstep(z, side[0], side[1])) * smoothstep(z, face - back.inset[1], face - back.inset[0]);
@@ -16,6 +16,12 @@ export function localRelief({ drop, near: [[z0, hi0, lo0], [z1, hi1, lo1]], far,
 export function worldRelief(t: Terrain): Relief {
   const f = localRelief(t), a = degToRad(t.heading), s = Math.sin(a), c = Math.cos(a), [e, n] = t.origin;
   return (x, z) => { const u = x - e, v = -z - n; return f(u * s + v * c, u * c - v * s); };
+}
+
+/** 把場景座標的起伏換成某棟建築的區域座標 */
+export function localGround([e, n]: Point, heading: number, relief: Relief): Relief {
+  const a = degToRad(heading), s = Math.sin(a), c = Math.cos(a);
+  return (x, z) => relief(e + x * s + z * c, -(n + x * c - z * s));
 }
 
 /** 低地的外接圓，供判斷哪些邊需要細分 */
