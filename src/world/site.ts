@@ -30,7 +30,6 @@ export function buildSite({ site }: Campus, wells: Point[][] = []) {
   lay('#cfccc4', site.paths.flatMap((p, i) => ribbon(p.line, p.width, 0.05 + (i % 6) * 0.004)));
   lay('#b3bfab', slab(site.lawns, 0.12, 0.2));
   lay('#b3bfab', slab(site.courts.filter((c) => c.name === '操場').map((c) => c.shape), 0.1, 0.2));
-  lay('#cbb5aa', slab(site.courts.filter((c) => c.name === '排球場').map((c) => c.shape), 0.1, 0.2));
   group.add(buildSports(site.sports));
   return group;
 }

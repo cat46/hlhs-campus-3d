@@ -29,11 +29,11 @@ export class Panel {
     const q = $<HTMLInputElement>('q').value, hits = search(this.campus, q);
     $('card').hidden = true;
     $('browse').hidden = false;
-    $('results').replaceChildren(...hits.map(({ building: b, room }) => {
+    $('results').replaceChildren(...hits.map(({ building: b, room, place }) => {
       const li = el('li'), go = el('button');
       go.style.setProperty('--c', b.color);
-      go.append(el('strong', room ? roomLabel(room) : b.name), el('span', room ? `${b.name} ${floorLabel(room.floor)}` : `${b.floors.value} 層`));
-      go.onclick = () => this.choose(b, room);
+      go.append(el('strong', place !== undefined ? b.detail!.views[place]!.name : room ? roomLabel(room) : b.name), el('span', place !== undefined ? '戶外場地' : room ? `${b.name} ${floorLabel(room.floor)}` : `${b.floors.value} 層`));
+      go.onclick = () => { this.choose(b, room); if (place === undefined) return; this.view(b, place); $('found').textContent = `目前畫面：${b.detail!.views[place]!.name}`; $('found').hidden = false; };
       li.append(go);
       return li;
     }));

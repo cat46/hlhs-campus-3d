@@ -166,3 +166,9 @@ test('歷史天氣：每年檔案完整，並標明是推算', () => {
   assert.equal(fromHistory(h, [2025, 1, 1], '夜晚'), null);
   assert.equal(fromHistory(h, [2025, 1, 3], '早晨'), null);
 });
+
+test('戶外場地可以直接搜尋', () => {
+  const [hit] = search(campus, '排球場');
+  assert.equal(hit?.building.detail?.views[hit.place!]?.name, '排球場');
+  assert.equal(search(campus, '籃球場').length, 1);
+});

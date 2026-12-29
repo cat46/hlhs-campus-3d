@@ -5,12 +5,14 @@ import { Kit } from './kit.ts';
 
 const mat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => rainable(new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true, ...extra }));
 
+const leaf = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true });
+
 /** 籃球場、網球場與田徑場看台。區域座標與藝能大樓相同：X 正向東北、Z 正向海側。位置依空拍圖推估。 */
 export function buildSports(d: Sports) {
   const k = new Kit({
     green: mat('#a8bba6'), blue: mat('#93adc4'), red: mat('#c49a90'), line: mat('#edece6'), net: mat('#565f60', { transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }),
     fence: mat('#7391ae'), wall: mat('#6f9078'), grey: mat('#b4b6b2'), post: mat('#8c908f'), pad: mat('#6689a8'), board: mat('#f0eee9'), sand: mat('#dcd6c6'),
-    seatA: mat('#9dbbd0'), seatB: mat('#86a5c2'), aisle: mat('#ece5cf'), sun: mat('#d9c37c'), orange: mat('#cf9f7c'), wine: mat('#b3817c'), white: mat('#ebe9e3'), mesh: mat('#8c908f', { transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }),
+    seatA: mat('#9dbbd0'), seatB: mat('#86a5c2'), aisle: mat('#ece5cf'), sun: mat('#d9c37c'), orange: mat('#cf9f7c'), wine: mat('#b3817c'), white: mat('#ebe9e3'), step: mat('#d3cfc5'), soil: mat('#a3ad93'), ground: mat('#d2d0c9'), leafA: leaf('#bcc088'), leafB: leaf('#93a681'), mesh: mat('#8c908f', { transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }),
   });
   const pad = (m: string, x0: number, z0: number, x1: number, z1: number, y: number, deep = 0.12) => k.box(m, [x0, y - deep, z0], [x1, y, z1]);
   const stroke = (x0: number, z0: number, x1: number, z1: number, y: number) => pad('line', Math.min(x0, x1) - 0.05, Math.min(z0, z1) - 0.05, Math.max(x0, x1) + 0.05, Math.max(z0, z1) + 0.05, y, 0.03);
@@ -79,6 +81,28 @@ export function buildSports(d: Sports) {
     }
     screen('mesh', x1 + 0.9, z0, x1 + 0.9, z1 - 3, 1.7);
     screen('mesh', x0 - 0.8, z0, x0 - 0.8, z1, 1.7);
+  }
+
+  // ---- 排球場：與籃球場相連，靠馬路側有階梯與綠籬 ----
+  {
+    const v = d.volleyball, [x0, z0, x1, z1] = v.pad, [a, c, e, f] = v.court, y = 0.14, t = y + 0.055, m = (a + e) / 2;
+    pad('red', x0, z0, x1, z1, y, 0.3);
+    pad('green', a, c, e, f, y + 0.04);
+    frame(a, c, e, f, t);
+    stroke(m, c, m, f, t);
+    for (const q of [-3, 3]) stroke(m + q, c, m + q, f, t);
+    k.box('net', [m - 0.02, y + 1.4, c - 0.7], [m + 0.02, y + 2.35, f + 0.7]);
+    k.box('line', [m - 0.03, y + 2.32, c - 0.7], [m + 0.03, y + 2.4, f + 0.7]);
+    for (const z of [c - 0.75, f + 0.75]) k.box('pad', [m - 0.07, y, z - 0.07], [m + 0.07, y + 2.45, z + 0.07]);
+    const [sx0, sz0, sx1, sz1] = v.steps, n = 3, run = (sz1 - sz0) / n, up = 0.4;
+    for (let i = 0; i < n; i++) k.box('step', [sx0, -0.3, sz0], [sx1, up * (i + 1), sz1 - run * i]);
+    const [hx0, hz0, hx1, hz1] = v.hedge;
+    k.box('soil', [hx0, -0.3, hz0], [hx1, up * n - 0.05, hz1]);
+    for (let i = 0, x = hx0 + 1; x < hx1 - 0.5; x += 1.5, i++) for (const j of [0, 1]) k.part(j ? 'hedgeB' : 'hedgeA', j ? 'leafB' : 'leafA', () => new THREE.IcosahedronGeometry(1.15, 1).scale(1, 0.8, 1).translate(0, 0.5, 0), x + (j ? 0.6 : 0), up * n - 0.05, hz0 + (j ? 3.4 : 1.3) + ((i * 7) % 5) * 0.12, i * 1.3);
+    pad('ground', ...v.plaza, 0.06, 0.2);
+    k.box('grey', [x1 + 0.6, -0.3, z0 - 1], [x1 + 0.85, 1.1, z1 + 6]);
+    screen('mesh', x1 + 0.72, z0 - 1, x1 + 0.72, z1, 1.5, 0.95);
+    screen('mesh', x0 - 0.3, z0, x0 - 0.3, z1, 1.7);
   }
   for (const [x, z] of d.lamps) { k.part('lamp', 'post', () => new THREE.CylinderGeometry(0.11, 0.17, 10, 8).translate(0, 5, 0), x, 0, z); k.part('lampHead', 'pad', () => new THREE.BoxGeometry(1.5, 0.3, 0.4).translate(0, 9.7, 0), x, 0, z); }
 

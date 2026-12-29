@@ -16,7 +16,7 @@ type Rect = [x0: number, z0: number, x1: number, z1: number];
 type Spot = [x: number, z: number, y: number];
 /** 已建細部模型的建築。座標為建築區域座標（公尺）：X 沿長向，Z 負向為正面 */
 interface DetailBase { origin: Point; sizes: Record<string, Fact<number>>; /** room：搜尋這個空間時直接帶到此視角 */
-  views: { name: string; eye: Spot; look: Spot; room?: string }[] }
+  views: { name: string; eye: Spot; look: Spot; room?: string; /** 戶外場地，可直接搜尋 */ place?: boolean }[] }
 /** 門廊兩側的開間數 */
 interface Bays { baysSouthWest: number; baysNorthEast: number; baysSource?: string }
 export interface ZhongxiaoDetail extends DetailBase, Bays { kind: 'zhongxiao'; terraces: Point[]; steps: Point; garden: Garden }
@@ -55,7 +55,7 @@ export interface Terrain { drop: Fact<number>; origin: Point; heading: number; n
 /** 看台。axis：沿哪一軸延伸；at：最低一階的位置；outward：往外的方向；miter：與相鄰看台斜接的一端 */
 export interface Stand { axis: 'x' | 'z'; at: number; outward: 1 | -1; from: number; to: number; sections: number; depth: number; rise: number; steps: number; raise: number; miter: -1 | 0 | 1; colours: string[] }
 /** 球場與看台，採藝能大樓的區域座標 */
-export interface Sports { verified: boolean; source: string; origin: Point; heading: number; tennis: { pad: Rect; courts: Rect[] }; basketball: { pad: Rect; courts: number }; lamps: Point[]; stands: Stand[]; runway: Rect }
+export interface Sports { verified: boolean; source: string; origin: Point; heading: number; tennis: { pad: Rect; courts: Rect[] }; basketball: { pad: Rect; courts: number }; /** 籃球場靠馬路側。steps 為場邊階梯，hedge 為階梯後方綠籬，plaza 為旁邊的水泥地 */ volleyball: { pad: Rect; court: Rect; steps: Rect; hedge: Rect; plaza: Rect }; lamps: Point[]; stands: Stand[]; runway: Rect }
 export interface Strip { width: number; line: Point[] }
 export interface Campus {
   meta: {
@@ -100,7 +100,7 @@ export const linkNotes = (campus: Campus, b: Building) => campus.links.filter((l
   return l.open.value ? `${at}與${other}相通。` : `${at}連接${other}，平時不開放通行。`;
 });
 
-export interface Hit { building: Building; room?: Room }
+export interface Hit { building: Building; room?: Room; /** 戶外場地的視角編號 */ place?: number }
 
 /** 搜尋樓名、處室、班級。三位數是班級名稱，不代表樓層；note 只是樓層說明，不列入搜尋。 */
 export function search(campus: Campus, text: string): Hit[] {
@@ -111,7 +111,8 @@ export function search(campus: Campus, text: string): Hit[] {
     const rooms = building.rooms.value.filter((r) => r.type !== 'note' && roomLabel(r).toLowerCase().includes(q));
     // 樓層還不知道的電梯，先帶到整棟
     const lift = building.elevator && !building.elevator.floors.value && '電梯'.includes(q);
-    return [...(named || lift ? [{ building }] : []), ...rooms.map((room) => ({ building, room }))];
+    const places = (building.detail?.views ?? []).flatMap((v, place) => (v.place && v.name.includes(q) ? [{ building, place }] : []));
+    return [...(named || lift ? [{ building }] : []), ...places, ...rooms.map((room) => ({ building, room }))];
   });
 }
 
