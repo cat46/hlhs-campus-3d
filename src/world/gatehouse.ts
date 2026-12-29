@@ -50,7 +50,7 @@ export function buildGatehouse(b: Building, d: GatehouseDetail) {
     k.sideWall('peach', z0, z1, -0.4, H, x1 - 0.1, 0.2, side.map(([z, y, w, h]): Hole => ({ x: z - w / 2, y, w, h })), under(H - 0.5, 0.86));
     for (const [z, y, w, h, n, r] of side) window(x1 - 0.13, y, w, h, z, 'glass', P / 2, n, r, y < 0.5 ? 'white' : 'slab');
     // 校內側：灰白門與窗；校外側：深色門
-    const front: [x: number, y: number, w: number, h: number, mat: string, panes: number, rows: number][] = [[x1 - 0.95, 0.02, 0.95, 2.6, 'glass', 1, 3], [x1 - 3, 1, 1.5, 1.6, 'dark', 3, 2]];
+    const front: [x: number, y: number, w: number, h: number, mat: string, panes: number, rows: number][] = [[x1 - 0.95, 0.02, 0.95, 2.6, 'glass', 1, 3], [x1 - 2.7, 1, 1.3, 1.6, 'dark', 3, 2]];
     k.wall('peach', x0, x1, -0.4, H, z1 - 0.1, 0.2, front.map(([x, y, w, h]) => ({ x: x - w / 2, y, w, h })), under(H - 0.5, 0.86));
     for (const [x, y, w, h, m, n, r] of front) window(x, y, w, h, z1 - 0.13, m, 0, n, r, 'grey');
     k.box('grey', [x1 - 1.38, 0.02, z1 - 0.16], [x1 - 0.52, 0.95, z1 - 0.1]);
