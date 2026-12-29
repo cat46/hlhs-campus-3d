@@ -68,7 +68,7 @@ export function trim(k: Kit, fine: boolean, F: number) {
           const r = 0.6 + j * 1.13;
           k.part(`solar${s}`, 'solar', () => new THREE.BoxGeometry(1.64, 0.05, 1.08).rotateX(s * tilt), x0 + 0.9 + i * 1.7, y - r * Math.sin(tilt), zr + s * (r * Math.cos(tilt) + 0.06));
         }
-        for (let i = 0; i <= 18; i++) k.part('strut', 'steel', () => new THREE.BoxGeometry(0.09, 0.8, 0.09).translate(0, 0.4, 0), x0 + 0.5 + (i * (x1 - x0 - 1)) / 18, top + 0.6, zr + s * 4.1);
+        for (let i = 0; i <= 18; i++) k.part('strut', 'steel', () => new THREE.BoxGeometry(0.09, 0.6, 0.09).translate(0, 0.3, 0), x0 + 0.5 + (i * (x1 - x0 - 1)) / 18, top + 0.6, zr + s * 4.1);
       }
     };
     /** 有深度的橫式百葉窗 */

@@ -148,7 +148,7 @@ export function buildXinyi(b: Building, d: XinyiDetail) {
     k.box('accent', [L + 0.05, crown, S - 0.3], [R - 0.05, crown + 0.07, S + 0.08]);
     solarRoof(mid - bay * 2, R - 1.5, -0.1, top);
 
-    // ---- 2 樓平台天橋：由樓梯間三階而上，轉往圖書館舊館 ----
+    // ---- 2 樓平台天橋：由樓梯間三階而上，直達圖書館舊館 2 樓 ----
     const rise = size('deckRise'), y = F + rise, [s0, s1] = d.steps, zs = S + 1.1;
     for (let i = 0; i < 3; i++) k.box('terrazzo', [s0, F - 0.4, S + 0.35 * i - 0.02], [s1, F + (rise * (i + 1)) / 3, S + 0.35 * (i + 1)]);
     const right: Point[] = d.deck.right, left: Point[] = d.deck.left;
@@ -156,6 +156,7 @@ export function buildXinyi(b: Building, d: XinyiDetail) {
     k.add('tan', prism(shape, y - 0.75, y), under(y - 0.6));
     k.add('marble', prism(shape, y, y + 0.02), 0.96);
     for (const side of [right, left]) side.slice(1).forEach(([x1, z1], i) => {
+      if (side === left && i >= d.deck.leftRails) return;
       const [x0, z0] = side[i]!, len = Math.hypot(x1 - x0, z1 - z0), u = [(x1 - x0) / len, (z1 - z0) / len] as const, turn = -Math.atan2(z1 - z0, x1 - x0);
       rail(x0 + u[0] * 0.15, z0 + u[1] * 0.15, x1 - u[0] * 0.15, z1 - u[1] * 0.15, y + 0.05);
       if (i || z0 > zs + 0.2) k.part('newel', 'tan', () => new THREE.BoxGeometry(0.3, 1.15, 0.24).translate(0, 0.575, 0), x0, y, z0, turn);

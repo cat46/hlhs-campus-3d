@@ -20,11 +20,11 @@
    "nameEn": "Library & Information Building",
    "zone": "campus",
    "color": "#b9826b",
-   "center": [-7.3, 81.3],
+   "center": [-10.8, 76.7],
    "heading": 38.6,
    "footprint": [
-    [-2.4, 108.1],
-    [17.3, 92.8],
+    [-9.7, 99.0],
+    [10.3, 83.4],
     [-11.1, 54.6],
     [-32.9, 69.9]
    ],
@@ -53,7 +53,7 @@
     "script": null,
     "captions": []
    },
-   "footprintSource": "OpenStreetMap",
+   "footprintSource": "OpenStreetMap；東北端依照片退開車道，待確認",
    "footprintVerified": false
   },
   {
@@ -625,22 +625,27 @@
     "deck": {
      "right": [
       [-20.6, 5.6],
-      [-20.9, 8.2],
-      [-22.6, 10.8],
-      [-25.6, 12.4],
-      [-29.6, 12.9]
+      [-21.4, 8.42],
+      [-24.05, 10.59],
+      [-24.64, 14.51],
+      [-25.15, 18.12],
+      [-26.01, 19.54]
      ],
      "left": [
       [-23.8, 5.6],
-      [-24.1, 7.6],
-      [-25.4, 8.9],
-      [-27.2, 9.4],
-      [-29.8, 9.5]
+      [-25.28, 9.12],
+      [-27.44, 10.98],
+      [-27.47, 17.18],
+      [-30.37, 17.26],
+      [-30.31, 19.66]
      ],
      "columns": [
-      [-22.6, 8.6, 0.2],
-      [-25.9, 10.8, 0.9]
-     ]
+      [-24.91, 12.11, 0.03],
+      [-26.91, 12.17, 0.03],
+      [-25.39, 16.53, 0.03],
+      [-26.89, 16.57, 0.03]
+     ],
+     "leftRails": 3
     },
     "sizes": {
      "clearHeight": { "value": 3.3, "verified": false, "source": "沿用和平樓推估值" },
@@ -662,8 +667,8 @@
      },
      {
       "name": "校內斜角",
-      "eye": [-34, 34, 17],
-      "look": [0, 0, 6]
+      "eye": [-19, 38, 17],
+      "look": [2, 0, 6]
      },
      {
       "name": "二樓走廊",
@@ -682,8 +687,8 @@
      },
      {
       "name": "平台天橋",
-      "eye": [-9, 17, 1.3],
-      "look": [-23, 7, 3.6]
+      "eye": [-8, 20, 1.3],
+      "look": [-23, 9, 3.6]
      },
      {
       "name": "二樓往東南",
@@ -1017,7 +1022,7 @@
     [7.5, 116.3],
     [12.9, 113.5]
    ],
-   "floors": { "value": 2, "verified": false, "source": "115學年度教室配置圖" },
+   "floors": { "value": 3, "verified": false, "source": "照片可見三層；教室配置圖只標到 2 樓" },
    "floorHeight": { "value": null, "verified": false, "source": null },
    "entrances": { "value": null, "verified": false, "source": null },
    "stairs": { "value": null, "verified": false, "source": null },
@@ -1033,7 +1038,98 @@
     "captions": []
    },
    "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintVerified": false,
+   "detail": {
+    "kind": "oldlibrary",
+    "origin": [17.8, 111.2],
+    "box": [-11, 11, 2.8, 14.5],
+    "wing": [-6.4, 5.6, -18, 1.2],
+    "pavilion": [-3.4, 3.4],
+    "backBox": [-3.3, 2],
+    "sizes": {
+     "clearHeight": { "value": 3.4, "verified": false, "source": "照片推估" },
+     "slab": { "value": 0.3, "verified": false, "source": "照片推估" },
+     "plinth": { "value": 0.6, "verified": false, "source": "照片推估" },
+     "boxHeight": { "value": 5.2, "verified": false, "source": "照片推估" },
+     "overhang": { "value": 1.4, "verified": false, "source": "照片推估" },
+     "arcadeDepth": { "value": 2.3, "verified": false, "source": "照片推估" },
+     "pavilionDepth": { "value": 1.3, "verified": false, "source": "照片推估" },
+     "towerReach": { "value": 2.4, "verified": false, "source": "照片推估" },
+     "towerRise": { "value": 0.8, "verified": false, "source": "照片推估" }
+    },
+    "views": [
+     {
+      "name": "東南立面",
+      "eye": [35, 2, 5.2],
+      "look": [8, -1, 5.4]
+     },
+     {
+      "name": "校內斜角",
+      "eye": [33, 31, 17],
+      "look": [2, 2, 4.5]
+     },
+     {
+      "name": "入口轉角",
+      "eye": [25, 24, 1.4],
+      "look": [5, 7, 6]
+     },
+     {
+      "name": "路口轉角",
+      "eye": [-26, 30, 1.4],
+      "look": [-3, 9, 6.6]
+     },
+     {
+      "name": "東北路側",
+      "eye": [3, -37, 1.4],
+      "look": [-1, -16, 5.8]
+     },
+     {
+      "name": "天橋往舊館",
+      "eye": [12.8, -7.6, 5.6],
+      "look": [8.6, 2, 5.1]
+     },
+     {
+      "name": "柱廊",
+      "eye": [10.7, 13, 1.5],
+      "look": [-4, 12.95, 2.7]
+     }
+    ],
+    "garden": {
+     "verified": false,
+     "source": "照片推估",
+     "surfaces": [
+      {
+       "kind": "drive",
+       "rect": [11.4, -4.6, 16, 26]
+      },
+      {
+       "kind": "drive",
+       "rect": [15.9, -2.5, 19.6, 26]
+      },
+      {
+       "kind": "drive",
+       "rect": [-13, 15.8, 11.4, 26]
+      }
+     ],
+     "lines": [],
+     "beds": [],
+     "trees": [
+      [8.4, 17.3, 5.2],
+      [-7.5, 17.4, 4.8],
+      [-19, 6, 6.5],
+      [6, -22.8, 6.5],
+      [-7.5, -23.2, 7]
+     ],
+     "shrubs": [
+      [9.8, 18.2, 1.5],
+      [7, 18.4, 1.2],
+      [-14, 15, 1.6],
+      [-14.2, 12.4, 1.7],
+      [-14, 9.6, 1.5],
+      [-14.1, 6.8, 1.6]
+     ]
+    }
+   }
   },
   {
    "id": "s1",
