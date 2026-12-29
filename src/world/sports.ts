@@ -83,7 +83,7 @@ export function buildSports(d: Sports) {
     screen('mesh', x0 - 0.8, z0, x0 - 0.8, z1, 1.7);
   }
 
-  // ---- 排球場：與籃球場相連，靠馬路側有階梯與綠籬 ----
+  // ---- 排球場：與籃球場相連，靠馬路側有看台與綠籬 ----
   {
     const v = d.volleyball, [x0, z0, x1, z1] = v.pad, [a, c, e, f] = v.court, y = 0.14, t = y + 0.055, m = (a + e) / 2;
     pad('red', x0, z0, x1, z1, y, 0.3);

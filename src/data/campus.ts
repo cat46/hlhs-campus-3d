@@ -55,7 +55,7 @@ export interface Terrain { drop: Fact<number>; origin: Point; heading: number; n
 /** 看台。axis：沿哪一軸延伸；at：最低一階的位置；outward：往外的方向；miter：與相鄰看台斜接的一端 */
 export interface Stand { axis: 'x' | 'z'; at: number; outward: 1 | -1; from: number; to: number; sections: number; depth: number; rise: number; steps: number; raise: number; miter: -1 | 0 | 1; colours: string[] }
 /** 球場與看台，採藝能大樓的區域座標 */
-export interface Sports { verified: boolean; source: string; origin: Point; heading: number; tennis: { pad: Rect; courts: Rect[] }; basketball: { pad: Rect; courts: number }; /** 籃球場靠馬路側。steps 為場邊階梯，hedge 為階梯後方綠籬，plaza 為旁邊的水泥地 */ volleyball: { pad: Rect; court: Rect; steps: Rect; hedge: Rect; plaza: Rect }; lamps: Point[]; stands: Stand[]; runway: Rect }
+export interface Sports { verified: boolean; source: string; origin: Point; heading: number; tennis: { pad: Rect; courts: Rect[] }; basketball: { pad: Rect; courts: number }; /** 籃球場靠馬路側。steps 為場邊看台（不通往馬路），hedge 為看台後方綠籬，plaza 為旁邊的水泥地 */ volleyball: { pad: Rect; court: Rect; steps: Rect; hedge: Rect; plaza: Rect }; lamps: Point[]; stands: Stand[]; runway: Rect }
 export interface Strip { width: number; line: Point[] }
 export interface Campus {
   meta: {
