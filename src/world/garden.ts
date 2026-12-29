@@ -1,17 +1,20 @@
 import * as THREE from 'three';
-import type { Building, HepingDetail, LibraryDetail, OldLibraryDetail, XinyiDetail, ZhongxiaoDetail } from '../data/campus.ts';
+import type { Building, ComplexDetail, HepingDetail, LibraryDetail, OldLibraryDetail, XinyiDetail, ZhongxiaoDetail } from '../data/campus.ts';
 import { rainable } from '../light/rain.ts';
 import { Kit } from './kit.ts';
+import { drape, type Relief } from './terrain.ts';
 
 const mat = (color: string) => rainable(new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true }));
 
 /** 建築周邊的庭院。樹木與花圃位置依照片推估，見 campus.json。 */
-export function buildGarden(b: Building, d: ZhongxiaoDetail | HepingDetail | XinyiDetail | OldLibraryDetail | LibraryDetail) {
-  const k = new Kit({ drive: mat('#a9aaa6'), paver: mat('#c4c5c0'), grass: mat('#b3bfab'), ground: mat('#a9b39c'), line: mat('#e9e8e2'), marble: mat('#dedcd3'), brick: mat('#c3a298'), stone: mat('#b7b3a8'), soil: mat('#a1ad93'), trunk: mat('#8d7f70'), leaf: mat('#93a487'), kerb: mat('#a58b7d') });
+export function buildGarden(b: Building, d: ZhongxiaoDetail | HepingDetail | XinyiDetail | OldLibraryDetail | LibraryDetail | ComplexDetail, relief?: Relief) {
+  const k = new Kit({ drive: mat('#a9aaa6'), paver: mat('#c4c5c0'), grass: mat('#b3bfab'), ground: mat('#a9b39c'), blue: mat('#7ba3c0'), clay: mat('#c4a096'), line: mat('#e9e8e2'), marble: mat('#dedcd3'), brick: mat('#c3a298'), stone: mat('#b7b3a8'), soil: mat('#a1ad93'), trunk: mat('#8d7f70'), leaf: mat('#93a487'), kerb: mat('#a58b7d') });
   const slab = (m: string, [x0, z0, x1, z1]: readonly [number, number, number, number], y: number, deep = 0.3) => k.box(m, [x0, y - deep, z0], [x1, y, z1]);
   d.garden.surfaces.forEach((s, i) => slab(s.kind, s.rect, 0.1 + i * 0.012));
   // 停車線
-  for (const r of d.garden.lines) slab('line', r, 0.235, 0.2);
+  const paint = 0.125 + d.garden.surfaces.length * 0.012;
+  for (const r of d.garden.lines) slab('line', r, paint, 0.1);
+  for (const r of d.garden.blue ?? []) slab('blue', r, paint, 0.1);
   for (const [x, z, h] of d.garden.shrubs) k.part('shrub', 'leaf', () => new THREE.IcosahedronGeometry(0.62, 2).scale(1, 0.85, 1).translate(0, 0.42, 0), x, 0.25, z, x + z, h);
   for (const [a, c, e, f] of d.garden.beds) {
     k.box('kerb', [a, 0, c], [e, 0.42, f]);
@@ -49,6 +52,9 @@ export function buildGarden(b: Building, d: ZhongxiaoDetail | HepingDetail | Xin
       for (const key of ['position', 'normal']) out.setAttribute(key, new THREE.Float32BufferAttribute([...front.getAttribute(key).array, ...back.getAttribute(key).array], 3));
       return out;
     }, x, 0, z, turn + (i * Math.PI) / 11, s);
+  }
+  if (relief) {
+    k.reshape((g) => drape(g, relief), relief);
   }
   const g = k.build();
   g.position.set(d.origin[0], 0, -d.origin[1]);

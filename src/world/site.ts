@@ -2,20 +2,21 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Campus, Point } from '../data/campus.ts';
 import { rainable } from '../light/rain.ts';
-import { prism, ribbon } from './shapes.ts';
+import { offset, prism, ribbon } from './shapes.ts';
+import { drape, reach, worldRelief } from './terrain.ts';
 
 /** 地坪：各層高度錯開至少 4 公分，遠看也不會閃爍 */
 /** wells 是要在地面挖空的範圍，例如往地下室的樓梯 */
 export function buildSite({ site }: Campus, wells: Point[][] = []) {
-  const group = new THREE.Group();
+  const group = new THREE.Group(), relief = worldRelief(site.terrain), around = reach(site.terrain);
   const lay = (color: string, geos: THREE.BufferGeometry[], cast = false) => {
-    const m = new THREE.Mesh(mergeGeometries(geos.map((g) => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribute('uv'); return n; }))!, rainable(new THREE.MeshStandardMaterial({ color, roughness: 1 })));
+    const m = new THREE.Mesh(mergeGeometries(geos.map((g) => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribute('uv'); return drape(n, relief, around); }))!, rainable(new THREE.MeshStandardMaterial({ color, roughness: 1 })));
     m.receiveShadow = true;
     m.castShadow = cast;
     group.add(m);
   };
   const slab = (shapes: Point[][], top: number, deep = 0.6) => shapes.map((p) => prism(p, top - deep, top));
-  lay('#dcdcd6', [prism(Array.from({ length: 64 }, (_, i): Point => [1500 * Math.cos((i * Math.PI) / 32), 1500 * Math.sin((i * Math.PI) / 32)]), -0.7, -0.6, wells)]);
+  lay('#dcdcd6', [prism(Array.from({ length: 64 }, (_, i): Point => [1500 * Math.cos((i * Math.PI) / 32), 1500 * Math.sin((i * Math.PI) / 32)]), -0.7, -0.6, [offset(site.campus, -1)])]);
   lay('#b9c2b4', slab([site.shoreWoods], -0.3));
   lay('#bfc7ba', slab([site.stadium.ground], -0.2));
   lay('#c9aaa0', slab([site.stadium.track], -0.1));

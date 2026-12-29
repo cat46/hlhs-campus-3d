@@ -2,30 +2,12 @@ import * as THREE from 'three';
 import type { Building, LibraryDetail } from '../data/campus.ts';
 import { rainable } from '../light/rain.ts';
 import { Kit, type Hole, type Shade } from './kit.ts';
-import { signFont, signTexture } from './sign.ts';
+import { letters } from './sign.ts';
 import { palette, trim } from './trim.ts';
 
 const flat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.93, vertexColors: true, ...extra });
 
 const WALL = '#b4b7b5', BRICK = '#ab7f73';
-
-/** 直接固定在牆上的金字，底色與牆同色；down 為直式 */
-function letters(text: string, size: number, step: number, down: boolean, color: string, ground: string) {
-  const n = text.length, px = 128, gap = Math.round((px * step) / size), long = gap * (n - 1) + px;
-  const map = signTexture(down ? px : long, down ? long : px, text, (g) => {
-    g.fillStyle = ground;
-    g.fillRect(0, 0, long, long);
-    g.fillStyle = color;
-    g.font = signFont(112);
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    [...text].forEach((t, i) => g.fillText(t, px / 2 + (down ? 0 : i * gap), px / 2 + 6 + (down ? i * gap : 0)));
-  });
-  const run = size + step * (n - 1);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(down ? size : run, down ? run : size), new THREE.MeshStandardMaterial({ map, roughness: 0.93 }));
-  m.receiveShadow = true;
-  return m;
-}
 
 /**
  * 圖資大樓。區域座標：X 正向為東北（舊館側），Z 正向為東南（草坪側，大門）、負向為路側。

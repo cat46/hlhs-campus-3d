@@ -43,6 +43,11 @@ export class Kit {
     const m = new THREE.Matrix4().makeRotationY(turn).scale(new THREE.Vector3(scale, scale, scale)).setPosition(x, y, z);
     p.at.push(this.warp ? m.premultiply(this.warp) : m);
   }
+  /** 讓已加入的零件貼合地形：合併的面交給 geo 變形，重複零件整個升降 */
+  reshape(geo: (g: THREE.BufferGeometry) => THREE.BufferGeometry, height: (x: number, z: number) => number) {
+    for (const [m, list] of this.solid) this.solid.set(m, list.map(geo));
+    for (const { at } of this.parts.values()) for (const m of at) m.elements[13] += height(m.elements[12], m.elements[14]);
+  }
   build(id?: string) {
     const group = new THREE.Group();
     const put = (m: THREE.Mesh, mat: string) => { m.castShadow = mat !== 'glass' && mat !== 'pane'; m.receiveShadow = true; if (id) m.userData.id = id; group.add(m); };

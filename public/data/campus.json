@@ -34,17 +34,61 @@
    "stairs": { "value": null, "verified": false, "source": null },
    "rooms": {
     "value": [
-     { "name": "自修室", "floor": 1, "type": "room" },
-     { "name": "圖書館辦公室", "floor": 2, "type": "room" },
-     { "name": "文藝沙龍區", "floor": 2, "type": "room" },
-     { "name": "電腦查詢區", "floor": 2, "type": "room" },
-     { "name": "書庫", "floor": 2, "type": "room" },
-     { "name": "閱覽區", "floor": 2, "type": "room" },
-     { "name": "多功能教室", "floor": 3, "type": "room" },
-     { "name": "電腦教室", "floor": 3, "type": "room" },
-     { "name": "討論室", "floor": 3, "type": "room" },
-     { "name": "書庫", "floor": 3, "type": "room" },
-     { "name": "閱覽區", "floor": 3, "type": "room" }
+     {
+      "name": "自修室",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "圖書館辦公室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "文藝沙龍區",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "電腦查詢區",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "書庫",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "閱覽區",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "多功能教室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "電腦教室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "討論室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "書庫",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "閱覽區",
+      "floor": 3,
+      "type": "room"
+     }
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
@@ -202,20 +246,52 @@
     [-31, 26.8],
     [-29.1, 30.1]
    ],
-   "floors": { "value": 5, "verified": false, "source": "115學年度教室配置圖" },
+   "floors": { "value": 5, "verified": false, "source": "115學年度教室配置圖；照片可見地上五層，操場側多一層地下室" },
    "floorHeight": { "value": null, "verified": false, "source": null },
    "entrances": { "value": null, "verified": false, "source": null },
    "stairs": { "value": null, "verified": false, "source": null },
    "rooms": {
     "value": [
-     { "name": "健康中心", "floor": 1, "type": "room" },
-     { "name": "總務處", "floor": 1, "type": "room" },
-     { "name": "校長室", "floor": 2, "type": "room" },
-     { "name": "行政會報室", "floor": 2, "type": "room" },
-     { "name": "平面會議室", "floor": 3, "type": "room" },
-     { "name": "階梯教室", "floor": 3, "type": "room" },
-     { "name": "演藝廳（4、5 樓相通）", "floor": 4, "type": "room" },
-     { "name": "演藝廳", "floor": 5, "type": "room" }
+     {
+      "name": "健康中心",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "總務處",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "校長室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "行政會報室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "平面會議室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "階梯教室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "演藝廳（4、5 樓相通）",
+      "floor": 4,
+      "type": "room"
+     },
+     {
+      "name": "演藝廳",
+      "floor": 5,
+      "type": "room"
+     }
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
@@ -229,7 +305,148 @@
     "captions": []
    },
    "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintVerified": false,
+   "detail": {
+    "kind": "complex",
+    "origin": [-28.11, 14.03],
+    "northBridge": [0, 2.7],
+    "northEnd": 24.8,
+    "terrace": [-3.4, 12.6, 21.6],
+    "southEnd": [25.4, 25.0, 2.7],
+    "southWidth": 3.4,
+    "sizes": {
+     "clearHeight": { "value": 3.3, "verified": false, "source": "照片推估" },
+     "slab": { "value": 0.3, "verified": false, "source": "照片推估" },
+     "plinth": { "value": 0.6, "verified": false, "source": "照片推估" },
+     "lowerGround": { "value": 2.1, "verified": false, "source": "照片推估" },
+     "length": { "value": 37.3, "verified": false, "source": "照片推估" },
+     "depth": { "value": 24.4, "verified": false, "source": "照片推估" },
+     "towerWidth": { "value": 8, "verified": false, "source": "照片推估" },
+     "towerReach": { "value": 3.3, "verified": false, "source": "照片推估" },
+     "topHeight": { "value": 2.4, "verified": false, "source": "照片推估" },
+     "towerRise": { "value": 0.8, "verified": false, "source": "照片推估" },
+     "boxReach": { "value": 1.8, "verified": false, "source": "照片推估" },
+     "bowReach": { "value": 1.6, "verified": false, "source": "照片推估" },
+     "porchReach": { "value": 3.6, "verified": false, "source": "照片推估" }
+    },
+    "views": [
+     {
+      "name": "大門正面",
+      "eye": [45, 2, 2],
+      "look": [9, 0, 7.6]
+     },
+     {
+      "name": "校內斜角",
+      "eye": [44, -30, 20],
+      "look": [0, 2, 6]
+     },
+     {
+      "name": "操場側",
+      "eye": [-44, 24, 0.2],
+      "look": [-8, 2, 6.6]
+     },
+     {
+      "name": "往科學樓空橋",
+      "eye": [29, -21.6, 1.2],
+      "look": [-2, -20.6, 4]
+     },
+     {
+      "name": "半圓階梯",
+      "eye": [-20, -23.4, -0.8],
+      "look": [2, -20, 2]
+     },
+     {
+      "name": "坡道與露台",
+      "eye": [-4, 47, 0.8],
+      "look": [2, 16, 5.6]
+     },
+     {
+      "name": "往忠孝樓空橋",
+      "eye": [35, 10, 7],
+      "look": [17, 23, 2.6]
+     }
+    ],
+    "garden": {
+     "verified": false,
+     "source": "照片推估",
+     "surfaces": [
+      {
+       "kind": "drive",
+       "rect": [14.2, -24, 29, 24]
+      },
+      {
+       "kind": "grass",
+       "rect": [12.5, -18.4, 14.2, -4.6]
+      },
+      {
+       "kind": "grass",
+       "rect": [12.5, 4.6, 14.2, 18.4]
+      },
+      {
+       "kind": "drive",
+       "rect": [1.8, -24.4, 14.2, -18.7]
+      },
+      {
+       "kind": "clay",
+       "rect": [-13.5, -24.4, -4.6, -17.3]
+      },
+      {
+       "kind": "drive",
+       "rect": [-30, 27.5, 24, 34]
+      },
+      {
+       "kind": "paver",
+       "rect": [-26, 22, 9, 27.5]
+      },
+      {
+       "kind": "ground",
+       "rect": [-34, -17, -13.5, 20]
+      }
+     ],
+     "lines": [
+      [15, -15, 20, -14.88],
+      [15, -12.4, 20, -12.280000000000001],
+      [15, -9.8, 20, -9.680000000000001],
+      [15, 5.6, 20, 5.72],
+      [15, 8.2, 20, 8.319999999999999],
+      [15, 10.8, 20, 10.92],
+      [15, 13.4, 20, 13.52],
+      [15, 16, 20, 16.12]
+     ],
+     "blue": [
+      [10.4, -23.9, 16.0, -23.78],
+      [10.4, -20.5, 16.0, -20.38],
+      [10.4, -23.9, 10.52, -20.38],
+      [15.88, -23.9, 16.0, -20.38],
+      [10.4, -22.2, 16, -22.08],
+      [11.4, -22.1, 11.52, -20.4],
+      [12.4, -22.1, 12.52, -20.4],
+      [13.4, -22.1, 13.52, -20.4],
+      [14.4, -22.1, 14.52, -20.4],
+      [15.2, -22.1, 15.319999999999999, -20.4]
+     ],
+     "beds": [],
+     "trees": [],
+     "shrubs": [
+      [13.4, -5.6, 1.15],
+      [13.4, -7.2, 1.15],
+      [13.4, -8.8, 1.15],
+      [13.4, -10.4, 1.15],
+      [13.4, -12, 1.15],
+      [13.4, -13.6, 1.15],
+      [13.4, -15.2, 1.15],
+      [13.4, -16.8, 1.15],
+      [13.4, 5.6, 1.15],
+      [13.4, 7.2, 1.15],
+      [13.4, 8.8, 1.15],
+      [13.4, 10.4, 1.15],
+      [13.4, 12, 1.15],
+      [13.4, 13.6, 1.15],
+      [13.4, 15.2, 1.15],
+      [13.4, 16.8, 1.15]
+     ]
+    }
+   }
   },
   {
    "id": "g4",
@@ -252,26 +469,106 @@
    "stairs": { "value": null, "verified": false, "source": null },
    "rooms": {
     "value": [
-     { "name": "電工材料室", "floor": 1, "type": "room" },
-     { "name": "木工房", "floor": 1, "type": "room" },
-     { "name": "電工房", "floor": 1, "type": "room" },
-     { "name": "工友休息室", "floor": 1, "type": "room" },
-     { "name": "生活科技教室", "floor": 1, "type": "room" },
-     { "name": "化學實驗室", "floor": 2, "type": "room" },
-     { "name": "化學準備室", "floor": 2, "type": "room" },
-     { "name": "基礎化學實驗室", "floor": 2, "type": "room" },
-     { "name": "生物實驗室", "floor": 2, "type": "room" },
-     { "name": "生物實驗室", "floor": 3, "type": "room" },
-     { "name": "電腦教室", "floor": 3, "type": "room" },
-     { "name": "地科教室", "floor": 3, "type": "room" },
-     { "name": "儀器室", "floor": 3, "type": "room" },
-     { "name": "語言教室", "floor": 3, "type": "room" },
-     { "name": "地科研究室", "floor": 3, "type": "room" },
-     { "name": "數學研究室", "floor": 4, "type": "room" },
-     { "name": "生物研究室", "floor": 4, "type": "room" },
-     { "name": "物理準備室", "floor": 4, "type": "room" },
-     { "name": "物理實驗室", "floor": 4, "type": "room" },
-     { "name": "天文台", "floor": 5, "type": "room" }
+     {
+      "name": "電工材料室",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "木工房",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "電工房",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "工友休息室",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "生活科技教室",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "化學實驗室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "化學準備室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "基礎化學實驗室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "生物實驗室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "生物實驗室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "電腦教室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "地科教室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "儀器室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "語言教室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "地科研究室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "數學研究室",
+      "floor": 4,
+      "type": "room"
+     },
+     {
+      "name": "生物研究室",
+      "floor": 4,
+      "type": "room"
+     },
+     {
+      "name": "物理準備室",
+      "floor": 4,
+      "type": "room"
+     },
+     {
+      "name": "物理實驗室",
+      "floor": 4,
+      "type": "room"
+     },
+     {
+      "name": "天文台",
+      "floor": 5,
+      "type": "room"
+     }
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
@@ -332,15 +629,51 @@
    },
    "rooms": {
     "value": [
-     { "name": "學務處", "floor": 1, "type": "room" },
-     { "name": "教務處", "floor": 1, "type": "room" },
-     { "name": "AED（學務處外走廊）", "floor": 1, "type": "aed" },
-     { "name": "310", "floor": 2, "type": "class" },
-     { "name": "導師辦公室", "floor": 2, "type": "room" },
-     { "name": "教師會議室（心窩）", "floor": 2, "type": "room" },
-     { "name": "教師休息室", "floor": 2, "type": "room" },
-     { "name": "210", "floor": 2, "type": "class" },
-     { "name": "110", "floor": 2, "type": "class" }
+     {
+      "name": "學務處",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "教務處",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "AED（學務處外走廊）",
+      "floor": 1,
+      "type": "aed"
+     },
+     {
+      "name": "310",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "導師辦公室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "教師會議室（心窩）",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "教師休息室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "210",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "110",
+      "floor": 2,
+      "type": "class"
+     }
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
@@ -577,21 +910,81 @@
    },
    "rooms": {
     "value": [
-     { "name": "305", "floor": 1, "type": "class" },
-     { "name": "302", "floor": 1, "type": "class" },
-     { "name": "303", "floor": 1, "type": "class" },
-     { "name": "304", "floor": 1, "type": "class" },
-     { "name": "301", "floor": 1, "type": "class" },
-     { "name": "選修教室2", "floor": 1, "type": "room" },
-     { "name": "選修教室1", "floor": 1, "type": "room" },
-     { "name": "合作社", "floor": -1, "type": "room" },
-     { "name": "306", "floor": 2, "type": "class" },
-     { "name": "307", "floor": 2, "type": "class" },
-     { "name": "308", "floor": 2, "type": "class" },
-     { "name": "309", "floor": 2, "type": "class" },
-     { "name": "111", "floor": 2, "type": "class" },
-     { "name": "211", "floor": 2, "type": "class" },
-     { "name": "311", "floor": 2, "type": "class" }
+     {
+      "name": "305",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "302",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "303",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "304",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "301",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "選修教室2",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "選修教室1",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "合作社",
+      "floor": -1,
+      "type": "room"
+     },
+     {
+      "name": "306",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "307",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "308",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "309",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "111",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "211",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "311",
+      "floor": 2,
+      "type": "class"
+     }
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
@@ -714,26 +1107,106 @@
    "stairs": { "value": null, "verified": false, "source": null },
    "rooms": {
     "value": [
-     { "name": "105", "floor": 1, "type": "class" },
-     { "name": "204", "floor": 1, "type": "class" },
-     { "name": "203", "floor": 1, "type": "class" },
-     { "name": "202", "floor": 1, "type": "class" },
-     { "name": "201", "floor": 1, "type": "class" },
-     { "name": "選修教室3", "floor": 2, "type": "room" },
-     { "name": "209", "floor": 2, "type": "class" },
-     { "name": "208", "floor": 2, "type": "class" },
-     { "name": "207", "floor": 2, "type": "class" },
-     { "name": "206", "floor": 2, "type": "class" },
-     { "name": "205", "floor": 3, "type": "class" },
-     { "name": "104", "floor": 3, "type": "class" },
-     { "name": "103", "floor": 3, "type": "class" },
-     { "name": "102", "floor": 3, "type": "class" },
-     { "name": "101", "floor": 3, "type": "class" },
-     { "name": "選修教室4", "floor": 4, "type": "room" },
-     { "name": "109", "floor": 4, "type": "class" },
-     { "name": "108", "floor": 4, "type": "class" },
-     { "name": "107", "floor": 4, "type": "class" },
-     { "name": "106", "floor": 4, "type": "class" }
+     {
+      "name": "105",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "204",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "203",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "202",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "201",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "選修教室3",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "209",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "208",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "207",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "206",
+      "floor": 2,
+      "type": "class"
+     },
+     {
+      "name": "205",
+      "floor": 3,
+      "type": "class"
+     },
+     {
+      "name": "104",
+      "floor": 3,
+      "type": "class"
+     },
+     {
+      "name": "103",
+      "floor": 3,
+      "type": "class"
+     },
+     {
+      "name": "102",
+      "floor": 3,
+      "type": "class"
+     },
+     {
+      "name": "101",
+      "floor": 3,
+      "type": "class"
+     },
+     {
+      "name": "選修教室4",
+      "floor": 4,
+      "type": "room"
+     },
+     {
+      "name": "109",
+      "floor": 4,
+      "type": "class"
+     },
+     {
+      "name": "108",
+      "floor": 4,
+      "type": "class"
+     },
+     {
+      "name": "107",
+      "floor": 4,
+      "type": "class"
+     },
+     {
+      "name": "106",
+      "floor": 4,
+      "type": "class"
+     }
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
@@ -876,24 +1349,96 @@
    "stairs": { "value": null, "verified": false, "source": null },
    "rooms": {
     "value": [
-     { "name": "健護教室", "floor": 1, "type": "room" },
-     { "name": "烹飪教室", "floor": 1, "type": "room" },
-     { "name": "家政教室", "floor": 1, "type": "room" },
-     { "name": "導師辦公室", "floor": 2, "type": "room" },
-     { "name": "大海心室", "floor": 3, "type": "room" },
-     { "name": "輔導室", "floor": 3, "type": "room" },
-     { "name": "圖書室", "floor": 3, "type": "room" },
-     { "name": "圖諮室", "floor": 3, "type": "room" },
-     { "name": "專科教室", "floor": 4, "type": "room" },
-     { "name": "廁所（男、女）", "floor": 1, "type": "room" },
-     { "name": "廁所（男、女）", "floor": 2, "type": "room" },
-     { "name": "廁所（男、女）", "floor": 3, "type": "room" },
-     { "name": "廁所（男、女）", "floor": 4, "type": "room" },
-     { "name": "無障礙廁所", "floor": 1, "type": "room" },
-     { "name": "電梯（需借鑰匙）", "floor": 1, "type": "room" },
-     { "name": "電梯（需借鑰匙）", "floor": 2, "type": "room" },
-     { "name": "電梯（需借鑰匙）", "floor": 3, "type": "room" },
-     { "name": "電梯（需借鑰匙）", "floor": 4, "type": "room" }
+     {
+      "name": "健護教室",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "烹飪教室",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "家政教室",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "導師辦公室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "大海心室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "輔導室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "圖書室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "圖諮室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "專科教室",
+      "floor": 4,
+      "type": "room"
+     },
+     {
+      "name": "廁所（男、女）",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "廁所（男、女）",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "廁所（男、女）",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "廁所（男、女）",
+      "floor": 4,
+      "type": "room"
+     },
+     {
+      "name": "無障礙廁所",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "電梯（需借鑰匙）",
+      "floor": 4,
+      "type": "room"
+     }
     ],
     "verified": false,
     "source": "115學年度教室配置圖；電梯、廁所：校方確認 2026-12-29"
@@ -1060,8 +1605,16 @@
    "stairs": { "value": null, "verified": false, "source": null },
    "rooms": {
     "value": [
-     { "name": "球場", "floor": 1, "type": "room" },
-     { "name": "舞台與後台", "floor": 1, "type": "room" }
+     {
+      "name": "球場",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "舞台與後台",
+      "floor": 1,
+      "type": "room"
+     }
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
@@ -1101,17 +1654,61 @@
    "stairs": { "value": null, "verified": false, "source": null },
    "rooms": {
     "value": [
-     { "name": "112", "floor": 1, "type": "class" },
-     { "name": "212", "floor": 1, "type": "class" },
-     { "name": "312", "floor": 1, "type": "class" },
-     { "name": "體育組辦公室", "floor": 1, "type": "room" },
-     { "name": "AED（體育組外走廊）", "floor": 1, "type": "aed" },
-     { "name": "桌球室", "floor": 2, "type": "room" },
-     { "name": "合唱教室", "floor": 2, "type": "room" },
-     { "name": "琴房", "floor": 2, "type": "room" },
-     { "name": "琴房", "floor": 3, "type": "room" },
-     { "name": "音樂教室", "floor": 3, "type": "room" },
-     { "name": "美術教室", "floor": 4, "type": "room" }
+     {
+      "name": "112",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "212",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "312",
+      "floor": 1,
+      "type": "class"
+     },
+     {
+      "name": "體育組辦公室",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "AED（體育組外走廊）",
+      "floor": 1,
+      "type": "aed"
+     },
+     {
+      "name": "桌球室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "合唱教室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "琴房",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "琴房",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "音樂教室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "美術教室",
+      "floor": 4,
+      "type": "room"
+     }
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
@@ -1185,10 +1782,26 @@
    "stairs": { "value": null, "verified": false, "source": null },
    "rooms": {
     "value": [
-     { "name": "目前閒置，日後規劃為合作社", "floor": 1, "type": "note" },
-     { "name": "國防教室", "floor": 2, "type": "room" },
-     { "name": "國際教育教室", "floor": 3, "type": "room" },
-     { "name": "會議室", "floor": 3, "type": "room" }
+     {
+      "name": "目前閒置，日後規劃為合作社",
+      "floor": 1,
+      "type": "note"
+     },
+     {
+      "name": "國防教室",
+      "floor": 2,
+      "type": "room"
+     },
+     {
+      "name": "國際教育教室",
+      "floor": 3,
+      "type": "room"
+     },
+     {
+      "name": "會議室",
+      "floor": 3,
+      "type": "room"
+     }
     ],
     "verified": false,
     "source": "2 樓：115學年度教室配置圖；1、3 樓：校方確認 2026-12-29"
@@ -1316,8 +1929,16 @@
    "stairs": { "value": null, "verified": false, "source": null },
    "rooms": {
     "value": [
-     { "name": "車棚", "floor": 1, "type": "room" },
-     { "name": "觀海平台", "floor": 2, "type": "room" }
+     {
+      "name": "車棚",
+      "floor": 1,
+      "type": "room"
+     },
+     {
+      "name": "觀海平台",
+      "floor": 2,
+      "type": "room"
+     }
     ],
     "verified": false,
     "source": "115學年度教室配置圖"
@@ -2538,7 +3159,24 @@
     [-93.9, 55.9],
     [-104.2, 61.2]
    ]
-  ]
+  ],
+  "terrain": {
+   "drop": { "value": 2.1, "verified": false, "source": "照片推估" },
+   "origin": [-28.11, 14.03],
+   "heading": 36.5,
+   "near": [
+    [-17, 1, -1],
+    [17, 8, -13]
+   ],
+   "far": [-96, -88],
+   "side": [30, 41],
+   "back": {
+    "x": 8,
+    "at": -24.6,
+    "slope": 0.045,
+    "inset": [1.5, 5]
+   }
+  }
  },
  "gate": {
   "name": "正門",
@@ -2548,22 +3186,28 @@
  },
  "links": [
   {
-   "between": [
-    "g1",
-    "b9"
-   ],
+   "between": ["g1", "b9"],
    "floors": [1, 2, 3, 4],
    "kind": "走廊",
    "open": { "value": true, "verified": true, "source": "校方確認 2026-12-29" }
   },
   {
-   "between": [
-    "g1",
-    "b1"
-   ],
+   "between": ["g1", "b1"],
    "floors": [2],
    "kind": "天橋",
    "open": { "value": false, "verified": true, "source": "校方確認 2026-12-29" }
+  },
+  {
+   "between": ["b3", "g4"],
+   "floors": [2],
+   "kind": "空橋",
+   "open": { "value": null, "verified": false, "source": null }
+  },
+  {
+   "between": ["b3", "b4"],
+   "floors": [2],
+   "kind": "空橋",
+   "open": { "value": null, "verified": false, "source": null }
   }
  ],
  "tours": []

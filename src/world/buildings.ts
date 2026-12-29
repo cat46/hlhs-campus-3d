@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildingHeight, floorHeight, type Building } from '../data/campus.ts';
+import { buildingHeight, floorHeight, type Building, type Point } from '../data/campus.ts';
 import { offset, prism } from './shapes.ts';
+import { buildComplex } from './complex.ts';
 import { buildHeping } from './heping.ts';
 import { buildLibrary } from './library.ts';
 import { buildOldLibrary } from './oldlibrary.ts';
@@ -19,13 +20,16 @@ export interface BuildingModel { building: Building; group: THREE.Object3D; body
  * 量體模型：只用已知的輪廓與樓層數，樓層間留一道淺縫。
  * 走廊、欄杆、窗框與樓梯要等立面照片與尺寸，不在這裡編造。
  */
-export function buildMass(b: Building): BuildingModel {
-  if (b.detail) { const d = b.detail, { lod, far } = d.kind === 'renai' ? buildRenai(b, d) : d.kind === 'heping' ? buildHeping(b, d) : d.kind === 'xinyi' ? buildXinyi(b, d) : d.kind === 'oldlibrary' ? buildOldLibrary(b, d) : d.kind === 'library' ? buildLibrary(b, d) : buildZhongxiao(b, d); return { building: b, group: lod, body: far }; }
+export function buildMass(b: Building, ground: (p: Point) => number = () => 0): BuildingModel {
+  if (b.detail) { const d = b.detail, { lod, far } = d.kind === 'renai' ? buildRenai(b, d) : d.kind === 'heping' ? buildHeping(b, d) : d.kind === 'xinyi' ? buildXinyi(b, d) : d.kind === 'oldlibrary' ? buildOldLibrary(b, d) : d.kind === 'library' ? buildLibrary(b, d) : d.kind === 'complex' ? buildComplex(b, d) : buildZhongxiao(b, d); return { building: b, group: lod, body: far }; }
   const group = new THREE.Group(), h = floorHeight(b), top = buildingHeight(b), gap = 0.18;
   const inner = offset(b.footprint, -0.14);
   const slabs = Array.from({ length: b.floors.value }, (_, i) => prism(b.footprint, i * h + (i ? gap / 2 : 0), (i + 1) * h - gap / 2));
+  // 牆腳延伸到最低的地面
+  const sunk = Math.min(...b.footprint.map(ground));
+  if (sunk < -0.05) slabs.push(prism(b.footprint, sunk - 0.3, -gap / 2));
   const body = new THREE.Mesh(mergeGeometries(slabs)!, wall);
-  const core = new THREE.Mesh(prism(inner, 0, top - gap), seam);
+  const core = new THREE.Mesh(prism(inner, sunk, top - gap), seam);
   const accent = new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.9 });
   const cap = new THREE.Mesh(prism(offset(b.footprint, 0.25), top - gap / 2, top + 0.55), accent);
   // 代表色只出現在女兒牆，屋面維持淺色

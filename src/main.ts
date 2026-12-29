@@ -13,6 +13,7 @@ import { buildMass } from './world/buildings.ts';
 import { offset, prism, toWorld } from './world/shapes.ts';
 import { wellOutline } from './world/renai.ts';
 import { buildSite } from './world/site.ts';
+import { localRelief, worldRelief } from './world/terrain.ts';
 
 async function start() {
   const campus = await loadCampus();
@@ -25,8 +26,9 @@ async function start() {
   scene.fog = new THREE.Fog('#ffffff', 420, 1500);
   const light = new Daylight(renderer, scene, campus.meta.location, 330, mobile);
   scene.add(buildBackdrop(light.high, light.low, light.cloud), buildSite(campus, campus.buildings.flatMap((b) => (b.detail?.kind === 'renai' ? [wellOutline(b, b.detail)] : []))));
-  const models = campus.buildings.map(buildMass);
-  scene.add(...models.map((m) => m.group), ...campus.buildings.flatMap((b) => (b.detail && 'garden' in b.detail ? [buildGarden(b, b.detail)] : [])));
+  const relief = worldRelief(campus.site.terrain);
+  const models = campus.buildings.map((b) => buildMass(b, ([e, n]) => relief(e, -n)));
+  scene.add(...models.map((m) => m.group), ...campus.buildings.flatMap((b) => (b.detail && 'garden' in b.detail ? [buildGarden(b, b.detail, b.detail.kind === 'complex' ? localRelief(campus.site.terrain) : undefined)] : [])));
 
   const rain = new Rain(mobile);
   scene.add(rain.mesh);

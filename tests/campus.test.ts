@@ -86,3 +86,23 @@ test('五棟有電梯；未知的樓層與搭乘方式列為待確認', () => {
   assert.equal(note('b1'), '');
   assert.equal(pending(campus).find((g) => g.title.startsWith('電梯'))?.items.length, 4);
 });
+
+test('操場低地：綜合大樓正面維持原高，操場側下降，且不影響鄰棟', async () => {
+  const { worldRelief, drape } = await import('../src/world/terrain.ts');
+  const THREE = await import('three');
+  const { terrain } = campus.site, h = worldRelief(terrain), a = (terrain.heading * Math.PI) / 180;
+  const local = (x: number, z: number) => h(terrain.origin[0] + x * Math.sin(a) + z * Math.cos(a), -(terrain.origin[1] + x * Math.cos(a) - z * Math.sin(a)));
+  assert.equal(Math.abs(local(16, 0)), 0);
+  assert.ok(Math.abs(local(-30, 0) + terrain.drop.value) < 1e-6);
+  for (const b of campus.buildings) if (!['b3', 'g4'].includes(b.id)) for (const [e, n] of b.footprint) assert.ok(h(e, -n) > -0.05, b.name);
+  // 含零面積三角形也要能切完
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 20, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 20, 20, 0, 0], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: 18 }, (_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  assert.ok(drape(g, (x) => Math.sin(x / 3)).getAttribute('position').count > 6);
+});
+
+test('是否開放未知的通道標示待確認', () => {
+  const b3 = campus.buildings.find((b) => b.id === 'b3')!;
+  assert.ok(linkNotes(campus, b3).includes('2 樓空橋連接科學樓，平時是否開放待確認。'));
+  assert.equal(pending(campus).find((g) => g.title === '通道是否開放')?.items.length, 2);
+});
