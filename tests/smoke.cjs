@@ -24,6 +24,11 @@ async function run(kind) {
     await shot('home');
     for (const [s, t] of [['夏', '正午'], ['秋', '黃昏'], ['冬', '夜晚']]) { await light(s, t); await shot(`${s}${t}`); }
     await light('夏', '正午');
+    // 手機的光線與天氣平常收起，點一下才展開
+    if (kind === 'm') {
+      if (await page.locator('#light').isVisible()) problems.push('控制列沒有收起');
+      await page.click('#sky');
+    }
     // 下雨時持續有雨絲，放晴後要停止重畫
     for (const w of ['陰天', '下雨']) { await page.getByRole('button', { name: w, exact: true }).click(); await page.waitForTimeout(2500); await shot(w); }
     if (!(await page.evaluate(() => window.campusDebug.scene.children.some((m) => m.material?.uniforms?.time?.value > 0)))) problems.push('雨沒有動');
@@ -41,6 +46,12 @@ async function run(kind) {
     const found = await page.textContent('#found');
     if (found !== '203 班教室在 1 樓') problems.push(`搜尋結果不對：${found}`);
     await shot('203');
+    // 全螢幕時收起清單，離開後恢復
+    await page.click('#full');
+    await shot('full');
+    if (await page.locator('#panel').isVisible()) problems.push('全螢幕時清單還在');
+    await page.click('#full');
+    if (!(await page.locator('#panel').isVisible())) problems.push('離開全螢幕後清單沒有回來');
     await page.click('#home');
     await page.click('#todo');
     await shot('pending');

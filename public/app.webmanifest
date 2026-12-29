@@ -1,0 +1,11 @@
+{
+ "name": "國立花蓮高級中學 3D 校園導覽",
+ "short_name": "花中校園",
+ "lang": "zh-Hant",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "background_color": "#f7f5ef",
+ "theme_color": "#f7f5ef",
+ "icons": [{ "src": "./icon.png", "sizes": "512x512", "type": "image/png" }]
+}

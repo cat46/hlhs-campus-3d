@@ -34,9 +34,10 @@ export class OrbitMode {
   }
 
   home(secs = 1.4) {
-    const tall = this.camera.aspect < 0.9;
+    const tall = this.camera.aspect < 1.3;
     // 由海側朝西望，遠景是淡墨山影
-    this.fly(new THREE.Vector3(tall ? -20 : -28, 0, tall ? 10 : 6), tall ? 330 : 250, 1.02, tall ? 0.42 : 0.36, secs);
+    // 直式畫面窄，依寬高比退遠，讓各棟都進到畫面
+    this.fly(new THREE.Vector3(tall ? -8 : -28, 0, tall ? -12 : 6), tall ? THREE.MathUtils.clamp(370 / this.camera.aspect, 290, 540) : 250, 1.02, tall ? 0.42 : 0.36, secs);
   }
 
   azimuth = () => this.controls.getAzimuthalAngle();

@@ -42,8 +42,11 @@ async function start() {
   let dirty = true, selected: Building | undefined;
   addEventListener('signs', () => (dirty = true));
   const orbit = new OrbitMode(camera, canvas, () => (dirty = true));
+  let whole = true; // 停在全校鳥瞰，尚未移動視角
   const choose = (b: Building, room?: Room) => {
     selected = b;
+    whole = false;
+    document.getElementById('sky')!.setAttribute('aria-expanded', 'false');
     panel.show(b, room);
     band.visible = !!room && room.floor > 0;
     if (room && room.floor > 0) {
@@ -63,7 +66,7 @@ async function start() {
     g.updateMatrixWorld();
     orbit.go(g.localToWorld(new THREE.Vector3(v.eye[0], v.eye[2], v.eye[1])), g.localToWorld(new THREE.Vector3(v.look[0], v.look[2], v.look[1])));
   };
-  const home = () => { selected = undefined; band.visible = false; light.focus(0, 0, 330); orbit.home(); };
+  const home = () => { selected = undefined; whole = true; band.visible = false; light.focus(0, 0, 330); orbit.home(); };
   const panel = new Panel(campus, choose, home, (b, i) => view(b, i));
   const labels = new Labels(document.getElementById('labels')!, campus.buildings, choose);
   document.getElementById('home')!.onclick = () => { panel.list(); home(); };
@@ -86,7 +89,7 @@ async function start() {
   const segment = <T extends string>(id: string, values: T[], current: () => T, set: (v: T) => void) => {
     const root = document.getElementById(id)!;
     const paint = () => root.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === current())));
-    root.append(...values.map((v) => { const b = document.createElement('button'); b.textContent = v; b.onclick = () => { set(v); paint(); }; return b; }));
+    root.append(...values.map((v) => { const b = document.createElement('button'); b.textContent = v; b.onclick = () => { set(v); for (const p of paints) p(); }; return b; }));
     paints.push(paint);
     paint();
   };
@@ -125,6 +128,26 @@ async function start() {
 
   segment<Weather>('weather', [...WEATHERS], () => light.weather, (v) => light.setWeather(v));
 
+  // 手機把光線與天氣收成一顆按鈕，平常只顯示目前狀態
+  const sky = document.getElementById('sky')!, fold = (open: boolean) => sky.setAttribute('aria-expanded', String(open));
+  const brief = () => { const d = parseDay(picker.value); sky.textContent = [d ? `${d[1]}/${d[2]}` : light.season, light.slot, light.weather].join('・'); };
+  paints.push(brief);
+  brief();
+  sky.onclick = () => fold(sky.getAttribute('aria-expanded') !== 'true');
+  canvas.addEventListener('pointerdown', () => { fold(false); whole = false; });
+  canvas.addEventListener('wheel', () => (whole = false), { passive: true });
+
+  // 全螢幕：收起清單讓 3D 佔滿；瀏覽器允許時連網址列一起隱藏（iPhone 多半不允許）
+  const full = document.getElementById('full')!, root = document.documentElement;
+  const expand = (on: boolean) => { document.body.classList.toggle('full', on); full.textContent = on ? '離開全螢幕' : '全螢幕'; fold(false); };
+  full.onclick = () => {
+    const on = !document.body.classList.contains('full');
+    expand(on);
+    if (on) void root.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => { /* 不允許時仍以整頁顯示 */ });
+    else if (document.fullscreenElement) void document.exitFullscreen();
+  };
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) expand(false); });
+
   let ao: ReturnType<typeof import('./light/ao.ts').createAO> | undefined;
   const resize = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -134,6 +157,8 @@ async function start() {
     camera.fov = w < h ? 52 : 46;
     camera.updateProjectionMatrix();
     ao?.size(w, h, renderer.getPixelRatio());
+    // 轉向或切換全螢幕後，全校鳥瞰要重新取景
+    if (whole) orbit.home(0);
     dirty = true;
   };
   new ResizeObserver(resize).observe(stage);
@@ -144,6 +169,8 @@ async function start() {
 
   // 細部等級改變時，陰影也要跟著重算
   const lods = models.map((m) => m.group).filter((g): g is THREE.LOD => g instanceof THREE.LOD);
+  // 直式手機的全校鳥瞰較遠，最簡化的量體只用在更遠處
+  for (const l of lods) l.levels[l.levels.length - 1]!.distance = 560;
   let levels = '';
 
   // 畫面沒有變化就不重畫，手機較省電

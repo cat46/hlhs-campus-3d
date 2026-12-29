@@ -2,10 +2,16 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>國立花蓮高級中學 3D 校園導覽</title>
 <meta name="description" content="國立花蓮高級中學 3D 校園導覽，可搜尋處室與教室位置，查看四季光影與晴雨。">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="manifest" href="./app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="花中校園">
+<meta name="theme-color" content="#f7f5ef">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
@@ -16,7 +22,9 @@
   <div id="labels"></div>
   <header><h1>花蓮高中校園導覽</h1><p>建置中，沒有門窗的大樓為示意</p></header>
   <p id="error" role="alert" hidden>無法顯示 3D 校園。請重新整理，或改用較新的瀏覽器。</p>
-  <div id="light"><p id="report" role="status" hidden></p><label id="when">日期<input id="date" type="date"></label><div id="season" role="group" aria-label="季節"></div><div id="slot" role="group" aria-label="時段"></div><div id="weather" role="group" aria-label="天氣"></div><button id="home">回到全校</button></div>
+  <div id="tools"><button id="home">回到全校</button><button id="full">全螢幕</button></div>
+  <button id="sky" aria-expanded="false" aria-controls="light"></button>
+  <div id="light"><p id="report" role="status" hidden></p><label id="when">日期<input id="date" type="date"></label><div id="season" role="group" aria-label="季節"></div><div id="slot" role="group" aria-label="時段"></div><div id="weather" role="group" aria-label="天氣"></div></div>
 </main>
 <aside id="panel">
   <section id="browse">
