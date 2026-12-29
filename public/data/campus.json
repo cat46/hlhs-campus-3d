@@ -655,7 +655,130 @@
     "captions": []
    },
    "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintVerified": false,
+   "detail": {
+    "kind": "heping",
+    "origin": [104.9, 63.1],
+    "court": [-42.2, -36.7, 4, 12.2],
+    "sizes": {
+     "clearHeight": { "value": 3.3, "verified": false, "source": "照片推估" },
+     "slab": { "value": 0.3, "verified": false, "source": "照片推估" },
+     "plinth": { "value": 0.4, "verified": false, "source": "照片推估" },
+     "length": { "value": 67.8, "verified": false, "source": "OpenStreetMap 輪廓" },
+     "depth": { "value": 10.9, "verified": false, "source": "OpenStreetMap 輪廓" },
+     "bay": { "value": 3.6, "verified": false, "source": "照片推估" },
+     "corridorWidth": { "value": 2.4, "verified": false, "source": "照片推估" },
+     "drumRadius": { "value": 6.6, "verified": false, "source": "照片推估" },
+     "drumStraight": { "value": 6.1, "verified": false, "source": "照片推估" },
+     "endGap": { "value": 2.4, "verified": false, "source": "照片推估" },
+     "canopyHeight": { "value": 3.2, "verified": false, "source": "照片推估" },
+     "canopyReach": { "value": 1.4, "verified": false, "source": "照片推估" },
+     "balconyDepth": { "value": 1.9, "verified": false, "source": "照片推估" },
+     "terraceDepth": { "value": 1.9, "verified": false, "source": "照片推估" },
+     "bridgeLength": { "value": 7.4, "verified": false, "source": "OpenStreetMap 輪廓與照片推估" },
+     "mosaicDepth": { "value": 1.6, "verified": false, "source": "照片推估" },
+     "grandStairWidth": { "value": 8, "verified": false, "source": "照片推估" },
+     "courtLinkHeight": { "value": 3.3, "verified": false, "source": "沿用忠孝樓樓高" }
+    },
+    "views": [
+     {
+      "name": "海側圓弧",
+      "eye": [54, 19, 1.2],
+      "look": [27, 0, 7]
+     },
+     {
+      "name": "校內斜角",
+      "eye": [46, 40, 22],
+      "look": [8, 0, 6]
+     },
+     {
+      "name": "校內折梯",
+      "eye": [10, 28, 1.2],
+      "look": [11.5, 0, 6.6]
+     },
+     {
+      "name": "大階梯",
+      "eye": [19, 23, 1.2],
+      "look": [29, 3, 5]
+     },
+     {
+      "name": "路側立面",
+      "eye": [-16, -29, 1.2],
+      "look": [4, -4, 7]
+     },
+     {
+      "name": "連橋",
+      "eye": [-12, 10.2, 1.2],
+      "look": [0, 8.4, 3.2]
+     },
+     {
+      "name": "藤蔓牆",
+      "eye": [-23.5, 11.2, 1.2],
+      "look": [-14.5, 4, 5.2]
+     },
+     {
+      "name": "信義樓間",
+      "eye": [-25, -19, 1.2],
+      "look": [-32.5, -3, 7]
+     },
+     {
+      "name": "忠孝樓連廊",
+      "eye": [-21, 10.9, 1.2],
+      "look": [-40, 10.4, 3.6]
+     }
+    ],
+    "garden": {
+     "verified": false,
+     "source": "照片推估",
+     "surfaces": [
+      {
+       "kind": "brick",
+       "rect": [-34, 5.6, -4.6, 11.6]
+      },
+      {
+       "kind": "paver",
+       "rect": [-0.2, 5.6, 38, 24]
+      },
+      {
+       "kind": "grass",
+       "rect": [2, 25, 30, 34]
+      }
+     ],
+     "lines": [],
+     "beds": [
+      [-32, 5.9, -17.4, 8.6]
+     ],
+     "trees": [
+      [-28, 7.6, 9],
+      [24, 29, 6],
+      [-21, -11, 8],
+      [-14.5, -11.4, 7.5],
+      [-7.5, -11, 8.5],
+      [-1, -11.3, 7.5],
+      [8, -11, 7]
+     ],
+     "shrubs": [
+      [-30.6, 7.3, 1.6],
+      [-26.3, 7.5, 1.5],
+      [-24.4, 7.2, 1.7],
+      [-22.6, 7.4, 1.6],
+      [-20.8, 7.2, 1.7],
+      [-19, 7.4, 1.4],
+      [9, 9.6, 1.4],
+      [11, 9.8, 1.6],
+      [13, 9.5, 1.3],
+      [-23, -9.8, 1.3],
+      [-5, -9.6, 1.4],
+      [3, -9.8, 1.3],
+      [15, -9.7, 1.4]
+     ],
+     "palms": [
+      [42, -5, 9],
+      [41, -11, 9.5],
+      [42.5, 23, 8.5]
+     ]
+    }
+   }
   },
   {
    "id": "b6",
@@ -816,14 +939,9 @@
    "nameEn": null,
    "zone": "campus",
    "color": "#7f9a98",
-   "center": [95, 13.2],
+   "center": [89.7, 6.6],
    "heading": 38.7,
-   "footprint": [
-    [110.5, 41],
-    [118.7, 34.5],
-    [79.4, -14.6],
-    [71.3, -8.1]
-   ],
+   "footprint": [[99.9, 27.8], [108.1, 21.3], [79.4, -14.6], [71.3, -8.1]],
    "floors": { "value": 2, "verified": false, "source": "115學年度教室配置圖" },
    "floorHeight": { "value": null, "verified": false, "source": null },
    "entrances": { "value": null, "verified": false, "source": null },
@@ -840,7 +958,7 @@
     "script": null,
     "captions": []
    },
-   "footprintSource": "OpenStreetMap",
+   "footprintSource": "OpenStreetMap；東北端依照片縮短，待確認",
    "footprintVerified": false
   },
   {

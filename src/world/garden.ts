@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import type { Building, ZhongxiaoDetail } from '../data/campus.ts';
+import type { Building, HepingDetail, ZhongxiaoDetail } from '../data/campus.ts';
 import { rainable } from '../light/rain.ts';
 import { Kit } from './kit.ts';
 
 const mat = (color: string) => rainable(new THREE.MeshStandardMaterial({ color, roughness: 1, vertexColors: true }));
 
-/** 忠孝樓前庭與中庭。樹木與花圃位置依照片推估，見 campus.json。 */
-export function buildGarden(b: Building, d: ZhongxiaoDetail) {
+/** 建築周邊的庭院。樹木與花圃位置依照片推估，見 campus.json。 */
+export function buildGarden(b: Building, d: ZhongxiaoDetail | HepingDetail) {
   const k = new Kit({ drive: mat('#a9aaa6'), paver: mat('#c4c5c0'), grass: mat('#b3bfab'), ground: mat('#a9b39c'), line: mat('#e9e8e2'), marble: mat('#dedcd3'), brick: mat('#c3a298'), stone: mat('#b7b3a8'), soil: mat('#a1ad93'), trunk: mat('#8d7f70'), leaf: mat('#93a487'), kerb: mat('#a58b7d') });
   const slab = (m: string, [x0, z0, x1, z1]: readonly [number, number, number, number], y: number, deep = 0.3) => k.box(m, [x0, y - deep, z0], [x1, y, z1]);
   d.garden.surfaces.forEach((s, i) => slab(s.kind, s.rect, 0.1 + i * 0.012));
@@ -33,6 +33,22 @@ export function buildGarden(b: Building, d: ZhongxiaoDetail) {
       kit.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
       return kit;
     }, x, 0, z, turn, s);
+  }
+  for (const [x, z, h] of d.garden.palms ?? []) {
+    const s = h / 8, turn = x + z;
+    k.part('palmTrunk', 'trunk', () => new THREE.CylinderGeometry(0.17, 0.26, 7, 8).translate(0, 3.5, 0), x, 0, z, turn, s);
+    for (let i = 0; i < 22; i++) k.part(`frond${i % 2}`, 'leaf', () => {
+      // 中段寬、末端下垂的葉片
+      const f = new THREE.PlaneGeometry(2.3, 0.62, 5, 2), p = f.getAttribute('position'), lift = i % 2 ? 0.75 : 0.1;
+      for (let j = 0; j < p.count; j++) { const t = (p.getX(j) + 1.15) / 2.3, w = Math.sin(Math.PI * (0.12 + 0.8 * t)), v = p.getY(j) * w; p.setXYZ(j, 0.1 + 2 * t, 7 + lift * t * 1.6 - 2.1 * t * t - Math.abs(v) * 0.5, v); }
+      f.computeVertexNormals();
+      const back = f.clone().toNonIndexed(), q = back.getAttribute('position'), nn = back.getAttribute('normal');
+      for (let j = 0; j < q.count; j += 3) { const a = new THREE.Vector3().fromBufferAttribute(q, j), e = new THREE.Vector3().fromBufferAttribute(q, j + 1); q.setXYZ(j, e.x, e.y, e.z); q.setXYZ(j + 1, a.x, a.y, a.z); }
+      for (let j = 0; j < nn.count; j++) nn.setXYZ(j, -nn.getX(j), -nn.getY(j), -nn.getZ(j));
+      const front = f.toNonIndexed(), out = new THREE.BufferGeometry();
+      for (const key of ['position', 'normal']) out.setAttribute(key, new THREE.Float32BufferAttribute([...front.getAttribute(key).array, ...back.getAttribute(key).array], 3));
+      return out;
+    }, x, 0, z, turn + (i * Math.PI) / 11, s);
   }
   const g = k.build();
   g.position.set(d.origin[0], 0, -d.origin[1]);

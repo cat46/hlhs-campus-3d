@@ -11,14 +11,18 @@ export interface Building {
 type Rect = [x0: number, z0: number, x1: number, z1: number];
 type Spot = [x: number, z: number, y: number];
 /** 已建細部模型的建築。座標為建築區域座標（公尺）：X 沿長向，Z 負向為正面 */
-interface DetailBase { origin: Point; baysSouthWest: number; baysNorthEast: number; baysSource?: string; sizes: Record<string, Fact<number>>; /** room：搜尋這個空間時直接帶到此視角 */
+interface DetailBase { origin: Point; sizes: Record<string, Fact<number>>; /** room：搜尋這個空間時直接帶到此視角 */
   views: { name: string; eye: Spot; look: Spot; room?: string }[] }
-export interface ZhongxiaoDetail extends DetailBase { kind: 'zhongxiao'; terraces: Point[]; steps: Point; garden: Garden }
+/** 門廊兩側的開間數 */
+interface Bays { baysSouthWest: number; baysNorthEast: number; baysSource?: string }
+export interface ZhongxiaoDetail extends DetailBase, Bays { kind: 'zhongxiao'; terraces: Point[]; steps: Point; garden: Garden }
 /** endWall：東北端開口，沿牆由海側往中庭側的比例起訖、高度起訖、是否為花磚 */
-export interface RenaiDetail extends DetailBase { kind: 'renai'; linkStart: number; endWall: [f0: number, f1: number, y0: number, y1: number, screen: number][] }
-export type Detail = ZhongxiaoDetail | RenaiDetail;
+export interface RenaiDetail extends DetailBase, Bays { kind: 'renai'; linkStart: number; endWall: [f0: number, f1: number, y0: number, y1: number, screen: number][] }
+/** court：忠孝樓往信義樓連廊的範圍 x0、x1、z0、z1 */
+export interface HepingDetail extends DetailBase { kind: 'heping'; court: [x0: number, x1: number, z0: number, z1: number]; garden: Garden }
+export type Detail = ZhongxiaoDetail | RenaiDetail | HepingDetail;
 /** 忠孝、仁愛兩棟之間的庭院與前後庭；surfaces 依序鋪設 */
-export interface Garden { verified: boolean; source: string; surfaces: { kind: string; rect: Rect }[]; lines: Rect[]; beds: Rect[]; trees: Spot[]; shrubs: Spot[] }
+export interface Garden { verified: boolean; source: string; surfaces: { kind: string; rect: Rect }[]; lines: Rect[]; beds: Rect[]; trees: Spot[]; shrubs: Spot[]; palms?: Spot[] }
 export interface Strip { width: number; line: Point[] }
 export interface Campus {
   meta: {
@@ -65,6 +69,7 @@ const SIZE_NAMES: Record<string, string> = {
   porticoDepth: '門廊深度', porticoHeight: '門廊柱高', porticoCentre: '門廊中心偏移', wingLength: '端部樓梯間長度',
   clearHeight: '地板到天花板', corridorWidth: '中庭側走廊寬', seaCorridorWidth: '海側走道寬', depth: '建築深度', plinth: '1 樓地板高出地面', basementDepth: '地下室樓梯深度', hallWidth: '穿堂寬度', shortBay: '門廊旁短開間',
   endSouthWest: '西南端位置', endNorthEast: '東北端位置', linkWidth: '兩端連廊寬', sideStairWidth: '側樓梯寬', sideLandingWidth: '側樓梯平台長', sideLandingDepth: '側樓梯平台深',
+  drumRadius: '圓弧端半徑', drumStraight: '圓弧端直段長', endGap: '與信義樓間距', canopyHeight: '頂樓露台淨高', canopyReach: '弧形屋簷出挑', balconyDepth: '外挑陽台深', terraceDepth: '2 樓環狀平台寬', bridgeLength: '與仁愛樓連橋長', mosaicDepth: '磁磚量體外凸', grandStairWidth: '海側大階梯寬', courtLinkHeight: '忠孝樓往信義樓連廊高',
 };
 
 /** 由資料本身產生待確認清單，不另外維護一份 */
@@ -81,6 +86,7 @@ export function pending(campus: Campus): { title: string; items: string[] }[] {
     { title: '樓梯位置', items: names((b) => b.stairs.value === null) },
     { title: '樓層用途', items: emptyFloors },
     ...campus.buildings.map((b) => ({ title: `${b.name}：以照片推估的尺寸`, items: Object.entries(b.detail?.sizes ?? {}).filter(([, f]) => !f.verified).map(([k, f]) => `${SIZE_NAMES[k] ?? k} ${f.value} 公尺`) })),
+    { title: '建築輪廓', items: campus.buildings.filter((b) => b.footprintSource.includes('待確認')).map((b) => `${b.name}：${b.footprintSource}`) },
     { title: '連通走廊高度', items: campus.site.walkways.height.value === null ? ['連通走廊'] : [] },
     { title: '已有資料，等待核實樓層數', items: names((b) => !b.floors.verified) },
   ].filter((g) => g.items.length);
