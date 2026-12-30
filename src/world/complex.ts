@@ -202,14 +202,14 @@ export function buildComplex(b: Building, d: ComplexDetail) {
     k.box('paver', [t0 + 0.15, F - 0.06, zt], [t1 - 0.15, F, z1 - 0.15]);
     for (const x of [t0 + 0.32, 0.7, 8, t1 - 0.35]) k.box('tile', [x - 0.3, base, z1 - 0.62], [x + 0.3, F - 0.7, z1 - 0.02], (_x, y) => (y > F - 0.8 ? 0.8 : 1));
     rail(t0 + 0.08, zt, t0 + 0.08, z1 - 0.08, F);
-    // 空橋由露台東端斜向忠孝樓 2 樓走廊
-    const from: Point = [t1 - 0.6, z1 - 1.9], dx = bx - from[0], dz = bz - from[1], run = Math.hypot(dx, dz), ux = dx / run, uz = dz / run, hw = d.southWidth / 2, sky = -Math.atan2(dz, dx);
+    // 空橋與露台成一直線，直通忠孝樓 2 樓走廊
+    const from: Point = [t1 - 0.6, bz], dx = bx - from[0], dz = bz - from[1], run = Math.hypot(dx, dz), ux = dx / run, uz = dz / run, hw = d.southWidth / 2, sky = -Math.atan2(dz, dx);
     const spot = (s: number, v: number): Point => [from[0] + ux * s - uz * v, from[1] + uz * s + ux * v], tilt = Math.atan2(by - F, run);
-    rail(t0 + 0.08, z1 - 0.08, 11.2, z1 - 0.08, F);
+    rail(t0 + 0.08, z1 - 0.08, t1, z1 - 0.08, F);
     for (const [m, t, w, y] of [['tile', 0.7, 2 * hw, -0.39], ['pebble', 0.05, 2 * hw - 0.3, -0.03]] as const) k.add(m, new THREE.BoxGeometry(run, t, w).rotateZ(tilt).rotateY(sky).translate(from[0] + dx / 2, (F + by) / 2 + y, from[1] + dz / 2), (_x, yy) => (m === 'tile' && yy < by - 0.6 ? 0.8 : 1));
     for (const v of [-hw + 0.1, hw - 0.1]) { 
       // 不鏽鋼雙層扶手，靠停車場側到忠孝樓前往外展開
-      const flare = v < 0 ? 0.8 : 0, legs: Point[] = [[v < 0 ? 1.6 : 0.4, v], [run - 3, v], [run, v - flare]];
+      const flare = v < 0 ? 0.8 : 0, legs: Point[] = [[0.7, v], [run - 3, v], [run, v - flare]];
       legs.slice(1).forEach(([s1, v1], i) => {
         const [s0, v0] = legs[i]!, a = spot(s0, v0), c = spot(s1, v1), level = (s: number) => F + ((by - F) * s) / run, len = Math.hypot(c[0] - a[0], c[1] - a[1]), turn = -Math.atan2(c[1] - a[1], c[0] - a[0]), tip = Math.atan2(level(s1) - level(s0), len), mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2, my = (level(s0) + level(s1)) / 2;
         for (const [h, t] of [[1.1, 0.06], [0.84, 0.05], [0.2, 0.04]] as const) k.add('stainless', new THREE.BoxGeometry(len, t, t).rotateZ(tip).rotateY(turn).translate(mx, my + h, mz));
