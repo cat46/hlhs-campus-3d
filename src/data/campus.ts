@@ -50,7 +50,9 @@ export interface PoolDetail extends DetailBase { kind: 'pool'; bands: number; te
 export interface DeckDetail extends DetailBase { kind: 'deck'; /** 平時是否開放，步行導覽依此判斷 */ open: Fact<boolean>; garden: Garden }
 /** 體育館海側的白色大樓。sections：由西南往東北，鐵皮屋、較高段、平屋頂段的 x 分界 */
 export interface AnnexDetail extends DetailBase { kind: 'annex'; sections: [number, number, number, number] }
-export type Detail = AnnexDetail | PoolDetail | DeckDetail | GatehouseDetail | GymDetail | ArtsDetail | ScienceDetail | ComplexDetail | LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
+/** 學生宿舍，只含外觀。part：哪一棟；walls：基地矮牆的 z 與 x 起訖 */
+export interface DormDetail extends DetailBase { kind: 'dorm'; part: 'one' | 'two' | 'three' | 'dining' | 'lounge'; walls?: [z: number, x0: number, x1: number][]; garden?: Garden }
+export type Detail = DormDetail | AnnexDetail | PoolDetail | DeckDetail | GatehouseDetail | GymDetail | ArtsDetail | ScienceDetail | ComplexDetail | LibraryDetail | ZhongxiaoDetail | RenaiDetail | HepingDetail | XinyiDetail | OldLibraryDetail;
 /** 忠孝、仁愛兩棟之間的庭院與前後庭；surfaces 依序鋪設 */
 export interface Garden { verified: boolean; source: string; surfaces: { kind: string; rect: Rect }[]; lines: Rect[]; beds: Rect[]; trees: Spot[]; shrubs: Spot[]; palms?: Spot[]; /** 無障礙停車格的藍線 */ blue?: Rect[]; /** 黃色標線 */ yellow?: Rect[] }
 /** 操場低地，採綜合大樓區域座標。near：建築兩側由高到低的 [z, 高處 x, 低處 x]；far、side：遠端與側邊漸升範圍；back：沿科學樓牆面的界線 */
@@ -147,7 +149,7 @@ export function placeAt({ buildings, site }: Campus, p: Point, y: number): strin
 }
 
 const SIZE_NAMES: Record<string, string> = {
-  roofHeight: '平屋頂高', blockHeight: '較高段屋頂高', shedEave: '鐵皮屋簷高', shedRidge: '鐵皮屋屋脊高', width: '寬度', eaveHeight: '屋簷高', crestHeight: '高段屋頂最高點', lowCrestHeight: '低段屋頂最高點', bowFoot: '拱形雨棚落腳高', bowHeight: '拱形雨棚頂高', bowOut: '拱形雨棚出挑', terraceHeight: '西南側平台高', deckHeight: '平台高出校園地面', gap: '平台到海側矮牆的距離', wingBack: '籃球場側翼棟往海側突出', wingShort: '體育館側翼棟內縮',
+  mainLength: '兩層主體長', setback: '主體退縮', hallHeight: '單層部分屋頂高', stackHeight: '方形煙道高', ridgeHeight: '鐵皮屋頂最高點', canopyLength: '弧頂走廊長', galleryLength: '外走廊段長', stairWidth: '樓梯間寬', towerHeight: '樓梯塔高', endBay: '端部開間寬', splitAt: '兩段分界位置', roofHeight: '平屋頂高', blockHeight: '較高段屋頂高', shedEave: '鐵皮屋簷高', shedRidge: '鐵皮屋屋脊高', width: '寬度', eaveHeight: '屋簷高', crestHeight: '高段屋頂最高點', lowCrestHeight: '低段屋頂最高點', bowFoot: '拱形雨棚落腳高', bowHeight: '拱形雨棚頂高', bowOut: '拱形雨棚出挑', terraceHeight: '西南側平台高', deckHeight: '平台高出校園地面', gap: '平台到海側矮牆的距離', wingBack: '籃球場側翼棟往海側突出', wingShort: '體育館側翼棟內縮',
   slab: '樓板厚度', length: '全長', bay: '柱距', roomDepth: '教室深度', rearLine: '背面牆位置', porticoWidth: '門廊寬度',
   porticoDepth: '門廊深度', porticoHeight: '門廊柱高', porticoCentre: '門廊中心偏移', wingLength: '端部樓梯間長度',
   clearHeight: '地板到天花板', corridorWidth: '中庭側走廊寬', seaCorridorWidth: '海側走道寬', depth: '建築深度', plinth: '1 樓地板高出地面', basementDepth: '地下室樓梯深度', hallWidth: '穿堂寬度', shortBay: '門廊旁短開間',

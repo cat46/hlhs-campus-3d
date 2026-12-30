@@ -2768,7 +2768,7 @@
    "name": "宿舍一棟",
    "nameEn": null,
    "zone": "dorm",
-   "color": "#9a958a",
+   "color": "#bd8f86",
    "center": [-130.2, 30.9],
    "heading": 39.6,
    "footprint": [
@@ -2796,14 +2796,117 @@
     "captions": []
    },
    "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintVerified": false,
+   "detail": {
+    "kind": "dorm",
+    "part": "one",
+    "origin": [-132.43, 27.49],
+    "walls": [
+     [16.15, -61.05, 22.95],
+     [-39.05, -43.05, 22.95]
+    ],
+    "garden": {
+     "verified": false,
+     "source": "照片推估",
+     "surfaces": [
+      {
+       "kind": "drive",
+       "rect": [-42.55, -18.15, 23.95, -5.25]
+      },
+      {
+       "kind": "drive",
+       "rect": [16.95, -18.15, 23.95, 16.15]
+      },
+      {
+       "kind": "ground",
+       "rect": [-41.05, 8.15, 16.95, 15.75]
+      },
+      {
+       "kind": "ground",
+       "rect": [-14.05, -38.85, 22.95, -36.35]
+      },
+      {
+       "kind": "grass",
+       "rect": [-77.05, -36.85, -61.95, -6.85]
+      },
+      {
+       "kind": "grass",
+       "rect": [-38.05, -15.85, -31.55, -10.35]
+      },
+      {
+       "kind": "grass",
+       "rect": [-2.05, -17.05, 5.95, -13.85]
+      }
+     ],
+     "lines": [
+      [-29.05, -7.95, -13.05, -7.8],
+      [-29.05, -10.05, -14.05, -9.9],
+      [-29.05, -10.05, -28.9, -7.8],
+      [-14.05, -15.45, -13.9, -9.9],
+      [-27.05, -15.45, -13.9, -15.3]
+     ],
+     "beds": [],
+     "shrubs": [],
+     "trees": [
+      [2.95, -15.25, 7.5],
+      [11.45, -12.45, 9.5],
+      [-34.05, -12.05, 11],
+      [-35.55, -15.25, 8.5],
+      [-28.05, 11.65, 9.5],
+      [-9.05, 12.15, 7],
+      [6.95, 12.65, 7.5],
+      [10.95, -41.85, 9],
+      [-5.05, -41.85, 9.5],
+      [19.95, -40.85, 8]
+     ]
+    },
+    "sizes": {
+     "clearHeight": { "value": 3.0, "verified": false, "source": "照片與地圖輪廓推估" },
+     "slab": { "value": 0.3, "verified": false, "source": "照片與地圖輪廓推估" },
+     "plinth": { "value": 0.35, "verified": false, "source": "照片與地圖輪廓推估" },
+     "length": { "value": 34.2, "verified": false, "source": "照片與地圖輪廓推估" },
+     "depth": { "value": 19.6, "verified": false, "source": "照片與地圖輪廓推估" },
+     "mainLength": { "value": 25.2, "verified": false, "source": "照片與地圖輪廓推估" },
+     "setback": { "value": 4.0, "verified": false, "source": "照片與地圖輪廓推估" },
+     "hallHeight": { "value": 4.1, "verified": false, "source": "照片與地圖輪廓推估" },
+     "stackHeight": { "value": 10.2, "verified": false, "source": "照片與地圖輪廓推估" },
+     "eaveHeight": { "value": 8.3, "verified": false, "source": "照片與地圖輪廓推估" },
+     "ridgeHeight": { "value": 9.7, "verified": false, "source": "照片與地圖輪廓推估" },
+     "canopyLength": { "value": 12.4, "verified": false, "source": "照片與地圖輪廓推估" }
+    },
+    "views": [
+     {
+      "name": "入口",
+      "eye": [27, -17, 2],
+      "look": [12, -6, 2.4]
+     },
+     {
+      "name": "斜角",
+      "eye": [36, -24, 15],
+      "look": [2, -2, 3]
+     },
+     {
+      "name": "中庭側",
+      "eye": [-1, -17, 7],
+      "look": [-6, -4, 3]
+     },
+     {
+      "name": "校區側",
+      "eye": [20, 33, 9],
+      "look": [-3, 6, 4]
+     }
+    ]
+   },
+   "notes": [
+    { "value": "這裡只呈現建築外觀，內部不公開。", "verified": false, "source": null }
+   ]
   },
   {
    "id": "dorm2",
    "name": "宿舍二棟",
    "nameEn": null,
    "zone": "dorm",
-   "color": "#9a958a",
+   "color": "#b3a28c",
    "center": [-150.3, 4],
    "heading": 39.7,
    "footprint": [
@@ -2826,14 +2929,51 @@
     "captions": []
    },
    "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintVerified": false,
+   "detail": {
+    "kind": "dorm",
+    "part": "two",
+    "origin": [-150.38, 4.06],
+    "sizes": {
+     "clearHeight": { "value": 3.0, "verified": false, "source": "照片與地圖輪廓推估" },
+     "slab": { "value": 0.3, "verified": false, "source": "照片與地圖輪廓推估" },
+     "plinth": { "value": 0.35, "verified": false, "source": "照片與地圖輪廓推估" },
+     "length": { "value": 24, "verified": false, "source": "照片與地圖輪廓推估" },
+     "depth": { "value": 12.9, "verified": false, "source": "照片與地圖輪廓推估" },
+     "corridorWidth": { "value": 2, "verified": false, "source": "照片與地圖輪廓推估" },
+     "galleryLength": { "value": 8, "verified": false, "source": "照片與地圖輪廓推估" },
+     "stairWidth": { "value": 4.4, "verified": false, "source": "照片與地圖輪廓推估" },
+     "eaveHeight": { "value": 8.3, "verified": false, "source": "照片與地圖輪廓推估" },
+     "ridgeHeight": { "value": 9.7, "verified": false, "source": "照片與地圖輪廓推估" }
+    },
+    "views": [
+     {
+      "name": "中庭側",
+      "eye": [1, -18, 1.8],
+      "look": [-1, -5, 3.6]
+     },
+     {
+      "name": "斜角",
+      "eye": [10, -19, 11],
+      "look": [-2, 0, 3]
+     },
+     {
+      "name": "校區側",
+      "eye": [-14, 31, 8],
+      "look": [-1, 5, 4]
+     }
+    ]
+   },
+   "notes": [
+    { "value": "這裡只呈現建築外觀，內部不公開。", "verified": false, "source": null }
+   ]
   },
   {
    "id": "dorm3",
    "name": "宿舍三棟",
    "nameEn": null,
    "zone": "dorm",
-   "color": "#9a958a",
+   "color": "#96958f",
    "center": [-168.9, -1.9],
    "heading": 125.7,
    "footprint": [
@@ -2860,14 +3000,56 @@
     "captions": []
    },
    "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintVerified": false,
+   "detail": {
+    "kind": "dorm",
+    "part": "three",
+    "origin": [-170.53, -4.17],
+    "sizes": {
+     "clearHeight": { "value": 3.0, "verified": false, "source": "照片與地圖輪廓推估" },
+     "slab": { "value": 0.3, "verified": false, "source": "照片與地圖輪廓推估" },
+     "plinth": { "value": 0.35, "verified": false, "source": "照片與地圖輪廓推估" },
+     "length": { "value": 43.8, "verified": false, "source": "照片與地圖輪廓推估" },
+     "depth": { "value": 23.2, "verified": false, "source": "照片與地圖輪廓推估" },
+     "corridorWidth": { "value": 1.9, "verified": false, "source": "照片與地圖輪廓推估" },
+     "towerReach": { "value": 5.8, "verified": false, "source": "照片與地圖輪廓推估" },
+     "towerWidth": { "value": 4.2, "verified": false, "source": "照片與地圖輪廓推估" },
+     "towerHeight": { "value": 13.4, "verified": false, "source": "照片與地圖輪廓推估" },
+     "bay": { "value": 3.65, "verified": false, "source": "照片與地圖輪廓推估" }
+    },
+    "views": [
+     {
+      "name": "中庭側",
+      "eye": [3, -25, 2],
+      "look": [-4, -5, 5]
+     },
+     {
+      "name": "斜角",
+      "eye": [-25, -38, 20],
+      "look": [1, -4, 4]
+     },
+     {
+      "name": "背面",
+      "eye": [-37, 32, 3],
+      "look": [-6, 10, 5.4]
+     },
+     {
+      "name": "校區側端",
+      "eye": [48, -12, 12],
+      "look": [16, 4, 4]
+     }
+    ]
+   },
+   "notes": [
+    { "value": "這裡只呈現建築外觀，內部不公開。", "verified": false, "source": null }
+   ]
   },
   {
    "id": "dorm4",
    "name": "宿舍餐廳",
    "nameEn": null,
    "zone": "dorm",
-   "color": "#9a958a",
+   "color": "#c4826c",
    "center": [-150.5, 47.5],
    "heading": 39.5,
    "footprint": [
@@ -2890,14 +3072,55 @@
     "captions": []
    },
    "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintVerified": false,
+   "detail": {
+    "kind": "dorm",
+    "part": "dining",
+    "origin": [-150.52, 47.51],
+    "sizes": {
+     "clearHeight": { "value": 3.3, "verified": false, "source": "照片與地圖輪廓推估" },
+     "slab": { "value": 0.3, "verified": false, "source": "照片與地圖輪廓推估" },
+     "plinth": { "value": 0.45, "verified": false, "source": "照片與地圖輪廓推估" },
+     "length": { "value": 35.8, "verified": false, "source": "照片與地圖輪廓推估" },
+     "depth": { "value": 17.6, "verified": false, "source": "照片與地圖輪廓推估" },
+     "balconyDepth": { "value": 1.5, "verified": false, "source": "照片與地圖輪廓推估" },
+     "endBay": { "value": 4.9, "verified": false, "source": "照片與地圖輪廓推估" },
+     "eaveReach": { "value": 1.6, "verified": false, "source": "照片與地圖輪廓推估" },
+     "fasciaHeight": { "value": 1.35, "verified": false, "source": "照片與地圖輪廓推估" }
+    },
+    "views": [
+     {
+      "name": "中庭側",
+      "eye": [30, 20, 1.8],
+      "look": [8, 5, 5.8]
+     },
+     {
+      "name": "斜角",
+      "eye": [34, 29, 16],
+      "look": [1, 2, 5]
+     },
+     {
+      "name": "路側",
+      "eye": [22, -26, 2],
+      "look": [4, -8, 5.6]
+     },
+     {
+      "name": "西南端",
+      "eye": [-34, -13, 4],
+      "look": [-17, -1, 5.4]
+     }
+    ]
+   },
+   "notes": [
+    { "value": "這裡只呈現建築外觀，內部不公開。", "verified": false, "source": null }
+   ]
   },
   {
    "id": "dorm5",
    "name": "宿舍交誼廳",
    "nameEn": null,
    "zone": "dorm",
-   "color": "#9a958a",
+   "color": "#8fa892",
    "center": [-167.3, 18.8],
    "heading": 38.4,
    "footprint": [
@@ -2920,7 +3143,43 @@
     "captions": []
    },
    "footprintSource": "OpenStreetMap",
-   "footprintVerified": false
+   "footprintVerified": false,
+   "detail": {
+    "kind": "dorm",
+    "part": "lounge",
+    "origin": [-167.3, 18.8],
+    "sizes": {
+     "clearHeight": { "value": 3.0, "verified": false, "source": "照片與地圖輪廓推估" },
+     "slab": { "value": 0.2, "verified": false, "source": "照片與地圖輪廓推估" },
+     "plinth": { "value": 0.2, "verified": false, "source": "照片與地圖輪廓推估" },
+     "length": { "value": 27.2, "verified": false, "source": "照片與地圖輪廓推估" },
+     "depth": { "value": 8.8, "verified": false, "source": "照片與地圖輪廓推估" },
+     "splitAt": { "value": 0.3, "verified": false, "source": "照片與地圖輪廓推估" },
+     "hallHeight": { "value": 4.7, "verified": false, "source": "照片與地圖輪廓推估" },
+     "eaveHeight": { "value": 5.4, "verified": false, "source": "照片與地圖輪廓推估" },
+     "ridgeHeight": { "value": 6.6, "verified": false, "source": "照片與地圖輪廓推估" }
+    },
+    "views": [
+     {
+      "name": "中庭側",
+      "eye": [7, 13.5, 1.9],
+      "look": [-1, 4, 2.6]
+     },
+     {
+      "name": "斜角",
+      "eye": [13, 15, 11],
+      "look": [-1, 0, 2]
+     },
+     {
+      "name": "後側",
+      "eye": [10, -14.5, 2.2],
+      "look": [-4, -4, 2.6]
+     }
+    ]
+   },
+   "notes": [
+    { "value": "這裡只呈現建築外觀，內部不公開。", "verified": false, "source": null }
+   ]
   },
   {
    "id": "m1",
@@ -4103,7 +4362,7 @@
     },
     {
      "name": "學生宿舍",
-     "text": "宿舍在校區西側。目前為示意外觀，尚未依照片建模。",
+     "text": "宿舍在校區西側。三棟宿舍、餐廳與交誼廳圍著中庭，這裡只呈現建築外觀。",
      "eye": [-82, -60, 64],
      "look": [-150, 18, 2],
      "wide": true,
