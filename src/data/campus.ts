@@ -46,8 +46,8 @@ export interface GymDetail extends DetailBase { kind: 'gym'; baysLong: number; b
 export interface GatehouseDetail extends DetailBase { kind: 'gatehouse'; body: [number, number, number, number]; eaveEnd: number; lane: Point; gateLine: number; /** 出入口順坡的起訖 z */ ramp: Point; pier: number; pillar: Point; post: Point; wallEnds: Point; banyan: Point; steps: [number, number, number, number]; sign: string; garden: Garden }
 /** 游泳池。bands：波浪屋頂的段數；terrace：西南側平台的 x0、x1、z0、z1 */
 export interface PoolDetail extends DetailBase { kind: 'pool'; bands: number; terrace: Span4; garden: Garden }
-/** 觀海平台（下方為車棚） */
-export interface DeckDetail extends DetailBase { kind: 'deck'; /** 平時是否開放，步行導覽依此判斷 */ open: Fact<boolean>; garden: Garden }
+/** 觀海平台（下方為車棚）。lane：低一階的走道 x 範圍；gate：往仁愛樓斜坡缺口的 x 範圍 */
+export interface DeckDetail extends DetailBase { kind: 'deck'; lane: Point; gate: Point; /** 平時是否開放，步行導覽依此判斷 */ open: Fact<boolean>; garden: Garden }
 /** 體育館海側的白色大樓。sections：由西南往東北，鐵皮屋、較高段、平屋頂段的 x 分界 */
 export interface AnnexDetail extends DetailBase { kind: 'annex'; sections: [number, number, number, number] }
 /** 學生宿舍，只含外觀。part：哪一棟；walls：基地矮牆的 z 與 x 起訖 */

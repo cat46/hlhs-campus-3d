@@ -23,7 +23,8 @@ export function buildComplex(b: Building, d: ComplexDetail) {
   const bands = [0, 1, 2, 3, 4].map((f) => (f + 1) * F - 0.6), sill = (y: number) => y - 1.62;
   const materials = {
     ...palette(b.color), tile: flat('#d9cdc8'), clay: flat('#c8ada5'), band: flat('#9b7f78'), line: flat('#efe9e5'), cap: flat(BROWN), bronze: flat('#6f665b', { roughness: 0.6 }), cream: flat('#e6dcc6'),
-    awning: flat('#5f8b74', { roughness: 0.6 }), rail: flat('#8d7f72', { roughness: 0.5, metalness: 0.25 }), paver: rainable(flat('#c4a096')), riser: rainable(flat('#ddd0b4')),
+    awning: flat('#5f8b74', { roughness: 0.6 }), rail: flat('#8d7f72', { roughness: 0.5, metalness: 0.25 }), paver: rainable(flat('#c4a096')), riser: rainable(flat('#ddd0b4')), pebble: rainable(flat('#cbbfae')), kerbTile: flat('#d3b3a6'), stainless: flat('#c3bfb4', { roughness: 0.4, metalness: 0.3 }),
+    skylight: flat('#dfe6c4', { transparent: true, opacity: 0.72, roughness: 0.4, side: THREE.DoubleSide }),
   };
   const poly = (pts: Point[], y0: number, y1: number) => prism(pts.map(([x, z]): Point => [x, -z]), y0, y1);
 
@@ -205,8 +206,38 @@ export function buildComplex(b: Building, d: ComplexDetail) {
     const from: Point = [t1 - 0.6, z1 - 1.9], dx = bx - from[0], dz = bz - from[1], run = Math.hypot(dx, dz), ux = dx / run, uz = dz / run, hw = d.southWidth / 2, sky = -Math.atan2(dz, dx);
     const spot = (s: number, v: number): Point => [from[0] + ux * s - uz * v, from[1] + uz * s + ux * v], tilt = Math.atan2(by - F, run);
     rail(t0 + 0.08, z1 - 0.08, 11.2, z1 - 0.08, F);
-    for (const [m, t, w, y] of [['tile', 0.7, 2 * hw, -0.39], ['paver', 0.05, 2 * hw - 0.3, -0.03]] as const) k.add(m, new THREE.BoxGeometry(run, t, w).rotateZ(tilt).rotateY(sky).translate(from[0] + dx / 2, (F + by) / 2 + y, from[1] + dz / 2), (_x, yy) => (m === 'tile' && yy < by - 0.6 ? 0.8 : 1));
-    for (const v of [-hw + 0.1, hw - 0.1]) { const s = v < 0 ? 1.6 : 0.4, a = spot(s, v), c = spot(run, v); rail(a[0], a[1], c[0], c[1], F + ((by - F) * s) / run, by); }
+    for (const [m, t, w, y] of [['tile', 0.7, 2 * hw, -0.39], ['pebble', 0.05, 2 * hw - 0.3, -0.03]] as const) k.add(m, new THREE.BoxGeometry(run, t, w).rotateZ(tilt).rotateY(sky).translate(from[0] + dx / 2, (F + by) / 2 + y, from[1] + dz / 2), (_x, yy) => (m === 'tile' && yy < by - 0.6 ? 0.8 : 1));
+    for (const v of [-hw + 0.1, hw - 0.1]) { 
+      // 不鏽鋼雙層扶手，靠停車場側到忠孝樓前往外展開
+      const flare = v < 0 ? 0.8 : 0, legs: Point[] = [[v < 0 ? 1.6 : 0.4, v], [run - 3, v], [run, v - flare]];
+      legs.slice(1).forEach(([s1, v1], i) => {
+        const [s0, v0] = legs[i]!, a = spot(s0, v0), c = spot(s1, v1), level = (s: number) => F + ((by - F) * s) / run, len = Math.hypot(c[0] - a[0], c[1] - a[1]), turn = -Math.atan2(c[1] - a[1], c[0] - a[0]), tip = Math.atan2(level(s1) - level(s0), len), mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2, my = (level(s0) + level(s1)) / 2;
+        for (const [h, t] of [[1.1, 0.06], [0.84, 0.05], [0.2, 0.04]] as const) k.add('stainless', new THREE.BoxGeometry(len, t, t).rotateZ(tip).rotateY(turn).translate(mx, my + h, mz));
+        k.add('kerbTile', new THREE.BoxGeometry(len, 0.2, 0.16).rotateZ(tip).rotateY(turn).translate(mx, my + 0.05, mz));
+        const posts = Math.max(1, Math.round(len / 1.5)), bars = fine ? Math.round(len / 0.16) : 0;
+        for (let j = 0; j <= posts; j++) { const t = j / posts; k.part('bridgePost', 'stainless', () => new THREE.BoxGeometry(0.06, 1.1, 0.06).translate(0, 0.55, 0), a[0] + (c[0] - a[0]) * t, level(s0 + (s1 - s0) * t), a[1] + (c[1] - a[1]) * t, turn); }
+        for (let j = 0; j <= bars; j++) { const t = j / bars; k.part('bridgeBar', 'stainless', () => new THREE.BoxGeometry(0.025, 0.64, 0.025).translate(0, 0.52, 0), a[0] + (c[0] - a[0]) * t, level(s0 + (s1 - s0) * t), a[1] + (c[1] - a[1]) * t, turn); }
+      });
+    }
+    // 往外展開處的三角形橋面
+    { const o = hw - 0.1, p = [spot(run - 3, -o), spot(run, -o), spot(run, -o - 0.8)]; for (const [m, t0, t1] of [['tile', by - 0.7, by - 0.05], ['pebble', by - 0.05, by - 0.004]] as const) k.add(m, poly(p, t0, t1)); }
+    // 忠孝樓出口的弧形採光罩與兩根立柱
+    if (fine) {
+      const depth = 2.3, wide = 2 * hw + 0.3, drop = 0.75, [cx0, cz0] = spot(run - 0.1, -0.1), at = (g: THREE.BufferGeometry) => g.rotateY(sky + P).translate(cx0, by, cz0), eaves = 2.62;
+      const curve = (u: number): [number, number] => [depth * Math.sin((u * P) / 2), eaves + drop * Math.cos((u * P) / 2) - 0.1], n = 6;
+      for (let i = 0; i < n; i++) {
+        const [xa, ya] = curve(i / n), [xb, yb] = curve((i + 1) / n), len = Math.hypot(xb - xa, yb - ya), tip = Math.atan2(yb - ya, xb - xa), place = (g: THREE.BufferGeometry, w: number) => at(g.rotateZ(tip).translate((xa + xb) / 2, (ya + yb) / 2, w));
+        k.add('skylight', place(new THREE.BoxGeometry(len, 0.03, wide), 0));
+        for (let j = 0; j <= 4; j++) k.add('cream', place(new THREE.BoxGeometry(len + 0.02, 0.07, 0.07), -wide / 2 + (wide * j) / 4));
+      }
+      for (const [u, h] of [[0.06, eaves + drop - 0.12], [depth, eaves - 0.12], [depth * 0.71, eaves + drop * 0.71 - 0.1]] as const) k.add('cream', at(new THREE.BoxGeometry(0.1, 0.12, wide).translate(u, h, 0)));
+      for (const s of [-1, 1]) { k.add('cream', at(new THREE.BoxGeometry(0.1, eaves, 0.1).translate(depth, eaves / 2 - 0.1, s * (hw - 0.05)))); k.add('cream', at(new THREE.BoxGeometry(depth, 0.1, 0.08).translate(depth / 2, eaves - 0.12, (s * wide) / 2)));
+        const side = new THREE.Shape([new THREE.Vector2(0, eaves - 0.1), ...Array.from({ length: 9 }, (_, i) => new THREE.Vector2(...curve(i / 8)))]);
+        k.add('skylight', at(new THREE.ExtrudeGeometry(side, { depth: 0.03, bevelEnabled: false }).translate(0, 0, (s * wide) / 2 - 0.015)));
+      }
+      // 橋頭的截水溝蓋
+      k.add('dark', new THREE.BoxGeometry(0.3, 0.02, 2 * hw - 0.5).rotateZ(tilt).rotateY(sky).translate(...((): [number, number, number] => { const [x, z] = spot(run - 2.6, 0); return [x, F + ((by - F) * (run - 2.6)) / run + 0.004, z]; })()));
+    }
     for (const s of [run * 0.38, run * 0.8]) for (const v of [-hw + 0.35, hw - 0.35]) { const [x, z] = spot(s, v); k.add('tile', new THREE.BoxGeometry(0.55, 3, 0.55).rotateY(sky).translate(x, F + ((by - F) * s) / run - 0.6 - 1.5, z)); k.add('tile', new THREE.BoxGeometry(0.55, 2, 0.55).rotateY(sky).translate(x, -up + 0.2, z)); }
     // 平台、無障礙坡道與往操場側的階梯
     k.box('clay', [t0, base, zt], [1.6, 0, z1]);

@@ -14,6 +14,7 @@ import { buildBackdrop } from './world/backdrop.ts';
 import { buildGarden } from './world/garden.ts';
 import { buildMass } from './world/buildings.ts';
 import { offset, prism, toWorld } from './world/shapes.ts';
+import { laneOutline } from './world/deck.ts';
 import { wellOutline } from './world/renai.ts';
 import { describe, fromHistory, HISTORY_FROM, loadHistory, loadWeather, parseDay, seasonOf, type WeatherFile } from './data/weather.ts';
 import { buildSite } from './world/site.ts';
@@ -29,7 +30,7 @@ async function start() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 2, 5000);
   scene.fog = new THREE.Fog('#ffffff', 420, 1500);
   const light = new Daylight(renderer, scene, campus.meta.location, 330, mobile);
-  const site = buildSite(campus, campus.buildings.flatMap((b) => (b.detail?.kind === 'renai' ? [wellOutline(b, b.detail)] : [])));
+  const site = buildSite(campus, campus.buildings.flatMap((b) => (b.detail?.kind === 'renai' ? [wellOutline(b, b.detail)] : b.detail?.kind === 'deck' ? [laneOutline(b, b.detail)] : [])));
   scene.add(buildBackdrop(light.high, light.low, light.cloud), site);
   const relief = worldRelief(campus.site.terrain);
   const models = campus.buildings.map((b) => buildMass(b, ([e, n]) => relief(e, -n)));

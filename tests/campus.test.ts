@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { floorHeight, inside, pending, placeAt, plinth, search, type Campus, linkNotes, elevatorNote } from '../src/data/campus.ts';
+import { floorHeight, inside, pending, placeAt, plinth, search, type Campus, type Point, linkNotes, elevatorNote } from '../src/data/campus.ts';
 import { describe, fromHistory, parseDay, seasonOf } from '../src/data/weather.ts';
 import { classify, fromForecast, fromHourly, fromNow, merge, num } from '../scripts/weather.ts';
 import { sunPosition, slotHour, taiwanTime } from '../src/light/sun.ts';
+
+import { laneOutline } from '../src/world/deck.ts';
 
 const campus: Campus = JSON.parse(readFileSync(new URL('../public/data/campus.json', import.meta.url), 'utf8'));
 const deg = (r: number) => (r * 180) / Math.PI;
@@ -206,4 +208,18 @@ test('郭子究音樂文化館：四館與故居都能搜尋到，且彼此不�
   assert.equal(search(campus, '音樂文化館').length, 4);
   assert.equal(search(campus, '故居')[0]!.building.id, 'm5');
   for (const a of houses) for (const b of houses) if (a !== b) assert.ok(!a.footprint.some((p) => inside(p, b.footprint)), `${a.name} 與 ${b.name}`);
+});
+
+test('車棚：走道範圍在平台前方，沒有其他鋪面、步道或樹木蓋在上面', () => {
+  const deck = campus.buildings.find((b) => b.id === 's1')!, d = deck.detail!;
+  assert.ok(d.kind === 'deck');
+  const lane = laneOutline(deck, d);
+  for (const b of campus.buildings) {
+    const garden = b.detail && 'garden' in b.detail ? b.detail.garden : undefined;
+    if (!garden || !b.detail) continue;
+    const a = (b.heading * Math.PI) / 180, [e, n] = b.detail.origin, at = (x: number, z: number): Point => [e + x * Math.sin(a) + z * Math.cos(a), n + x * Math.cos(a) - z * Math.sin(a)];
+    for (const [x, z] of garden.trees) assert.ok(!inside(at(x, z), lane), `${b.name} 的樹在走道上`);
+    for (const { rect: [x0, z0, x1, z1] } of garden.surfaces) for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) assert.ok(!inside(at(x0 + ((x1 - x0) * i) / 12, z0 + ((z1 - z0) * j) / 12), lane), `${b.name} 的鋪面蓋住走道`);
+  }
+  for (const p of campus.site.paths) for (const [i, q] of p.line.slice(1).entries()) for (let t = 0; t <= 1; t += 0.1) { const o = p.line[i]!; assert.ok(!inside([o[0] + (q[0] - o[0]) * t, o[1] + (q[1] - o[1]) * t], lane)); }
 });
