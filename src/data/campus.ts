@@ -185,8 +185,10 @@ export function pending(campus: Campus): { title: string; items: string[] }[] {
   ].filter((g) => g.items.length);
 }
 
+declare const __DATA_VERSION__: string;
+
 export async function loadCampus(): Promise<Campus> {
-  const res = await fetch('./data/campus.json');
+  const res = await fetch(`./data/campus.json?v=${__DATA_VERSION__}`);
   if (!res.ok) throw new Error(`校園資料讀取失敗（${res.status}）`);
   return res.json();
 }

@@ -372,7 +372,21 @@ async function start() {
   if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { walk: () => walk, light, orbit, renderer, night, scene, camera, view: (i: number, id = 'b4') => { const b = campus.buildings.find((x) => x.id === id)!; choose(b); view(b, i); } } });
 }
 
-start().catch((e: unknown) => {
+/** 網站剛更新時，瀏覽器可能暫存了舊的檔案；向網站重新取得後自動重整一次 */
+const refresh = async () => {
+  try {
+    if (sessionStorage.getItem('refreshed')) return false;
+    sessionStorage.setItem('refreshed', 'yes');
+    await fetch(location.pathname, { cache: 'reload' });
+    location.reload();
+    return true;
+  } catch { return false; }
+};
+
+start().then(() => { try { sessionStorage.removeItem('refreshed'); } catch { /* 不允許儲存時略過 */ } }, async (e: unknown) => {
   console.error(e);
-  document.getElementById('error')!.hidden = false;
+  const error = document.getElementById('error')!, able = !!document.createElement('canvas').getContext('webgl2');
+  if (!able) error.textContent = '這個瀏覽器沒有開啟 3D 顯示功能。請到瀏覽器設定的「系統」開啟「圖形加速」後重新啟動，或改用其他瀏覽器、手機。';
+  else if (await refresh()) return;
+  error.hidden = false;
 });
