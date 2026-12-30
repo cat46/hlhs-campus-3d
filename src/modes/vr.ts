@@ -4,6 +4,8 @@ import type { WalkMode } from './walk.ts';
 const PACE = 2.6, TURN = Math.PI / 6;
 /** 標準手把的按鍵編號 */
 const TRIGGER = 0, LOWER = 4, UPPER = 5;
+/** 左扳機或左手捏合：短按換下一站，按住這麼久（毫秒）就離開 */
+const LEAVE = 2000;
 
 interface Host {
   renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; walk: WalkMode;
@@ -16,7 +18,8 @@ interface Host {
   ended: () => void;
 }
 
-/** 頭戴裝置模式：左搖桿走動、右搖桿轉向、右扳機瞬間移動，碰撞與步行模式相同 */
+/** 頭戴裝置模式：左搖桿走動、右搖桿轉向、右扳機瞬間移動，碰撞與步行模式相同。
+ *  沒有手把時用雙手：右手捏合移動、左手捏合換站，左手捏住不放離開 */
 export async function enterVR(session: XRSession, host: Host) {
   const { renderer, scene, camera, walk } = host, xr = renderer.xr;
   const rig = new THREE.Group(), feet = walk.feet;
@@ -29,14 +32,22 @@ export async function enterVR(session: XRSession, host: Host) {
     const grip = xr.getControllerGrip(i), aim = xr.getController(i);
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.09, 4, 10).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#2b3032', fog: false }));
     grip.add(body);
-    const hand = { grip, aim, side: '' as string, held: [] as boolean[], pad: undefined as Gamepad | undefined, turned: false };
+    const hand = { grip, aim, side: '' as string, held: [] as boolean[], pad: undefined as Gamepad | undefined, turned: false, bare: false, pinch: false, since: 0 };
     aim.addEventListener('connected', (e) => {
       const source = (e as unknown as { data: XRInputSource }).data;
       hand.side = source.handedness;
       hand.pad = source.gamepad;
-      if (hand.side === 'left') grip.add(board.mesh);
+      hand.bare = !!source.hand || source.profiles.some((p) => p.includes('hand'));
+      hand.held = [];
+      if (hand.side !== 'left') return;
+      // 徒手時說明牌浮在手的上方，正對眼睛
+      if (hand.bare) scene.add(board.mesh);
+      else { grip.add(board.mesh); board.home(); }
     });
-    aim.addEventListener('disconnected', () => { hand.side = ''; hand.pad = undefined; });
+    aim.addEventListener('disconnected', () => { if (hand.side === 'left') board.mesh.removeFromParent(); hand.side = ''; hand.pad = undefined; hand.pinch = false; hand.since = 0; hand.held = []; });
+    // 有些瀏覽器的手勢不提供按鍵狀態，改由選取事件得知
+    aim.addEventListener('selectstart', () => (hand.pinch = true));
+    aim.addEventListener('selectend', () => (hand.pinch = false));
     rig.add(grip, aim);
     return hand;
   });
@@ -102,21 +113,35 @@ export async function enterVR(session: XRSession, host: Host) {
         if (Math.abs(x) > 0.7 && !h.turned) { heading -= Math.sign(x) * TURN; h.turned = true; settle(); }
         if (Math.abs(x) < 0.4) h.turned = false;
       }
-      const down = (i: number) => !!h.pad?.buttons[i]?.pressed, hit = (i: number) => down(i) && !h.held[i];
+      const down = (i: number) => !!h.pad?.buttons[i]?.pressed || (i === TRIGGER && h.pinch), hit = (i: number) => down(i) && !h.held[i];
       if (h.side === 'right') {
         if (down(TRIGGER)) { mark = aimed(h.aim); arc.visible = true; ring.visible = !!mark; if (mark) ring.position.copy(mark).y += 0.03; }
         else if (h.held[TRIGGER]) { arc.visible = ring.visible = false; if (mark) { feet.copy(mark); height = mark.y; dx = dz = 0; settle(); } mark = null; }
         for (const [i, by] of [[LOWER, 1], [UPPER, -1]] as const) if (hit(i)) { say(host.hop(by)); dx = dz = 0; face(); }
       } else if (h.side === 'left') {
+        if (down(TRIGGER)) {
+          h.since ||= now;
+          const rest = LEAVE - (now - h.since);
+          if (rest <= 0) { void session.end(); return; }
+          if (rest < LEAVE - 500) say('繼續捏住就會離開');
+        } else if (h.since) {
+          // 捏到一半放開是取消離開，不換站
+          if (now - h.since < 500) { say(host.hop(1)); dx = dz = 0; face(); } else until = 0;
+          h.since = 0;
+        }
         if (hit(LOWER)) say(host.slot());
         if (hit(UPPER)) say(host.weather());
       }
-      h.held = (h.pad?.buttons ?? []).map((b) => b.pressed);
+      h.held = [0, 1, 2, 3, 4, 5].map(down);
     }
     if (Math.hypot(dx, dz) > 1e-5) walk.advance(dx, dz);
     height += (feet.y - height) * (1 - Math.exp(-dt * 12));
     settle();
-    board.write(now < until ? note : host.where(), host.sharing());
+    for (const h of hands) if (h.bare && h.side === 'left') {
+      h.grip.getWorldPosition(board.mesh.position).y += 0.17;
+      board.mesh.lookAt(camera.getWorldPosition(head));
+    }
+    board.write(now < until ? note : host.where(), host.sharing(), hands.some((h) => h.bare && h.side));
     host.tick(dt, feet);
     renderer.render(scene, camera);
   };
@@ -139,7 +164,7 @@ export async function enterVR(session: XRSession, host: Host) {
     walk.yaw = heading + euler.setFromQuaternion(camera.quaternion, 'YXZ').y;
     xr.enabled = false;
     rig.remove(camera);
-    scene.remove(rig, arc, ring);
+    scene.remove(rig, arc, ring, board.mesh);
     camera.scale.set(1, 1, 1);
     camera.zoom = 1;
     camera.near = keep.near;
@@ -160,14 +185,15 @@ function plaque() {
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.16), new THREE.MeshBasicMaterial({ map, fog: false, toneMapped: false, side: THREE.DoubleSide }));
-  mesh.position.set(0, 0.09, -0.06);
-  mesh.rotation.x = -0.6;
+  const home = () => { mesh.position.set(0, 0.09, -0.06); mesh.rotation.set(-0.6, 0, 0); };
+  home();
   let shown = '';
   return {
-    mesh,
-    write(title: string, extra: string) {
-      if (title + extra === shown) return;
-      shown = title + extra;
+    mesh, /** 裝回手把上的位置 */ home,
+    write(title: string, extra: string, bare: boolean) {
+      const key = [title, extra, bare].join();
+      if (key === shown) return;
+      shown = key;
       g.fillStyle = '#f7f5ef';
       g.fillRect(0, 0, 768, 512);
       g.fillStyle = '#b23a27';
@@ -177,7 +203,9 @@ function plaque() {
       g.font = "700 64px 'Noto Sans TC', sans-serif";
       g.fillText(title, 40, 44, 690);
       g.font = "400 38px 'Noto Sans TC', sans-serif";
-      ['左搖桿：走動', '右搖桿：左右轉向', '右扳機：瞄準地面，放開後移過去', 'A／B：下一站／上一站', 'X／Y：換時段／換天氣', 'Meta 鍵：離開'].forEach((t, i) => g.fillText(t, 40, 142 + i * 51, 690));
+      (bare
+        ? ['右手捏合：瞄準地面，放開後移過去', '左手捏一下：換下一站', '左手捏住 2 秒：離開', '轉身或轉頭：看四周']
+        : ['左搖桿走動，右搖桿轉向', '右扳機：瞄準地面，放開後移過去', 'A／B：下一站／上一站', 'X／Y：換時段／換天氣', '左扳機：下一站，按住 2 秒離開', 'Meta 鍵：離開']).forEach((t, i) => g.fillText(t, 40, 142 + i * 51, 690));
       g.fillStyle = '#b23a27';
       g.font = "700 38px 'Noto Sans TC', sans-serif";
       g.fillText(extra, 40, 452, 690);

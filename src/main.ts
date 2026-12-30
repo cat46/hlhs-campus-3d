@@ -292,7 +292,7 @@ async function start() {
   vrButton.onclick = async () => {
     vrButton.disabled = true;
     try {
-      const session = await navigator.xr!.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor'] });
+      const session = await navigator.xr!.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor', 'hand-tracking'] });
       const { enterVR } = await import('./modes/vr.ts');
       if (guide.tour) { panel.list(); home(); }
       if (!walking()) await startWalking(atGate);
