@@ -5,6 +5,8 @@ import { Daylight, WEATHERS, type Weather } from './light/daylight.ts';
 import { Rain } from './light/rain.ts';
 import { SEASONS, SLOTS, type Season, type Slot } from './light/sun.ts';
 import { Guide } from './modes/guide.ts';
+import { Sharer, Viewer } from './modes/share.ts';
+import { readCode, showCode, type Pose } from './data/pose.ts';
 import { OrbitMode } from './modes/orbit.ts';
 import type { WalkMode } from './modes/walk.ts';
 import { Labels } from './ui/labels.ts';
@@ -86,6 +88,7 @@ async function start() {
   const walkButton = document.getElementById('walk') as HTMLButtonElement, hint = document.getElementById('hint')!, where = document.getElementById('place')!, mapBox = document.getElementById('map')!;
   const walking = () => !!walk?.on;
   const minimap = new Minimap(mapBox, campus, (p) => {
+    if (viewer.on) return;
     if (walking()) { if (!walk!.place(p)) say('這裡不能走，請點校園或田徑場內的空地'); return; }
     whole = false;
     orbit.fly(toWorld(p), 90, orbit.azimuth(), 0.6);
@@ -108,6 +111,7 @@ async function start() {
     } finally { walkButton.disabled = false; }
   };
   const enterWalking = () => {
+    stopWatching();
     whole = false;
     band.visible = false;
     if (walk && !walk.on) {
@@ -121,7 +125,8 @@ async function start() {
     }
     resize();
   };
-  const stopWalking = () => {
+  const stopWalking = () => { stopWatching(); stopWalkingOnly(); };
+  const stopWalkingOnly = () => {
     if (!walk?.on) return;
     walk.on = false;
     walk.halt();
@@ -180,6 +185,102 @@ async function start() {
   canvas.addEventListener('wheel', () => guide.pause(), { passive: true });
   addEventListener('keydown', (e) => { if (guide.tour && walking() && /^(Key[WASD]|Arrow)/.test(e.code)) guide.pause(); });
 
+  // 同步觀看：另一台裝置輸入代碼，跟著看同樣的地方
+  const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const bar = el('syncBar'), box = el<HTMLDialogElement>('sync'), codeIn = el<HTMLInputElement>('codeIn'), note = el('syncNote');
+  const shareButton = el<HTMLButtonElement>('share'), joinButton = document.querySelector<HTMLButtonElement>('#join button')!;
+  let waiting = '', watching = false;
+  const paintSync = () => {
+    bar.hidden = !sharer.on && !viewer.on;
+    bar.firstElementChild!.textContent = viewer.on ? waiting || `跟著看 ${showCode(viewer.code)}` : sharer.on ? sharer.label : '';
+    bar.lastElementChild!.textContent = viewer.on ? '停止觀看' : '停止分享';
+    el('code').hidden = !sharer.on;
+    el('code').textContent = sharer.on ? showCode(sharer.code) : '';
+    el('shareText').textContent = sharer.on ? '請另一台電腦打開同一個網站，按「同步觀看」，輸入這組代碼。接著關閉這個視窗，按「VR 眼鏡」。' : '戴 VR 眼鏡的人按這裡，取得六位數代碼。';
+    shareButton.textContent = sharer.on ? '停止分享' : '取得代碼';
+  };
+  const sharer = new Sharer(paintSync);
+  const viewer = new Viewer({
+    camera,
+    scene: (p) => {
+      const day = parseDay(p.date);
+      picker.value = day ? p.date : '';
+      light.day = day;
+      if (p.season in SEASONS) light.season = p.season as Season;
+      if ((SLOTS as readonly string[]).includes(p.slot)) light.slot = p.slot as Slot;
+      if ((WEATHERS as readonly string[]).includes(p.weather)) light.weather = p.weather as Weather;
+      report.hidden = true;
+      light.set(light.season, light.slot);
+      for (const f of paints) f();
+      night();
+      if (watching) resize();
+    },
+    status: (text) => { waiting = text; paintSync(); },
+    ended: (why) => { leaveWatching(); say(why); },
+  });
+  const pose = (near: boolean): Omit<Pose, 'n'> => {
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), round = (v: number) => Math.round(v * 1e4) / 1e4;
+    camera.updateWorldMatrix(true, false);
+    camera.matrixWorld.decompose(p, q, new THREE.Vector3());
+    return { p: [round(p.x), round(p.y), round(p.z)], q: [round(q.x), round(q.y), round(q.z), round(q.w)], near, season: light.season, slot: light.slot, weather: light.weather, date: picker.value };
+  };
+  let awake: WakeLockSentinel | undefined;
+  const enterWatching = () => {
+    guide.stop();
+    stopWalkingOnly();
+    panel.list();
+    selected = undefined;
+    whole = band.visible = false;
+    watching = true;
+    waiting = '';
+    orbit.pause(true);
+    document.body.classList.add('watching');
+    hint.hidden = true;
+    paintSync();
+    resize();
+    // 投影時不讓螢幕自動變暗
+    void navigator.wakeLock?.request('screen').then((w) => { if (watching) awake = w; else void w.release(); }, () => { /* 不支援時略過 */ });
+  };
+  const leaveWatching = () => {
+    if (!watching) return;
+    watching = false;
+    waiting = '';
+    void awake?.release();
+    awake = undefined;
+    document.body.classList.remove('watching');
+    where.hidden = true;
+    orbit.pause(false);
+    orbit.go(camera.position.clone(), new THREE.Vector3(0, 0, -6).applyQuaternion(camera.quaternion).add(camera.position), 0);
+    paintSync();
+    resize();
+  };
+  const stopWatching = () => { if (watching) { viewer.close(); leaveWatching(); } };
+  el('together').onclick = () => { note.textContent = ''; paintSync(); box.showModal(); };
+  el('syncClose').onclick = () => box.close();
+  // 還在連線時關掉視窗就取消
+  box.addEventListener('close', () => { if (!watching) viewer.close(); });
+  shareButton.onclick = async () => {
+    note.textContent = '';
+    if (sharer.on) return sharer.stop();
+    stopWatching();
+    shareButton.disabled = true;
+    shareButton.textContent = '連線中…';
+    try { await sharer.start(); } catch (e) { console.info(e); note.textContent = (e as Error).message; } finally { shareButton.disabled = false; paintSync(); }
+  };
+  el<HTMLFormElement>('join').onsubmit = async (e) => {
+    e.preventDefault();
+    const code = readCode(codeIn.value);
+    note.textContent = code ? '' : '請輸入六位數字的代碼';
+    if (!code) return codeIn.focus();
+    if (sharer.on) sharer.stop();
+    stopWatching();
+    joinButton.disabled = true;
+    joinButton.textContent = '連線中…';
+    try { await viewer.start(code); if (viewer.on) { enterWatching(); box.close(); } } catch (err) { console.info(err); note.textContent = (err as Error).message; } finally { joinButton.disabled = false; joinButton.textContent = '開始觀看'; }
+  };
+  (bar.lastElementChild as HTMLButtonElement).onclick = () => { if (watching) { stopWatching(); return; } sharer.stop(); };
+  addEventListener('pagehide', () => { if (sharer.on) sharer.stop(); viewer.close(); });
+
   // 頭戴裝置（例如 Meta Quest）：瀏覽器支援時才出現按鈕
   const vrButton = document.getElementById('vr') as HTMLButtonElement;
   const STOPS = ['gate', 'g3', 'b1', 'g1', 'b9', 'b4', 'b5', 'b3', 'g4', 'b6', 'b7', 'b8'];
@@ -214,12 +315,14 @@ async function start() {
           light.update(dt);
           rain.tick(dt);
           follow(feet.x, feet.z);
+          sharer.send(() => pose(true));
           refine();
           // 遮蔽圖要用一般相機拍
           renderer.xr.enabled = false;
           rain.survey(renderer, scene, ...light.area());
           renderer.xr.enabled = true;
         },
+        sharing: () => (sharer.on ? sharer.label : ''),
         ended: () => { reach(1); walk!.sync(); resize(); },
       });
     } catch (e) {
@@ -234,7 +337,7 @@ async function start() {
   const ray = new THREE.Raycaster();
   canvas.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
   canvas.addEventListener('pointerup', (e) => {
-    if (walking() || guide.tour) return;
+    if (walking() || watching || guide.tour) return;
     if (Math.hypot(e.clientX - down[0]!, e.clientY - down[1]!) > 6) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
@@ -314,7 +417,7 @@ async function start() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = walking() ? (w < h ? 72 : 60) : w < h ? 52 : 46;
+    camera.fov = walking() || (watching && viewer.latest?.near) ? (w < h ? 72 : 60) : w < h ? 52 : 46;
     camera.updateProjectionMatrix();
     ao?.size(w, h, renderer.getPixelRatio());
     // 轉向或切換全螢幕後，全校鳥瞰要重新取景
@@ -346,12 +449,14 @@ async function start() {
   const frame = (now: number) => {
     requestAnimationFrame(frame);
     if (renderer.xr.isPresenting) return;
-    const real = (now - last) / 1000, dt = Math.min(0.05, real);
+    const real = Math.max(0, now - last) / 1000, dt = Math.min(0.05, real);
     last = now;
-    const led = guide.update(Math.min(0.5, real)), lit = light.update(dt), moved = walking() ? walk!.update(Math.min(0.2, real)) : orbit.update(dt), raining = rain.tick(dt);
+    const led = guide.update(Math.min(0.5, real)), lit = light.update(dt), moved = watching ? viewer.update(real) : walking() ? walk!.update(Math.min(0.2, real)) : orbit.update(dt), raining = rain.tick(dt);
+    sharer.send(() => pose(walking()));
     if (!(dirty || led || lit || moved || raining)) return;
     dirty = false;
-    camera.near = walking() ? 0.15 : THREE.MathUtils.clamp(camera.position.y / 30, 0.15, 2);
+    const close = watching && viewer.latest?.near;
+    camera.near = walking() || close ? 0.15 : THREE.MathUtils.clamp(camera.position.y / 30, 0.15, 2);
     mapBox.hidden = whole;
     if (walking()) {
       const { x, y, z } = walk!.feet;
@@ -360,17 +465,23 @@ async function start() {
       const text = placeAt(campus, [x, -z], y);
       where.hidden = false;
       if (where.textContent !== text) where.textContent = text;
+    } else if (watching) {
+      const { x, y, z } = camera.position;
+      if (close) follow(x, z); else light.focus(0, 0, 330);
+      minimap.mark([x, -z], new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ').y);
+      where.hidden = !close;
+      if (close) { const text = placeAt(campus, [x, -z], y - 1.6); if (where.textContent !== text) where.textContent = text; }
     } else if (!whole) minimap.mark([orbit.controls.target.x, -orbit.controls.target.z], orbit.azimuth());
     if (!mapBox.hidden && mapBox.dataset.drawn !== 'yes') { mapBox.dataset.drawn = 'yes'; minimap.draw(); }
     camera.updateProjectionMatrix();
     refine();
     rain.survey(renderer, scene, ...light.area());
     if (ao) ao.render(); else renderer.render(scene, camera);
-    labels.place(camera, stage.clientWidth, stage.clientHeight, selected?.id, walking());
+    labels.place(camera, stage.clientWidth, stage.clientHeight, selected?.id, walking() || watching);
   };
   requestAnimationFrame(frame);
   document.body.classList.add('ready');
-  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { walk: () => walk, light, orbit, renderer, night, scene, camera, view: (i: number, id = 'b4') => { const b = campus.buildings.find((x) => x.id === id)!; choose(b); view(b, i); } } });
+  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { walk: () => walk, sharer, viewer, light, orbit, renderer, night, scene, camera, view: (i: number, id = 'b4') => { const b = campus.buildings.find((x) => x.id === id)!; choose(b); view(b, i); } } });
 }
 
 /** 網站剛更新時，瀏覽器可能暫存了舊的檔案；向網站重新取得後自動重整一次 */

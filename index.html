@@ -25,6 +25,7 @@
   <div id="map" hidden><p id="place" role="status" hidden></p><div class="sheet"></div><button aria-expanded="false">放大地圖</button></div>
   <div id="tools"><button id="home">回到全校</button><button id="full">全螢幕</button><button id="walk">步行</button><button id="vr" hidden>VR 眼鏡</button></div>
   <div id="stick" role="img" aria-label="移動搖桿"><i></i></div>
+  <div id="syncBar" role="status" hidden><span></span><button></button></div>
   <section id="guide" aria-label="導覽" hidden>
     <i id="gauge"></i>
     <p id="guideName"></p><h2 id="stopName"></h2>
@@ -40,6 +41,7 @@
     <label for="q">找處室、教室或班級</label>
     <input id="q" type="search" autocomplete="off" placeholder="例如：教務處、203">
     <div id="tours" role="group" aria-label="導覽"></div>
+    <button id="together">同步觀看</button>
     <ul id="results"></ul>
     <p id="none" hidden>找不到。試試處室全名，或三位數的班級。</p>
   </section>
@@ -56,6 +58,15 @@
   <footer><button id="todo">待確認清單</button><p>教室資料為 115 學年度，尚未核實。建築輪廓 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 貢獻者</a>。天氣：<a href="https://opendata.cwa.gov.tw/">交通部中央氣象署</a>；較早的日期為模型推算，由 <a href="https://open-meteo.com/">Open-Meteo.com</a> 資料整理（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant">CC BY 4.0</a>）</p></footer>
 </aside>
 <dialog id="pending" aria-labelledby="pt"><h2 id="pt" tabindex="-1" autofocus>待確認清單</h2><div id="pendingList"></div><button id="close">關閉</button></dialog>
+<dialog id="sync" aria-labelledby="st">
+  <h2 id="st" tabindex="-1" autofocus>同步觀看</h2>
+  <p>一台裝置分享，其他電腦輸入代碼，就會跟著看到同樣的地方。</p>
+  <section><h3>分享我的畫面</h3><p id="shareText">戴 VR 眼鏡的人按這裡，取得六位數代碼。</p><p id="code" hidden></p><button id="share">取得代碼</button></section>
+  <form id="join"><h3><label for="codeIn">觀看別人的畫面</label></h3><div><input id="codeIn" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="六位數代碼"><button>開始觀看</button></div></form>
+  <p id="syncNote" role="alert"></p>
+  <p class="small">只傳送位置、視線方向、日期時段與天氣，不傳聲音或影像。配對由外部服務 PeerJS 協助，過程會用到裝置的網路位址。</p>
+  <button id="syncClose">關閉</button>
+</dialog>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

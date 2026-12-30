@@ -12,6 +12,7 @@ interface Host {
   /** 換到下一站或上一站，回傳站名 */ hop: (by: number) => string;
   /** 換下一個時段，回傳名稱 */ slot: () => string;
   /** 換下一種天氣，回傳名稱 */ weather: () => string;
+  /** 同步觀看的代碼，沒有分享時為空字串 */ sharing: () => string;
   ended: () => void;
 }
 
@@ -75,7 +76,8 @@ export async function enterVR(session: XRSession, host: Host) {
   const face = () => { heading = walk.yaw - euler.setFromQuaternion(camera.quaternion, 'YXZ').y; height = feet.y; settle(); };
 
   const loop = (now: number) => {
-    const dt = Math.min(0.1, last ? (now - last) / 1000 : 0);
+    // 頭戴裝置給的時間偶爾會倒退，負的時間差會讓高度與光線失控
+    const dt = THREE.MathUtils.clamp(last ? (now - last) / 1000 : 0, 0, 0.1);
     last = now;
     xr.updateCamera(camera);
     if (!ready) {
@@ -114,7 +116,7 @@ export async function enterVR(session: XRSession, host: Host) {
     if (Math.hypot(dx, dz) > 1e-5) walk.advance(dx, dz);
     height += (feet.y - height) * (1 - Math.exp(-dt * 12));
     settle();
-    board.write(now < until ? note : host.where());
+    board.write(now < until ? note : host.where(), host.sharing());
     host.tick(dt, feet);
     renderer.render(scene, camera);
   };
@@ -163,9 +165,9 @@ function plaque() {
   let shown = '';
   return {
     mesh,
-    write(title: string) {
-      if (title === shown) return;
-      shown = title;
+    write(title: string, extra: string) {
+      if (title + extra === shown) return;
+      shown = title + extra;
       g.fillStyle = '#f7f5ef';
       g.fillRect(0, 0, 768, 512);
       g.fillStyle = '#b23a27';
@@ -175,7 +177,10 @@ function plaque() {
       g.font = "700 64px 'Noto Sans TC', sans-serif";
       g.fillText(title, 40, 44, 690);
       g.font = "400 38px 'Noto Sans TC', sans-serif";
-      ['左搖桿：走動', '右搖桿：左右轉向', '右扳機：瞄準地面，放開後移過去', 'A／B：下一站／上一站', 'X／Y：換時段／換天氣', 'Meta 鍵：離開'].forEach((t, i) => g.fillText(t, 40, 148 + i * 57, 690));
+      ['左搖桿：走動', '右搖桿：左右轉向', '右扳機：瞄準地面，放開後移過去', 'A／B：下一站／上一站', 'X／Y：換時段／換天氣', 'Meta 鍵：離開'].forEach((t, i) => g.fillText(t, 40, 142 + i * 51, 690));
+      g.fillStyle = '#b23a27';
+      g.font = "700 38px 'Noto Sans TC', sans-serif";
+      g.fillText(extra, 40, 452, 690);
       map.needsUpdate = true;
     },
   };

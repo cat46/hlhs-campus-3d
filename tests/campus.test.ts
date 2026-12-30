@@ -1,3 +1,4 @@
+import { newCode, readCode, readPose, showCode } from '../src/data/pose.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -235,4 +236,15 @@ test('輪椅動線：信義樓 2 樓以上由和平樓電梯到達，各樓層�
   const link = campus.links!.find((l) => l.between.includes('g1') && l.between.includes('b9'))!;
   assert.equal(link.open.value, true);
   for (const f of [2, 3, 4]) assert.ok(link.floors.includes(f) && heping!.elevator!.floors.value!.includes(f));
+});
+
+test('同步觀看：代碼與收到的內容都要檢查', () => {
+  assert.match(newCode(), /^[1-9]\d{5}$/);
+  assert.equal(readCode(' 123 456 '), '123456');
+  assert.equal(readCode('１２３-４５６'), '123456');
+  assert.equal(readCode('12345'), null);
+  assert.equal(showCode('123456'), '123 456');
+  const ok = { n: 1, p: [1, 2, 3], q: [0, 0, 0, 1], near: true, season: '春', slot: '早晨', weather: '晴天', date: '' };
+  assert.ok(readPose(ok));
+  for (const bad of [null, 'x', { ...ok, p: [1, 2] }, { ...ok, p: [1, 2, NaN] }, { ...ok, p: [1, 9e9, 3] }, { ...ok, q: [0, 0, 0, 0] }, { ...ok, near: 1 }, { ...ok, date: 'x'.repeat(50) }]) assert.equal(readPose(bad), null);
 });
