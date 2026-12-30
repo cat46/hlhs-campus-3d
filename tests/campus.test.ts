@@ -223,3 +223,8 @@ test('車棚：走道範圍在平台前方，沒有其他鋪面、步道或樹�
   }
   for (const p of campus.site.paths) for (const [i, q] of p.line.slice(1).entries()) for (let t = 0; t <= 1; t += 0.1) { const o = p.line[i]!; assert.ok(!inside([o[0] + (q[0] - o[0]) * t, o[1] + (q[1] - o[1]) * t], lane)); }
 });
+
+test('輪椅動線：忠孝樓 2 樓由綜合大樓電梯與空橋到達，空橋為開放', () => {
+  for (const id of ['b3', 'b4']) assert.ok(campus.buildings.find((b) => b.id === id)!.notes!.some((n) => n.verified && n.value.includes('輪椅') && n.value.includes('空橋到忠孝樓 2 樓')));
+  assert.equal(campus.links!.find((l) => l.between.includes('b3') && l.between.includes('b4'))!.open.value, true);
+});
