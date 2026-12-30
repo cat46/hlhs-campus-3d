@@ -55,7 +55,10 @@ header { text-shadow: 0 0 10px #f7f5efd9, 0 0 3px #f7f5efb3; }
 #play { background: var(--ink); color: var(--paper); border-color: var(--ink); min-width: 96px; }
 #end { margin-left: auto; }
 /* 同步觀看 */
-#together, #fly { width: 100%; margin-top: 6px; }
+#together { width: 100%; margin-top: 6px; }
+#fly { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 0; padding: 0; border: 0; }
+#fly legend { padding: 0 0 4px; font-weight: 700; }
+#fly button { padding-inline: 4px; }
 #syncBar { position: absolute; z-index: 1; top: 72px; right: 20px; display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 14px; border-radius: 4px; background: var(--ink); color: var(--paper); font-variant-numeric: tabular-nums; }
 #syncBar button { min-height: 38px; color: var(--ink); }
 .watching #home, .watching #walk, .watching #vr, .watching #labels, .watching #light, .watching #sky { display: none; }

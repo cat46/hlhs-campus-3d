@@ -14,7 +14,7 @@ export class Air {
   index = 0;
   /** 眼睛的位置與面向 */ readonly at = new THREE.Vector3();
   yaw = 0;
-  readonly stops: AirStop[];
+  stops: AirStop[] = [];
   /** 掛在鏡頭上的暗幕 */ readonly shade: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   private phase: 'dim' | 'clear' | 'fly' | 'stay' = 'stay';
   private t = 0;
@@ -23,17 +23,15 @@ export class Air {
   private yaw0 = 0;
   private leg: THREE.Vector3[] = [];
   private lengths: number[] = [];
-  private ring: THREE.CatmullRomCurve3;
+  private ring!: THREE.CatmullRomCurve3;
   private begin: () => void;
   private landed: () => void;
 
   /** begin：第一次變暗、移到起飛點時呼叫；landed：降落完成時呼叫 */
   constructor(stops: AirStop[], begin: () => void, landed: () => void) {
-    this.stops = stops;
     this.begin = begin;
     this.landed = landed;
-    // 倒數第二站回到第一個空中站的位置，所以中間各站正好是封閉的一圈
-    this.ring = new THREE.CatmullRomCurve3(stops.slice(1, -2).map((s) => s.eye), true, 'centripetal');
+    this.load(stops);
     this.shade = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, transparent: true, depthTest: false, depthWrite: false, fog: false,
       uniforms: { blink: { value: 0 }, edge: { value: 0 } },
@@ -42,6 +40,11 @@ export class Air {
     }));
     this.shade.renderOrder = 999;
     this.shade.frustumCulled = this.shade.visible = false;
+  }
+  /** 換一條路線。倒數第二站回到第一個空中站的位置，所以中間各站正好是封閉的一圈 */
+  load(stops: AirStop[]) {
+    this.stops = stops;
+    this.ring = new THREE.CatmullRomCurve3(stops.slice(1, -2).map((s) => s.eye), true, 'centripetal');
   }
   get stop() { return this.stops[this.index]!; }
   get moving() { return this.phase !== 'stay'; }

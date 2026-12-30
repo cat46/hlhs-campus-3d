@@ -8,6 +8,7 @@ import { Guide } from './modes/guide.ts';
 import { Sharer, Viewer } from './modes/share.ts';
 import { readCode, showCode, type Pose } from './data/pose.ts';
 import type { AirStop } from './modes/air.ts';
+import type { Route } from './modes/vr.ts';
 import { OrbitMode } from './modes/orbit.ts';
 import type { WalkMode } from './modes/walk.ts';
 import { Labels } from './ui/labels.ts';
@@ -284,14 +285,14 @@ async function start() {
 
   // 頭戴裝置（例如 Meta Quest）：瀏覽器支援時才出現按鈕
   const vrButton = document.getElementById('vr') as HTMLButtonElement;
-  const flyButton = document.getElementById('fly') as HTMLButtonElement;
+  const flyBox = document.getElementById('fly') as HTMLFieldSetElement;
   /** 空中巡禮：由校門升空，沿校園外圍順時針繞一圈，面向校內，再降落回校門。介紹文字沿用自動巡禮，沒有的由教室資料組成 */
-  const airStops = (): AirStop[] => {
+  const airStops = (route: Route): AirStop[] => {
     const told = new Map(campus.tours.filter((t) => t.kind === 'tour').flatMap((t) => t.stops.map((s) => [s.name, s.text] as const)));
     // 沿校舍方向的座標：u 由校門往信義樓，v 由校門往海邊
     const c = Math.cos(THREE.MathUtils.degToRad(40)), k = Math.sin(THREE.MathUtils.degToRad(40));
     const spot = (u: number, v: number, y: number) => new THREE.Vector3(k * u + c * v, y, k * v - c * u);
-    const stop = (id: string, name: string, eye: [u: number, v: number, y: number], look: [u: number, v: number], text = told.get(name) ?? '', stay = 11): AirStop => {
+    const stop = (id: string, name: string, eye: [u: number, v: number, y: number], look: [u: number, v: number], text = told.get(name) ?? '', stay = route === 'brief' ? 8 : 11): AirStop => {
       const at = spot(...eye), to = spot(...look, 0);
       return { id, name, text, eye: at, yaw: Math.atan2(at.x - to.x, at.z - to.z), stay };
     };
@@ -302,26 +303,36 @@ async function start() {
     };
     const gate = [Math.cos(THREE.MathUtils.degToRad(40)) * 11 + campus.gate.at[0], campus.gate.at[1] - Math.sin(THREE.MathUtils.degToRad(40)) * 11] as const;
     const u = k * gate[0] + c * gate[1], v = c * gate[0] - k * gate[1], up: [number, number, number] = [u, v, 32];
+    const start = stop('gate', '準備起飛', [u, v, relief(gate[0], -gate[1]) + 1.65], [u, v + 50], '會從校門慢慢升空，順時針繞校園一圈，再回到這裡。請坐好，看著遠方比較不會暈。', 6);
+    const finish = [
+      stop('gate', '返回校門', up, [u + 9, v + 48], '巡禮快結束了，接下來會慢慢降落。', 1.5),
+      stop('gate', '降落', [u, v, relief(gate[0], -gate[1]) + 1.65], [u, v + 50], '回到校門。', 0),
+    ];
+    // 精簡版：六個重點站，繞較小的一圈
+    if (route === 'brief') return [
+      start, stop('gate', '校門', up, [u + 9, v + 48]), hall('b4', [21, -40, 25], [40, 0]), hall('b9', [150, 66, 34]), hall('b6', [14, 92, 38]),
+      stop('b8', '運動場', [-62, 108, 42], [-128, 0]), hall('b3', [-72, -22, 34], [-7, -27]), ...finish,
+    ];
     return [
-      stop('gate', '準備起飛', [u, v, relief(gate[0], -gate[1]) + 1.65], [u, v + 50], '會從校門慢慢升空，順時針繞校園一圈，再回到這裡。請坐好，看著遠方比較不會暈。', 6),
+      start,
       stop('gate', '校門', up, [u + 9, v + 48]),
       hall('b4', [21, -40, 25], [40, 0]), hall('g3', [50, -112, 30]), hall('b1', [108, -112, 30]), hall('g1', [172, -48, 34]), hall('b9', [166, 82, 34]), hall('b5', [92, 90, 30]),
       hall('b6', [6, 94, 38]), hall('b8', [-58, 114, 34]), stop('b8', '運動場', [-135, 115, 42], [-190, 20]), hall('b7', [-138, 70, 32]), hall('g4', [-112, -8, 30]), hall('b3', [-76, -22, 34], [-7, -27]),
       stop('dorm1', '學生宿舍', [-118, -182, 36], [-81, -128]), stop('m2', '郭子究音樂文化館', [14, -172, 30], [46, -119]),
-      stop('gate', '返回校門', up, [u + 9, v + 48], '巡禮快結束了，接下來會慢慢降落。', 1.5),
-      stop('gate', '降落', [u, v, relief(gate[0], -gate[1]) + 1.65], [u, v + 50], '回到校門。', 0),
+      ...finish,
     ];
   };
   const STOPS = ['gate', 'g3', 'b1', 'g1', 'b9', 'b4', 'b5', 'b3', 'g4', 'b6', 'b7', 'b8'];
   void navigator.xr?.isSessionSupported('immersive-vr').then((ok) => {
-    vrButton.hidden = flyButton.hidden = !ok;
+    vrButton.hidden = flyBox.hidden = !ok;
     // 先載好，按下後才不會等太久
     if (ok) void Promise.all([import('./modes/walk.ts'), import('./modes/vr.ts')]).catch(() => { /* 按下時會再試一次 */ });
   }, () => { /* 不支援時不顯示 */ });
-  vrButton.onclick = () => void goVR(false);
-  flyButton.onclick = () => void goVR(true);
-  const goVR = async (aloft: boolean) => {
-    vrButton.disabled = flyButton.disabled = true;
+  vrButton.onclick = () => void goVR(null);
+  document.getElementById('flyBrief')!.onclick = () => void goVR('brief');
+  document.getElementById('flyFull')!.onclick = () => void goVR('full');
+  const goVR = async (aloft: Route | null) => {
+    vrButton.disabled = flyBox.disabled = true;
     try {
       const session = await navigator.xr!.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor', 'hand-tracking'] });
       const { enterVR } = await import('./modes/vr.ts');
@@ -332,7 +343,7 @@ async function start() {
       reach(0.4);
       const next = <T,>(list: readonly T[], now: T) => list[(list.indexOf(now) + 1) % list.length]!;
       await enterVR(session, {
-        renderer, scene, camera, walk, aloft, stops: airStops(),
+        renderer, scene, camera, walk, aloft, stops: { brief: airStops('brief'), full: airStops('full') },
         land: (id) => { const b = campus.buildings.find((x) => x.id === id); if (!b || !walk!.visit(b)) atGate(walk!); },
         where: () => placeAt(campus, [walk!.feet.x, -walk!.feet.z], walk!.feet.y),
         hop: (by) => {
@@ -361,7 +372,7 @@ async function start() {
       console.error(e);
       reach(1);
       say('無法進入 VR，請確認已允許瀏覽器使用虛擬實境，再試一次');
-    } finally { vrButton.disabled = flyButton.disabled = false; }
+    } finally { vrButton.disabled = flyBox.disabled = false; }
   };
 
   // 點建築；拖曳不算點選

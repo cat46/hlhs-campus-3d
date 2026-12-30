@@ -8,11 +8,15 @@ const TRIGGER = 0, LOWER = 4, UPPER = 5;
 /** 左扳機或左手捏合：短按換下一站，按住這麼久（毫秒）就離開 */
 const LEAVE = 2000, TAP = 800;
 
+/** 空中巡禮的兩種長度 */
+export type Route = 'brief' | 'full';
+const ROUTES: Route[] = ['brief', 'full'];
+
 interface Host {
   renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; walk: WalkMode;
   /** 每一格的光線、雨與陰影更新 */ tick: (dt: number, feet: THREE.Vector3, aloft: boolean) => void;
-  /** 空中巡禮的各站 */ stops: AirStop[];
-  /** 進入後直接開始空中巡禮 */ aloft: boolean;
+  /** 空中巡禮的各站：完整與精簡 */ stops: Record<Route, AirStop[]>;
+  /** 進入後直接開始哪一種空中巡禮 */ aloft: Route | null;
   /** 從空中回到這一站旁的地面 */ land: (id: string) => void;
   /** 目前所在位置的文字 */ where: () => string;
   /** 換到下一站或上一站，回傳站名 */ hop: (by: number) => string;
@@ -91,7 +95,7 @@ export async function enterVR(session: XRSession, host: Host) {
   // 空中巡禮：anchor 為起飛當下頭部在活動範圍內的位置，twist 為活動範圍與巡禮面向的夾角，之後真實的走動與轉頭照常
   const anchor = new THREE.Vector3(), sign = caption();
   let twist = 0;
-  const air = new Air(host.stops, () => {
+  const air = new Air(host.stops.full, () => {
     const own = euler.setFromQuaternion(camera.quaternion, 'YXZ').y, side = own + 0.76;
     twist = -own;
     anchor.copy(camera.position);
@@ -105,16 +109,17 @@ export async function enterVR(session: XRSession, host: Host) {
   rig.add(sign.mesh);
   const ray = new THREE.Raycaster(), beam = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1.8)]), new THREE.LineBasicMaterial({ color: '#b23a27', fog: false }));
   beam.visible = false;
-  /** 右手是否指著按鈕 */
+  /** 右手指著第幾個按鈕，沒有時為 -1 */
   const hover = () => {
-    const right = hands.find((h) => h.side === 'right'), key = air.on ? sign.key : board.key;
+    const right = hands.find((h) => h.side === 'right'), keys = air.on ? [sign.key] : board.keys;
     beam.visible = false;
-    if (!right || (air.on ? !sign.mesh.visible : !board.mesh.parent)) return false;
-    key.updateWorldMatrix(true, false);
+    if (!right || (air.on ? !sign.mesh.visible : !board.mesh.parent)) return -1;
+    for (const key of keys) key.updateWorldMatrix(true, false);
     right.aim.updateWorldMatrix(true, false);
     const at = right.aim.getWorldPosition(new THREE.Vector3());
     // 指著按鈕，或手直接碰到按鈕
-    if (at.distanceTo(key.getWorldPosition(dir)) < 0.07) return true;
+    const near = keys.map((key) => at.distanceTo(key.getWorldPosition(dir))), least = Math.min(...near);
+    if (least < 0.07) return near.indexOf(least);
     ray.set(at, dir.set(0, 0, -1).applyQuaternion(right.aim.getWorldQuaternion(quat)));
     if (air.on) {
       // 指向介紹牌時顯示一條線，方便對準
@@ -122,7 +127,7 @@ export async function enterVR(session: XRSession, host: Host) {
       sign.mesh.updateWorldMatrix(true, true);
       beam.visible = ray.intersectObject(sign.mesh, true).length > 0;
     }
-    return ray.intersectObject(key, false).length > 0;
+    return keys.findIndex((key) => ray.intersectObject(key, false).length > 0);
   };
   /** 回到地面；turn 為是否改為面向那棟樓 */
   const land = (turn = true) => {
@@ -146,14 +151,14 @@ export async function enterVR(session: XRSession, host: Host) {
       if (camera.position.lengthSq() < 1e-6) return void renderer.render(scene, camera);
       ready = true;
       face();
-      if (host.aloft) air.start();
+      if (host.aloft) { air.load(host.stops[host.aloft]); air.start(); }
     }
     // 真實走動：頭部移到哪，腳就跟到哪；撞牆時整個人停在牆前
     head.copy(camera.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, heading).add(rig.position);
     let dx = head.x - feet.x, dz = head.z - feet.z;
     const over = hover();
     board.light(over);
-    sign.light(over);
+    sign.light(over >= 0);
     for (const h of hands) {
       const axes = h.pad?.axes ?? [], x = axes[2] ?? 0, y = axes[3] ?? 0;
       if (h.side === 'left' && !air.on && Math.hypot(x, y) > 0.15) {
@@ -170,7 +175,7 @@ export async function enterVR(session: XRSession, host: Host) {
       const down = (i: number) => !!h.pad?.buttons[i]?.pressed || (i === TRIGGER && h.pinch), hit = (i: number) => down(i) && !h.held[i];
       if (h.side === 'right') {
         if (hit(TRIGGER)) {
-          if (over) { h.busy = true; if (air.on) land(); else air.start(); dx = dz = 0; }
+          if (over >= 0) { h.busy = true; if (air.on) land(); else { air.load(host.stops[ROUTES[over]!]); air.start(); } dx = dz = 0; }
           else if (air.on) { h.busy = true; air.toggle(); }
         }
         if (h.busy) { if (!down(TRIGGER)) h.busy = false; }
@@ -323,17 +328,20 @@ function plaque() {
   const home = () => { mesh.position.set(0, 0.09, -0.06); mesh.rotation.set(-0.6, 0, 0); };
   home();
   // 說明牌上緣的按鈕
-  const press = label(480, 128), key = press.mesh;
-  key.scale.set(0.24, 0.064, 1);
-  key.position.set(0, 0.118, 0.002);
-  mesh.add(key);
+  const presses = ['精簡巡禮 3 分鐘', '完整巡禮 7 分鐘'].map((text, i) => {
+    const press = label(300, 160), [name, time] = [text.slice(0, 4), text.slice(5)];
+    press.mesh.scale.set(0.117, 0.064, 1);
+    press.mesh.position.set(i ? 0.0615 : -0.0615, 0.118, 0.002);
+    mesh.add(press.mesh);
+    return { mesh: press.mesh, paint: () => press.draw((g, w, h) => { g.fillStyle = '#2b3032'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7f5ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = "700 58px 'Noto Sans TC', sans-serif"; g.fillText(name, w / 2, 58); g.font = "400 38px 'Noto Sans TC', sans-serif"; g.fillText(time, w / 2, 118); }) };
+  });
   let shown = '';
   return {
-    mesh, key, /** 裝回手把上的位置 */ home,
+    mesh, keys: presses.map((p) => p.mesh), /** 裝回手把上的位置 */ home,
     /** 指到按鈕時變色 */
-    light(on: boolean) { press.mesh.material.color.set(on ? '#ffb9a8' : '#ffffff'); },
+    light(on: number) { presses.forEach((p, i) => p.mesh.material.color.set(i === on ? '#ffb9a8' : '#ffffff')); },
     write(title: string, extra: string, bare: boolean) {
-      if (!shown) press.draw((g, w, h) => { g.fillStyle = '#2b3032'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7f5ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = "700 62px 'Noto Sans TC', sans-serif"; g.fillText('空中巡禮', w / 2, h / 2 + 4); });
+      if (!shown) for (const p of presses) p.paint();
       const state = [title, extra, bare].join();
       if (state === shown) return;
       shown = state;
@@ -347,7 +355,7 @@ function plaque() {
       g.fillText(title, 40, 44, 690);
       g.font = "400 38px 'Noto Sans TC', sans-serif";
       (bare
-        ? ['右手捏合：瞄準地面，放開後移過去', '左手捏一下：換下一站', '左手捏住 2 秒：離開', '轉身或轉頭：看四周', '右手指著上方按鈕捏一下：', '　從空中看各棟樓']
+        ? ['右手捏合：瞄準地面，放開後移過去', '左手捏一下：換下一站', '左手捏住 2 秒：離開', '轉身或轉頭：看四周', '右手指著上方按鈕捏一下：', '　空中巡禮']
         : ['左搖桿走動，右搖桿轉向', '右扳機：瞄準地面，放開後移過去', 'A／B：下一站／上一站', 'X／Y：換時段／換天氣', '左扳機：下一站，按住 2 秒離開', 'Meta 鍵：離開']).forEach((t, i) => g.fillText(t, 40, 142 + i * 51, 690));
       g.fillStyle = '#b23a27';
       g.font = "700 38px 'Noto Sans TC', sans-serif";
