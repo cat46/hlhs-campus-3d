@@ -199,3 +199,11 @@ test('導覽：每一站都有可用的視角或位置，且不提及不公開�
   }
   assert.ok(pending(campus).some((g) => g.title === '導覽的站點與路線終點'));
 });
+
+test('郭子究音樂文化館：四館與故居都能搜尋到，且彼此不重疊', () => {
+  const houses = campus.buildings.filter((b) => b.detail?.kind === 'house');
+  assert.equal(houses.length, 5);
+  assert.equal(search(campus, '音樂文化館').length, 4);
+  assert.equal(search(campus, '故居')[0]!.building.id, 'm5');
+  for (const a of houses) for (const b of houses) if (a !== b) assert.ok(!a.footprint.some((p) => inside(p, b.footprint)), `${a.name} 與 ${b.name}`);
+});

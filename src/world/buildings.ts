@@ -9,6 +9,7 @@ import { buildDorm } from './dorm.ts';
 import { buildGatehouse } from './gatehouse.ts';
 import { buildGym } from './gym.ts';
 import { buildHeping } from './heping.ts';
+import { buildHouse } from './house.ts';
 import { buildLibrary } from './library.ts';
 import { buildOldLibrary } from './oldlibrary.ts';
 import { buildDeck } from './deck.ts';
@@ -29,7 +30,7 @@ export interface BuildingModel { building: Building; group: THREE.Object3D; body
  * 走廊、欄杆、窗框與樓梯要等立面照片與尺寸，不在這裡編造。
  */
 export function buildMass(b: Building, ground: (p: Point) => number = () => 0): BuildingModel {
-  if (b.detail) { const d = b.detail, { lod, far } = d.kind === 'dorm' ? buildDorm(b, d) : d.kind === 'annex' ? buildAnnex(b, d) : d.kind === 'pool' ? buildPool(b, d) : d.kind === 'deck' ? buildDeck(b, d) : d.kind === 'gatehouse' ? buildGatehouse(b, d) : d.kind === 'gym' ? buildGym(b, d) : d.kind === 'arts' ? buildArts(b, d) : d.kind === 'renai' ? buildRenai(b, d) : d.kind === 'heping' ? buildHeping(b, d) : d.kind === 'xinyi' ? buildXinyi(b, d) : d.kind === 'oldlibrary' ? buildOldLibrary(b, d) : d.kind === 'library' ? buildLibrary(b, d) : d.kind === 'science' ? buildScience(b, d) : d.kind === 'complex' ? buildComplex(b, d) : buildZhongxiao(b, d); return { building: b, group: lod, body: far }; }
+  if (b.detail) { const d = b.detail, { lod, far } = d.kind === 'house' ? buildHouse(b, d) : d.kind === 'dorm' ? buildDorm(b, d) : d.kind === 'annex' ? buildAnnex(b, d) : d.kind === 'pool' ? buildPool(b, d) : d.kind === 'deck' ? buildDeck(b, d) : d.kind === 'gatehouse' ? buildGatehouse(b, d) : d.kind === 'gym' ? buildGym(b, d) : d.kind === 'arts' ? buildArts(b, d) : d.kind === 'renai' ? buildRenai(b, d) : d.kind === 'heping' ? buildHeping(b, d) : d.kind === 'xinyi' ? buildXinyi(b, d) : d.kind === 'oldlibrary' ? buildOldLibrary(b, d) : d.kind === 'library' ? buildLibrary(b, d) : d.kind === 'science' ? buildScience(b, d) : d.kind === 'complex' ? buildComplex(b, d) : buildZhongxiao(b, d); return { building: b, group: lod, body: far }; }
   const group = new THREE.Group(), h = floorHeight(b), top = buildingHeight(b), gap = 0.18;
   const inner = offset(b.footprint, -0.14);
   const slabs = Array.from({ length: b.floors.value }, (_, i) => prism(b.footprint, i * h + (i ? gap / 2 : 0), (i + 1) * h - gap / 2));
