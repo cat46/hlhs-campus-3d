@@ -228,3 +228,11 @@ test('輪椅動線：忠孝樓 2 樓由綜合大樓電梯與空橋到達，空�
   for (const id of ['b3', 'b4']) assert.ok(campus.buildings.find((b) => b.id === id)!.notes!.some((n) => n.verified && n.value.includes('輪椅') && n.value.includes('空橋到忠孝樓 2 樓')));
   assert.equal(campus.links!.find((l) => l.between.includes('b3') && l.between.includes('b4'))!.open.value, true);
 });
+
+test('輪椅動線：信義樓 2 樓以上由和平樓電梯到達，各樓層走廊相通', () => {
+  const [xinyi, heping] = ['g1', 'b9'].map((id) => campus.buildings.find((b) => b.id === id)!);
+  assert.ok(xinyi!.notes!.some((n) => n.verified && n.value.includes('和平樓的電梯')));
+  const link = campus.links!.find((l) => l.between.includes('g1') && l.between.includes('b9'))!;
+  assert.equal(link.open.value, true);
+  for (const f of [2, 3, 4]) assert.ok(link.floors.includes(f) && heping!.elevator!.floors.value!.includes(f));
+});
