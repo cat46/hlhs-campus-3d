@@ -88,31 +88,51 @@ export async function enterVR(session: XRSession, host: Host) {
     rig.rotation.y = heading;
     rig.updateMatrixWorld(true);
   };
-  // 空中巡禮：anchor 為轉向當下頭部在活動範圍內的位置，之後真實的走動與轉頭照常
+  // 空中巡禮：anchor 為起飛當下頭部在活動範圍內的位置，twist 為活動範圍與巡禮面向的夾角，之後真實的走動與轉頭照常
   const anchor = new THREE.Vector3(), sign = caption();
-  const air = new Air(host.stops, (yaw) => {
-    const own = euler.setFromQuaternion(camera.quaternion, 'YXZ').y;
-    heading = yaw - own;
+  let twist = 0;
+  const air = new Air(host.stops, () => {
+    const own = euler.setFromQuaternion(camera.quaternion, 'YXZ').y, side = own + 0.76;
+    twist = -own;
     anchor.copy(camera.position);
-    sign.mesh.position.set(0, -0.78, -2.1).applyAxisAngle(THREE.Object3D.DEFAULT_UP, own).add(anchor);
-    sign.mesh.rotation.set(-0.3, own, 0, 'YXZ');
+    // 介紹牌放在左側，讓出正前方
+    sign.mesh.position.set(0, -0.3, -1.9).applyAxisAngle(THREE.Object3D.DEFAULT_UP, side).add(anchor);
+    sign.mesh.rotation.set(-0.12, side, 0, 'YXZ');
     sign.mesh.visible = true;
-  });
+    board.mesh.visible = false;
+  }, () => { heading = air.yaw + twist; land(false); });
   camera.add(air.shade);
   rig.add(sign.mesh);
+  const ray = new THREE.Raycaster(), beam = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1.8)]), new THREE.LineBasicMaterial({ color: '#b23a27', fog: false }));
+  beam.visible = false;
+  /** 右手是否指著按鈕 */
   const hover = () => {
-    const right = hands.find((h) => h.side === 'right');
-    if (!right || !board.mesh.parent) return false;
-    board.mesh.updateWorldMatrix(true, true);
+    const right = hands.find((h) => h.side === 'right'), key = air.on ? sign.key : board.key;
+    beam.visible = false;
+    if (!right || (air.on ? !sign.mesh.visible : !board.mesh.parent)) return false;
+    key.updateWorldMatrix(true, false);
     right.aim.updateWorldMatrix(true, false);
     const at = right.aim.getWorldPosition(new THREE.Vector3());
     // 指著按鈕，或手直接碰到按鈕
-    if (at.distanceTo(board.key.getWorldPosition(dir)) < 0.07) return true;
+    if (at.distanceTo(key.getWorldPosition(dir)) < 0.07) return true;
     ray.set(at, dir.set(0, 0, -1).applyQuaternion(right.aim.getWorldQuaternion(quat)));
-    return ray.intersectObject(board.key, false).length > 0;
+    if (air.on) {
+      // 指向介紹牌時顯示一條線，方便對準
+      right.aim.add(beam);
+      sign.mesh.updateWorldMatrix(true, true);
+      beam.visible = ray.intersectObject(sign.mesh, true).length > 0;
+    }
+    return ray.intersectObject(key, false).length > 0;
   };
-  const ray = new THREE.Raycaster();
-  const land = () => { const { id } = air.stop; air.end(); sign.mesh.visible = false; host.land(id); };
+  /** 回到地面；turn 為是否改為面向那棟樓 */
+  const land = (turn = true) => {
+    const { id } = air.stop;
+    air.end();
+    sign.mesh.visible = beam.visible = false;
+    board.mesh.visible = true;
+    host.land(id);
+    if (turn) face(); else { height = feet.y; settle(); say('巡禮結束'); }
+  };
   const face = () => { heading = walk.yaw - euler.setFromQuaternion(camera.quaternion, 'YXZ').y; height = feet.y; settle(); };
 
   const bare = () => hands.some((h) => h.bare && h.side);
@@ -126,13 +146,14 @@ export async function enterVR(session: XRSession, host: Host) {
       if (camera.position.lengthSq() < 1e-6) return void renderer.render(scene, camera);
       ready = true;
       face();
-      if (host.aloft) { air.at.copy(host.stops[0]!.eye); air.start(); }
+      if (host.aloft) air.start();
     }
     // 真實走動：頭部移到哪，腳就跟到哪；撞牆時整個人停在牆前
     head.copy(camera.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, heading).add(rig.position);
     let dx = head.x - feet.x, dz = head.z - feet.z;
     const over = hover();
     board.light(over);
+    sign.light(over);
     for (const h of hands) {
       const axes = h.pad?.axes ?? [], x = axes[2] ?? 0, y = axes[3] ?? 0;
       if (h.side === 'left' && !air.on && Math.hypot(x, y) > 0.15) {
@@ -149,7 +170,7 @@ export async function enterVR(session: XRSession, host: Host) {
       const down = (i: number) => !!h.pad?.buttons[i]?.pressed || (i === TRIGGER && h.pinch), hit = (i: number) => down(i) && !h.held[i];
       if (h.side === 'right') {
         if (hit(TRIGGER)) {
-          if (over) { h.busy = true; if (air.on) { land(); face(); } else { air.at.copy(feet); air.start(); } dx = dz = 0; }
+          if (over) { h.busy = true; if (air.on) land(); else air.start(); dx = dz = 0; }
           else if (air.on) { h.busy = true; air.toggle(); }
         }
         if (h.busy) { if (!down(TRIGGER)) h.busy = false; }
@@ -174,20 +195,25 @@ export async function enterVR(session: XRSession, host: Host) {
     }
     if (air.on) {
       air.update(dt);
+    }
+    if (air.on && sign.mesh.visible) {
+      heading = air.yaw + twist;
       rig.position.copy(anchor).applyAxisAngle(THREE.Object3D.DEFAULT_UP, heading).multiplyScalar(-1).add(air.at);
       rig.rotation.y = heading;
       rig.updateMatrixWorld(true);
-      sign.write(air.stop.name, air.stop.text, `${air.index + 1} / ${air.stops.length}`, air.playing ? '' : air.index === air.stops.length - 1 && !air.moving ? '巡禮結束' : '已暫停', bare());
+      sign.write(air.stop.name, air.stop.text, air.count, air.playing ? '' : '已暫停', bare());
     } else {
       if (Math.hypot(dx, dz) > 1e-5) walk.advance(dx, dz);
       height += (feet.y - height) * (1 - Math.exp(-dt * 12));
       settle();
     }
     for (const h of hands) if (h.bare && h.side === 'left') {
-      h.grip.getWorldPosition(board.mesh.position).y += 0.17;
+      // 放在手的左上方，不擋住正前方
+      camera.getWorldDirection(dir);
+      h.grip.getWorldPosition(board.mesh.position).addScaledVector(dir.set(dir.z, 0, -dir.x).normalize(), 0.13).y += 0.1;
       board.mesh.lookAt(camera.getWorldPosition(head));
     }
-    board.write(now < until ? note : air.on ? '空中巡禮' : host.where(), host.sharing(), bare(), air.on);
+    board.write(now < until ? note : host.where(), host.sharing(), bare());
     host.tick(dt, feet, air.on);
     renderer.render(scene, camera);
   };
@@ -208,7 +234,7 @@ export async function enterVR(session: XRSession, host: Host) {
     over = true;
     renderer.setAnimationLoop(null);
     walk.yaw = heading + euler.setFromQuaternion(camera.quaternion, 'YXZ').y;
-    if (air.on) land();
+    if (air.on) land(false);
     xr.enabled = false;
     camera.remove(air.shade);
     rig.remove(camera);
@@ -238,44 +264,49 @@ function label(w: number, h: number) {
   };
 }
 
-/** 空中巡禮時浮在前方的介紹牌 */
+/** 空中巡禮時浮在左側的介紹牌，下緣有回到地面的按鈕 */
 function caption() {
-  const { mesh, draw } = label(1200, 400), font = "'Noto Sans TC', sans-serif";
-  mesh.scale.set(1.5, 0.5, 1);
+  const { mesh, draw } = label(900, 640), press = label(480, 110), font = "'Noto Sans TC', sans-serif", key = press.mesh;
+  mesh.scale.set(0.98, 0.7, 1);
   mesh.visible = false;
+  key.scale.set(0.5, 0.16, 1);
+  key.position.set(0, -0.62, 0.002);
+  mesh.add(key);
+  // 畫在暗邊之上，飛行中也看得清楚
+  for (const [i, m] of [mesh, key].entries()) { m.renderOrder = 1000 + i; m.material.transparent = true; }
   let shown = '';
   return {
-    mesh,
+    mesh, key,
+    light(on: boolean) { key.material.color.set(on ? '#ffb9a8' : '#ffffff'); },
     write(name: string, text: string, count: string, state: string, bare: boolean) {
-      const key = [name, state, bare].join();
-      if (key === shown) return;
-      shown = key;
+      if (!shown) press.draw((g, w, h) => { g.fillStyle = '#2b3032'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7f5ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 52px ${font}`; g.fillText('回到地面', w / 2, h / 2 + 4); });
+      const now = [name, count, state, bare].join();
+      if (now === shown) return;
+      shown = now;
       draw((g, w, h) => {
         g.fillStyle = '#f7f5ef';
         g.fillRect(0, 0, w, h);
         g.fillStyle = '#b23a27';
         g.fillRect(0, 0, w, 12);
         g.textBaseline = 'top';
-        g.font = `700 74px 'LXGW WenKai TC', ${font}`;
-        g.fillStyle = '#2b3032';
-        g.fillText(name, 48, 42);
-        g.font = `400 36px ${font}`;
         g.fillStyle = '#5d6463';
-        g.textAlign = 'right';
-        g.fillText(state ? `${state}　${count}` : count, w - 48, 66);
-        g.textAlign = 'left';
+        g.font = `400 36px ${font}`;
+        g.fillText([count, state].filter(Boolean).join('　') || '空中巡禮', 48, 40);
         g.fillStyle = '#2b3032';
-        g.font = `400 42px ${font}`;
+        g.font = `700 78px 'LXGW WenKai TC', ${font}`;
+        g.fillText(name, 48, 92, w - 96);
+        g.font = `400 44px ${font}`;
         // 逐字換行，標點不放在行首
-        let line = '', y = 146;
+        let line = '', y = 206;
         for (const ch of text) {
-          if (g.measureText(line + ch).width > w - 96 && !'，。、；：）'.includes(ch)) { g.fillText(line, 48, y); line = ''; y += 60; }
+          if (g.measureText(line + ch).width > w - 96 && !'，。、；：）'.includes(ch)) { g.fillText(line, 48, y); line = ''; y += 62; }
           line += ch;
         }
         g.fillText(line, 48, y);
-        g.font = `400 32px ${font}`;
+        g.font = `400 34px ${font}`;
         g.fillStyle = '#5d6463';
-        g.fillText(bare ? '左手捏一下：下一站　　右手捏一下：暫停或繼續　　左手捏住：離開' : 'A／B：換站　　右扳機：暫停或繼續　　左扳機按住：離開', 48, h - 58);
+        g.fillText(bare ? '左手捏一下：下一站，捏住：離開' : 'A／B：換站，左扳機按住：離開', 48, h - 104);
+        g.fillText(bare ? '右手捏一下：暫停或繼續' : '右扳機：暫停或繼續', 48, h - 56);
       });
     },
   };
@@ -296,19 +327,14 @@ function plaque() {
   key.scale.set(0.24, 0.064, 1);
   key.position.set(0, 0.118, 0.002);
   mesh.add(key);
-  let lit = '';
   let shown = '';
   return {
     mesh, key, /** 裝回手把上的位置 */ home,
     /** 指到按鈕時變色 */
     light(on: boolean) { press.mesh.material.color.set(on ? '#ffb9a8' : '#ffffff'); },
-    write(title: string, extra: string, bare: boolean, aloft: boolean) {
-      const text = aloft ? '回到地面' : '空中巡禮';
-      if (text !== lit) {
-        lit = text;
-        press.draw((g, w, h) => { g.fillStyle = '#2b3032'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7f5ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = "700 62px 'Noto Sans TC', sans-serif"; g.fillText(text, w / 2, h / 2 + 4); });
-      }
-      const state = [title, extra, bare, aloft].join();
+    write(title: string, extra: string, bare: boolean) {
+      if (!shown) press.draw((g, w, h) => { g.fillStyle = '#2b3032'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7f5ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = "700 62px 'Noto Sans TC', sans-serif"; g.fillText('空中巡禮', w / 2, h / 2 + 4); });
+      const state = [title, extra, bare].join();
       if (state === shown) return;
       shown = state;
       g.fillStyle = '#f7f5ef';
@@ -320,11 +346,7 @@ function plaque() {
       g.font = "700 64px 'Noto Sans TC', sans-serif";
       g.fillText(title, 40, 44, 690);
       g.font = "400 38px 'Noto Sans TC', sans-serif";
-      (aloft
-        ? bare
-          ? ['左手捏一下：下一站', '右手捏一下：暫停或繼續', '左手捏住 2 秒：離開', '右手指著上方按鈕捏一下：', '　回到地面']
-          : ['A／B：下一站／上一站', '右扳機：暫停或繼續', 'X／Y：換時段／換天氣', '左扳機按住 2 秒：離開', '右手指著上方按鈕扣扳機：', '　回到地面']
-        : bare
+      (bare
         ? ['右手捏合：瞄準地面，放開後移過去', '左手捏一下：換下一站', '左手捏住 2 秒：離開', '轉身或轉頭：看四周', '右手指著上方按鈕捏一下：', '　從空中看各棟樓']
         : ['左搖桿走動，右搖桿轉向', '右扳機：瞄準地面，放開後移過去', 'A／B：下一站／上一站', 'X／Y：換時段／換天氣', '左扳機：下一站，按住 2 秒離開', 'Meta 鍵：離開']).forEach((t, i) => g.fillText(t, 40, 142 + i * 51, 690));
       g.fillStyle = '#b23a27';

@@ -251,19 +251,31 @@ test('同步觀看：代碼與收到的內容都要檢查', () => {
   for (const bad of [null, 'x', { ...ok, p: [1, 2] }, { ...ok, p: [1, 2, NaN] }, { ...ok, p: [1, 9e9, 3] }, { ...ok, q: [0, 0, 0, 0] }, { ...ok, near: 1 }, { ...ok, date: 'x'.repeat(50) }]) assert.equal(readPose(bad), null);
 });
 
-test('空中巡禮：自動走完各站，只在全暗時轉向，移動平順', () => {
-  const stops = [[0, 80, 0], [60, 30, 0], [60, 30, 90]].map((p, i) => ({ id: String(i), name: '', text: '', eye: new Vector3(...p), yaw: i })), turns: number[] = [];
-  const air: Air = new Air(stops, (yaw) => { assert.equal(air.shade.material.uniforms.blink!.value, 1); turns.push(yaw); });
-  const dt = 1 / 72, run = (secs: number) => { for (let t = 0; t < secs; t += dt) { const old = air.at.clone(); air.update(dt); if (turns.length > 1) assert.ok(air.at.distanceTo(old) / dt < 30); } };
+test('空中巡禮：從地面起飛、平順繞一圈再降落', () => {
+  const at = (x: number, y: number, z: number, yaw: number, stay = 2) => ({ id: '', name: '', text: '', eye: new Vector3(x, y, z), yaw, stay });
+  // 順時針四站，最後回到起點上空並降落
+  const stops = [at(0, 1.6, 50, 0), at(0, 30, 50, 0), at(-50, 30, 0, -Math.PI / 2), at(0, 30, -50, -Math.PI), at(50, 30, 0, -Math.PI * 1.5), at(0, 30, 50, 0), at(0, 1.6, 50, 0, 0)];
+  let begun = 0, landed = 0, turned = 0;
+  const air = new Air(stops, () => { begun++; assert.equal(air.shade.material.uniforms.blink!.value, 1); }, () => landed++);
+  const dt = 1 / 72, run = (secs: number) => { for (let t = 0; t < secs && !landed; t += dt) {
+    const old = air.at.clone(), yaw = air.yaw, up = begun > 0;
+    air.update(dt);
+    if (!up) continue;
+    assert.ok(air.at.distanceTo(old) / dt < 10.5, '飛太快');
+    assert.ok(Math.abs(air.yaw - yaw) / dt < 0.21, '轉太快');
+    assert.ok(air.yaw - yaw < 1e-9, '方向來回轉');
+    turned += yaw - air.yaw;
+  } };
   air.start();
   run(2);
-  assert.ok(air.at.equals(stops[0]!.eye));
-  run(60);
-  assert.deepEqual(turns, [0, 1, 2]);
-  assert.ok(air.at.distanceTo(stops[2]!.eye) < 0.01 && !air.playing && !air.moving);
-  // 暫停時不換站，繼續後才換
-  air.hop(-1); run(15); air.toggle(); run(30);
-  assert.equal(air.index, 1);
-  air.toggle(); run(15);
-  assert.equal(air.index, 2);
+  assert.ok(air.at.distanceTo(stops[0]!.eye) < 0.01, '要從地面開始');
+  run(300);
+  assert.equal(landed, 1);
+  assert.ok(Math.abs(turned - Math.PI * 2) < 0.01, '應剛好繞一圈');
+  assert.ok(air.at.distanceTo(stops[6]!.eye) < 0.01);
+  // 暫停時停在原處
+  landed = 0; begun = 0; air.start(); run(8); air.toggle();
+  const held = air.at.clone();
+  run(20);
+  assert.ok(air.at.equals(held));
 });
