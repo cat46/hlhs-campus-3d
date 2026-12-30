@@ -328,7 +328,7 @@ function plaque() {
   const home = () => { mesh.position.set(0, 0.09, -0.06); mesh.rotation.set(-0.6, 0, 0); };
   home();
   // 說明牌上緣的按鈕
-  const presses = ['精簡巡禮 3 分鐘', '完整巡禮 7 分鐘'].map((text, i) => {
+  const presses = ['精簡巡禮 3 分半', '完整巡禮 7 分鐘'].map((text, i) => {
     const press = label(300, 160), [name, time] = [text.slice(0, 4), text.slice(5)];
     press.mesh.scale.set(0.117, 0.064, 1);
     press.mesh.position.set(i ? 0.0615 : -0.0615, 0.118, 0.002);
