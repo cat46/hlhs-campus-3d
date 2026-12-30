@@ -179,6 +179,30 @@ export class WalkMode {
     this.camera.position.set(this.feet.x, this.eye + EYE, this.feet.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
   }
+  /** 沿折線每半公尺取一個地面上的點 */
+  trace(path: Point[]): THREE.Vector3[] {
+    const out: THREE.Vector3[] = [];
+    let y: number | null = null;
+    path.forEach(([e1, n1], i) => {
+      const [e0, n0] = path[Math.max(0, i - 1)]!, n = Math.max(1, Math.ceil(Math.hypot(e1 - e0, n1 - n0) / 0.5));
+      this.world.prepare(e1, -n1, 30);
+      for (let k = i ? 1 : n; k <= n; k++) {
+        const x = e0 + ((e1 - e0) * k) / n, z = -(n0 + ((n1 - n0) * k) / n), low: number = y ?? this.relief(x, z) + 0.7;
+        y = this.world.ground(x, z, low + CLIMB, CLIMB + 1.5) ?? low;
+        out.push(new THREE.Vector3(x, y, z));
+      }
+    });
+    return out;
+  }
+  /** 帶路時由外部移動；ease 為轉向的比例，1 是立刻轉到 */
+  carry(p: THREE.Vector3, yaw: number, ease: number, pitch = 0) {
+    this.feet.copy(p);
+    if (ease === 1) this.eye = p.y;
+    this.yaw += Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw)) * ease;
+    this.pitch += (pitch - this.pitch) * ease;
+    this.fresh = true;
+  }
+
   /** 由外部（頭戴裝置）移動後，讓畫面跟上 */
   sync() { this.eye = this.feet.y; this.pitch = 0; this.fresh = true; }
   halt() { this.held.clear(); this.stick = { x: 0, y: 0 }; }

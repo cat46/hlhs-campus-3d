@@ -14,6 +14,7 @@ export class Minimap {
   private campus: Campus;
   private at: Point = [0, 0];
   private toggle: HTMLButtonElement;
+  private route: Point[] | null = null;
 
   constructor(root: HTMLElement, campus: Campus, go: (p: Point) => void) {
     this.root = root;
@@ -45,6 +46,9 @@ export class Minimap {
   /** 在地圖上的比例位置 */
   private spot([e, n]: Point): Point { const u = e - O[0], v = n - O[1]; return [(u * S + v * C - X0) / (X1 - X0), (u * C - v * S - Y0) / (Y1 - Y0)]; }
 
+  /** 畫上或清除帶路路線 */
+  chart(path: Point[] | null) { this.route = path; this.draw(); }
+
   /** 尺寸改變時才重畫底圖，移動時只動指標 */
   draw() {
     const w = this.canvas.clientWidth;
@@ -69,6 +73,12 @@ export class Minimap {
     for (const b of buildings) {
       fill(b.color, b.footprint);
       g.lineWidth = 0.75; g.strokeStyle = '#2b303266'; g.closePath(); g.stroke();
+    }
+    if (this.route) {
+      path(this.route);
+      g.lineWidth = big ? 4 : 2;
+      g.strokeStyle = '#b23a27';
+      g.stroke();
     }
     if (!big) return;
     g.font = "700 13px 'Noto Sans TC', 'PingFang TC', sans-serif";

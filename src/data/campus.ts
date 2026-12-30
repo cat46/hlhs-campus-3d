@@ -60,6 +60,9 @@ export interface Stand { axis: 'x' | 'z'; at: number; outward: 1 | -1; from: num
 /** 球場與看台，採藝能大樓的區域座標 */
 export interface Sports { verified: boolean; source: string; origin: Point; heading: number; tennis: { pad: Rect; courts: Rect[] }; basketball: { pad: Rect; courts: number }; /** 籃球場靠馬路側。steps 為場邊看台（不通往馬路），hedge 為看台後方綠籬，plaza 為旁邊的水泥地 */ volleyball: { pad: Rect; court: Rect; steps: Rect; hedge: Rect; plaza: Rect }; /** 往田徑場的門：x 與兩端 z */ gate: { at: [number, number, number]; open: Fact<boolean> }; lamps: Point[]; stands: Stand[]; runway: Rect }
 export interface Strip { width: number; line: Point[] }
+/** 導覽的一站。巡禮用 view（建築編號與視角名稱）或 eye、look（東、北、高）；路線用 at，face 為停下時面向的位置 */
+export interface Stop { name: string; text: string; view?: [building: string, name: string]; eye?: [number, number, number]; look?: [number, number, number]; /** 範圍較大的場景 */ wide?: boolean; at?: Point; face?: Point; audio: { script: string | null; captions: string[] } }
+export interface Tour { id: string; name: string; kind: 'tour' | 'route'; verified: boolean; source: string; note?: string; path?: Point[]; stops: Stop[] }
 export interface Campus {
   meta: {
     school: string; schoolYear: number; attribution: string;
@@ -75,7 +78,7 @@ export interface Campus {
   };
   gate: { name: string; at: Point; verified: boolean; source: string };
   links: Link[];
-  tours: unknown[];
+  tours: Tour[];
 }
 
 /** 樓高尚未提供時，只供畫面示意的高度（公尺）。不寫回 campus.json。 */
@@ -173,6 +176,7 @@ export function pending(campus: Campus): { title: string; items: string[] }[] {
     { title: '通道是否開放', items: campus.links.filter((l) => l.open.value === null).map((l) => `${l.between.map((id) => campus.buildings.find((b) => b.id === id)!.name).join('—')} ${l.floors.join('、')} 樓${l.kind}`) },
     { title: '地形高低差', items: campus.site.terrain.drop.verified ? [] : [`綜合大樓操場側低 ${campus.site.terrain.drop.value} 公尺，範圍與邊坡為示意`] },
     { title: '球場與看台', items: campus.site.sports.verified ? [] : [campus.site.sports.source] },
+    { title: '導覽的站點與路線終點', items: campus.tours.filter((t) => !t.verified).map((t) => `${t.name}：${t.stops.map((s) => s.name).join('、')}`) },
     { title: '已有資料，等待核實樓層數', items: names((b) => !b.floors.verified) },
   ].filter((g) => g.items.length);
 }

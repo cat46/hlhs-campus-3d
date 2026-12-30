@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { floorHeight, pending, placeAt, plinth, search, type Campus, linkNotes, elevatorNote } from '../src/data/campus.ts';
+import { floorHeight, inside, pending, placeAt, plinth, search, type Campus, linkNotes, elevatorNote } from '../src/data/campus.ts';
 import { describe, fromHistory, parseDay, seasonOf } from '../src/data/weather.ts';
 import { classify, fromForecast, fromHourly, fromNow, merge, num } from '../scripts/weather.ts';
 import { sunPosition, slotHour, taiwanTime } from '../src/light/sun.ts';
@@ -180,4 +180,22 @@ test('步行：所在位置與不開放的地方', () => {
   assert.equal(at('x1').open?.value, false);
   assert.deepEqual(at('g4').closedFloors?.value, [5]);
   assert.ok(!JSON.stringify(campus).includes('亞緻'));
+});
+
+test('導覽：每一站都有可用的視角或位置，且不提及不公開的內容', () => {
+  assert.deepEqual(campus.tours.map((t) => t.name), ['自動巡禮', '新生報到', '家長洽公', '訪客']);
+  for (const t of campus.tours) {
+    assert.ok(t.source);
+    for (const s of t.stops) {
+      if (t.kind === 'route') { assert.ok(s.at && t.path!.some((p) => p[0] === s.at![0] && p[1] === s.at![1]), `${t.name} ${s.name} 不在路線上`); continue; }
+      if (!s.view) { assert.ok(s.eye && s.look); continue; }
+      const b = campus.buildings.find((x) => x.id === s.view![0]);
+      assert.ok(b?.detail?.views.some((v) => v.name === s.view![1]), `${s.name} 找不到視角`);
+    }
+    // 路線不可穿過建築輪廓（門廊除外）
+    for (const p of t.path ?? []) assert.ok(!campus.buildings.some((b) => b.id !== 'b4' && inside(p, b.footprint)), `${t.name} 經過建築 ${p}`);
+    if (!t.verified && t.kind === 'route') assert.match(t.note ?? '', /草案/);
+    assert.doesNotMatch(JSON.stringify(t), /地下|舍監|保全|寢室/);
+  }
+  assert.ok(pending(campus).some((g) => g.title === '導覽的站點與路線終點'));
 });

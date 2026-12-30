@@ -25,6 +25,12 @@
   <div id="map" hidden><p id="place" role="status" hidden></p><div class="sheet"></div><button aria-expanded="false">放大地圖</button></div>
   <div id="tools"><button id="home">回到全校</button><button id="full">全螢幕</button><button id="walk">步行</button><button id="vr" hidden>VR 眼鏡</button></div>
   <div id="stick" role="img" aria-label="移動搖桿"><i></i></div>
+  <section id="guide" aria-label="導覽" hidden>
+    <i id="gauge"></i>
+    <p id="guideName"></p><h2 id="stopName"></h2>
+    <p id="stopText"></p><p id="guideNote" hidden></p>
+    <div><button id="prev">上一站</button><button id="play">暫停</button><button id="next">下一站</button><button id="end">結束</button></div>
+  </section>
   <p id="hint" role="status" hidden></p>
   <button id="sky" aria-expanded="false" aria-controls="light"></button>
   <div id="light"><p id="report" role="status" hidden></p><label id="when">日期<input id="date" type="date"></label><div id="season" role="group" aria-label="季節"></div><div id="slot" role="group" aria-label="時段"></div><div id="weather" role="group" aria-label="天氣"></div></div>
@@ -33,6 +39,7 @@
   <section id="browse">
     <label for="q">找處室、教室或班級</label>
     <input id="q" type="search" autocomplete="off" placeholder="例如：教務處、203">
+    <div id="tours" role="group" aria-label="導覽"></div>
     <ul id="results"></ul>
     <p id="none" hidden>找不到。試試處室全名，或三位數的班級。</p>
   </section>

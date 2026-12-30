@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 /** 鳥瞰環繞。飛行途中只要使用者一操作就立刻交還控制。 */
 export class OrbitMode {
   readonly controls: OrbitControls;
-  private flight: { t: number; secs: number; p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3 } | null = null;
+  private flight: { t: number; secs: number; p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3; arc: number } | null = null;
   private still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(private camera: THREE.PerspectiveCamera, dom: HTMLElement, private changed: () => void) {
@@ -24,12 +24,13 @@ export class OrbitMode {
     this.go(p1, target, secs);
   }
 
-  go(p1: THREE.Vector3, target: THREE.Vector3, secs = 1.4) {
+  /** arc：途中拉高的公尺數，避免穿過建築 */
+  go(p1: THREE.Vector3, target: THREE.Vector3, secs = 1.4, arc = 0) {
     if (this.still || secs === 0) {
       this.camera.position.copy(p1);
       this.controls.target.copy(target);
       this.settle();
-    } else this.flight = { t: 0, secs, p0: this.camera.position.clone(), p1, t0: this.controls.target.clone(), t1: target.clone() };
+    } else this.flight = { t: 0, secs, p0: this.camera.position.clone(), p1, t0: this.controls.target.clone(), t1: target.clone(), arc };
     this.changed();
   }
 
@@ -43,6 +44,14 @@ export class OrbitMode {
   /** 交給步行時停下飛行與操作 */
   pause(on: boolean) { this.flight = null; this.controls.enabled = !on; }
 
+  get flying() { return !!this.flight; }
+  /** 繞著注視點慢慢轉 */
+  drift(angle: number) {
+    const t = this.controls.target;
+    this.camera.position.sub(t).applyAxisAngle(THREE.Object3D.DEFAULT_UP, angle).add(t);
+    this.changed();
+  }
+
   azimuth = () => this.controls.getAzimuthalAngle();
 
   update(dt: number): boolean {
@@ -51,6 +60,7 @@ export class OrbitMode {
       f.t = Math.min(1, f.t + dt / f.secs);
       const k = f.t * f.t * (3 - 2 * f.t);
       this.camera.position.lerpVectors(f.p0, f.p1, k);
+      this.camera.position.y += Math.sin(Math.PI * k) * f.arc;
       this.controls.target.lerpVectors(f.t0, f.t1, k);
       if (f.t === 1) this.flight = null;
     }

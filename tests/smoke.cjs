@@ -1,9 +1,9 @@
 // 實際開啟建置後的網頁，檢查電腦與手機。先執行 npm run build，並需自備 playwright。
-// 用法：node tests/smoke.cjs [d|m]
+// 用法：node tests/smoke.cjs [d|m] [base|guide]
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
-const only = process.argv[2];
+const only = process.argv[2], part = process.argv[3];
 
 const port = 4200 + (process.pid % 700);
 
@@ -21,6 +21,8 @@ async function run(kind) {
     fs.mkdirSync('tests/shots', { recursive: true });
     const shot = async (n) => { await page.waitForTimeout(700); await page.screenshot({ path: `tests/shots/${kind}-${n}.png` }); };
     const light = (s, t) => page.evaluate(([s, t]) => { const d = window.campusDebug; d.light.set(s, t, true); d.night(); d.orbit.controls.dispatchEvent({ type: 'change' }); }, [s, t]);
+    const me = () => page.evaluate(() => { const w = window.campusDebug.walk(); return [w.feet.x, w.feet.y, w.feet.z, w.yaw]; });
+    if (part !== 'guide') {
     await shot('home');
     for (const [s, t] of [['夏', '正午'], ['秋', '黃昏'], ['冬', '夜晚']]) { await light(s, t); await shot(`${s}${t}`); }
     await light('夏', '正午');
@@ -55,7 +57,6 @@ async function run(kind) {
     // 步行：電腦用鍵盤、手機用搖桿往前走，拖曳轉向，點小地圖換位置，最後離開
     await page.click('#walk');
     await page.waitForSelector('body.walking', { timeout: 15000 });
-    const me = () => page.evaluate(() => { const w = window.campusDebug.walk(); return [w.feet.x, w.feet.y, w.feet.z, w.yaw]; });
     const from = await me();
     if (kind === 'd') { await page.keyboard.down('KeyW'); await page.waitForTimeout(2500); await page.keyboard.up('KeyW'); } else {
       const r = await page.locator('#stick').boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
@@ -77,6 +78,33 @@ async function run(kind) {
     if (Math.hypot(jump[0] - ahead[0], jump[2] - ahead[2]) < 3) problems.push('點小地圖沒有換位置');
     await page.click('#walk');
     if (await page.evaluate(() => document.body.classList.contains('walking') || document.body.classList.contains('full'))) problems.push('沒有離開步行');
+    }
+    if (part !== 'base') {
+    // 巡禮：開始後可換站、暫停；路線：先看全程，再走一段，最後結束
+    const pick = (n) => page.locator('#tours button', { hasText: n }).click(), text = (id) => page.textContent(`#${id}`);
+    await pick('自動巡禮');
+    if ((await text('stopName')) !== '校門') problems.push('巡禮沒有從校門開始');
+    await page.click('#next');
+    if ((await text('stopName')) !== '綜合大樓') problems.push('巡禮沒有換站');
+    await page.click('#play');
+    if ((await text('play')) !== '繼續') problems.push('巡禮沒有暫停');
+    await page.waitForTimeout(3500);
+    await shot('tour');
+    await page.click('#end');
+    await pick('新生報到');
+    await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 15000 });
+    await page.waitForTimeout(2500);
+    await shot('route');
+    await page.click('#play');
+    await page.waitForFunction(() => document.getElementById('stopName').textContent.startsWith('前往'), null, { timeout: 25000 });
+    const a = await me();
+    await page.waitForTimeout(2500);
+    const b = await me();
+    if (Math.hypot(b[0] - a[0], b[2] - a[2]) < 1) problems.push('帶路沒有前進');
+    await shot('lead');
+    await page.click('#end');
+    if (await page.evaluate(() => /guiding|walking|full/.test(document.body.className) || !document.getElementById('guide').hidden)) problems.push('沒有離開導覽');
+    }
     await page.click('#todo');
     await shot('pending');
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import './style.css';
-import { buildingHeight, floorHeight, placeAt, plinth, loadCampus, type Building, type Room } from './data/campus.ts';
+import { buildingHeight, floorHeight, placeAt, plinth, loadCampus, type Building, type Detail, type Room } from './data/campus.ts';
 import { Daylight, WEATHERS, type Weather } from './light/daylight.ts';
 import { Rain } from './light/rain.ts';
 import { SEASONS, SLOTS, type Season, type Slot } from './light/sun.ts';
+import { Guide } from './modes/guide.ts';
 import { OrbitMode } from './modes/orbit.ts';
 import type { WalkMode } from './modes/walk.ts';
 import { Labels } from './ui/labels.ts';
@@ -48,6 +49,7 @@ async function start() {
   const orbit = new OrbitMode(camera, canvas, () => (dirty = true));
   let whole = true; // 停在全校鳥瞰，尚未移動視角
   const choose = (b: Building, room?: Room) => {
+    guide.stop();
     stopWalking();
     selected = b;
     whole = false;
@@ -67,13 +69,14 @@ async function start() {
     if (b.detail && !room) return view(b, 1);
     orbit.fly(toWorld(b.center, buildingHeight(b) / 2), size * (camera.aspect < 0.9 ? 5.2 : 3.4) + 30, orbit.azimuth(), 0.55);
   };
-  const view = (b: Building, index: number) => {
-    const g = models.find((m) => m.building === b)!.group, v = b.detail!.views[index]!;
+  const spotOf = (b: Building, v: Detail['views'][number]) => {
+    const g = models.find((m) => m.building === b)!.group;
     g.updateMatrixWorld();
-    orbit.go(g.localToWorld(new THREE.Vector3(v.eye[0], v.eye[2], v.eye[1])), g.localToWorld(new THREE.Vector3(v.look[0], v.look[2], v.look[1])));
+    return { eye: g.localToWorld(new THREE.Vector3(v.eye[0], v.eye[2], v.eye[1])), look: g.localToWorld(new THREE.Vector3(v.look[0], v.look[2], v.look[1])) };
   };
-  const home = () => { stopWalking(); selected = undefined; whole = true; band.visible = false; light.focus(0, 0, 330); orbit.home(); };
-  const panel = new Panel(campus, choose, home, (b, i) => { stopWalking(); view(b, i); }, (b) => void startWalking((w) => w.visit(b)));
+  const view = (b: Building, index: number) => { const { eye, look } = spotOf(b, b.detail!.views[index]!); orbit.go(eye, look); };
+  const home = () => { guide.stop(); stopWalking(); selected = undefined; whole = true; band.visible = false; light.focus(0, 0, 330); orbit.home(); };
+  const panel = new Panel(campus, choose, home, (b, i) => { guide.stop(); stopWalking(); view(b, i); }, (b) => void startWalking((w) => w.visit(b)));
   const labels = new Labels(document.getElementById('labels')!, campus.buildings, choose);
   document.getElementById('home')!.onclick = () => { panel.list(); home(); };
 
@@ -88,28 +91,34 @@ async function start() {
   });
   let quiet = 0;
   const say = (text: string) => { hint.textContent = text; hint.hidden = false; clearTimeout(quiet); quiet = window.setTimeout(() => (hint.hidden = true), 6000); };
+  const loadWalk = async () => {
+    const { WalkMode } = await import('./modes/walk.ts');
+    return (walk ??= new WalkMode(camera, canvas, document.getElementById('stick')!, campus, relief, [site, ...gardens, ...models.map((m) => (m.group instanceof THREE.LOD ? m.group.levels[0]!.object : m.group))], () => { panel.list(); home(); }));
+  };
   const startWalking = async (start: (w: WalkMode) => boolean) => {
     walkButton.disabled = true;
     try {
-      const { WalkMode } = await import('./modes/walk.ts');
-      walk ??= new WalkMode(camera, canvas, document.getElementById('stick')!, campus, relief, [site, ...gardens, ...models.map((m) => (m.group instanceof THREE.LOD ? m.group.levels[0]!.object : m.group))], () => { panel.list(); home(); });
+      const walk = await loadWalk();
       if (!start(walk)) return say('這棟附近沒有可以步行到的空地');
-      whole = false;
-      band.visible = false;
-      if (!walk.on) {
-        walk.on = true;
-        orbit.pause(true);
-        document.body.classList.add('walking');
-        walkButton.textContent = '離開步行';
-        filled = mobile && !document.body.classList.contains('full');
-        if (filled) expand(true);
-        say(mobile ? '左下搖桿走動，推到底會加快；拖曳畫面轉向' : 'W A S D 或方向鍵走動，按住 Shift 加快；拖曳畫面轉向，Esc 離開');
-      }
-      resize();
+      enterWalking();
     } catch (e) {
       console.error(e);
       say('步行功能載入失敗，請檢查網路後再試一次');
     } finally { walkButton.disabled = false; }
+  };
+  const enterWalking = () => {
+    whole = false;
+    band.visible = false;
+    if (walk && !walk.on) {
+      walk.on = true;
+      orbit.pause(true);
+      document.body.classList.add('walking');
+      walkButton.textContent = '離開步行';
+      filled = mobile && !document.body.classList.contains('full');
+      if (filled) expand(true);
+      say(mobile ? '左下搖桿走動，推到底會加快；拖曳畫面轉向' : 'W A S D 或方向鍵走動，按住 Shift 加快；拖曳畫面轉向，Esc 離開');
+    }
+    resize();
   };
   const stopWalking = () => {
     if (!walk?.on) return;
@@ -138,6 +147,38 @@ async function start() {
     void startWalking(atGate);
   };
 
+  // 自動巡禮與三條路線
+  let widened = false;
+  const guide = new Guide({
+    scene, orbit, walking, load: () => loadWalk().catch((e: unknown) => { console.error(e); say('路線載入失敗，請檢查網路後再試一次'); return undefined; }),
+    shot: (s) => {
+      const at = (p: [number, number, number]) => new THREE.Vector3(p[0], p[2], -p[1]);
+      if (!s.view) return { eye: at(s.eye!), look: at(s.look!) };
+      const b = campus.buildings.find((x) => x.id === s.view![0])!;
+      return spotOf(b, b.detail!.views.find((v) => v.name === s.view![1])!);
+    },
+    focus: (x, z, r) => light.focus(x, z, r),
+    enter: () => enterWalking(),
+    layout: (on) => {
+      document.body.classList.toggle('guiding', on);
+      document.querySelectorAll('#tours button').forEach((b) => b.setAttribute('aria-pressed', String(on && b.textContent === guide.tour?.name)));
+      if (on) { widened = mobile && !document.body.classList.contains('full'); if (widened) expand(true); }
+      else if (widened) { widened = false; expand(false); }
+      dirty = true;
+    },
+    chart: (p) => minimap.chart(p),
+    leave: () => { panel.list(); home(); },
+  });
+  document.getElementById('tours')!.append(...campus.tours.map((t) => {
+    const b = document.createElement('button');
+    b.textContent = t.name;
+    b.onclick = () => { stopWalking(); selected = undefined; band.visible = whole = false; void guide.start(t); };
+    return b;
+  }));
+  canvas.addEventListener('pointerdown', () => guide.pause());
+  canvas.addEventListener('wheel', () => guide.pause(), { passive: true });
+  addEventListener('keydown', (e) => { if (guide.tour && walking() && /^(Key[WASD]|Arrow)/.test(e.code)) guide.pause(); });
+
   // 頭戴裝置（例如 Meta Quest）：瀏覽器支援時才出現按鈕
   const vrButton = document.getElementById('vr') as HTMLButtonElement;
   const STOPS = ['gate', 'g3', 'b1', 'g1', 'b9', 'b4', 'b5', 'b3', 'g4', 'b6', 'b7', 'b8'];
@@ -151,6 +192,7 @@ async function start() {
     try {
       const session = await navigator.xr!.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor'] });
       const { enterVR } = await import('./modes/vr.ts');
+      if (guide.tour) { panel.list(); home(); }
       if (!walking()) await startWalking(atGate);
       if (!walk?.on) { await session.end(); return; }
       let stop = 0;
@@ -191,7 +233,7 @@ async function start() {
   const ray = new THREE.Raycaster();
   canvas.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
   canvas.addEventListener('pointerup', (e) => {
-    if (walking()) return;
+    if (walking() || guide.tour) return;
     if (Math.hypot(e.clientX - down[0]!, e.clientY - down[1]!) > 6) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
@@ -305,8 +347,8 @@ async function start() {
     if (renderer.xr.isPresenting) return;
     const real = (now - last) / 1000, dt = Math.min(0.05, real);
     last = now;
-    const lit = light.update(dt), moved = walking() ? walk!.update(Math.min(0.2, real)) : orbit.update(dt), raining = rain.tick(dt);
-    if (!(dirty || lit || moved || raining)) return;
+    const led = guide.update(Math.min(0.5, real)), lit = light.update(dt), moved = walking() ? walk!.update(Math.min(0.2, real)) : orbit.update(dt), raining = rain.tick(dt);
+    if (!(dirty || led || lit || moved || raining)) return;
     dirty = false;
     camera.near = walking() ? 0.15 : THREE.MathUtils.clamp(camera.position.y / 30, 0.15, 2);
     mapBox.hidden = whole;

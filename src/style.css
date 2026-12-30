@@ -42,10 +42,24 @@ header { text-shadow: 0 0 10px #f7f5efd9, 0 0 3px #f7f5efb3; }
 #map.big .sheet { overflow-x: auto; }
 #map.big canvas { min-width: 760px; }
 #map.big button { min-height: 44px; }
+/* 導覽 */
+#tours { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+#tours button { padding-inline: 4px; }
+#guide { position: absolute; z-index: 2; left: 50%; bottom: calc(20px + var(--b)); translate: -50% 0; width: min(520px, calc(100% - 32px)); padding: 14px 18px; overflow: hidden; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 14px #0004; }
+#gauge { position: absolute; left: 0; top: 0; width: 100%; height: 3px; background: var(--seal); transform-origin: 0 0; scale: 0 1; }
+#guide h2 { margin: 2px 0 6px; font-size: 25px; }
+#guide p { margin: 0; }
+#guideName { color: var(--soft); font-size: 14px; }
+#guide #guideNote { margin-top: 4px; color: var(--seal); font-weight: 700; }
+#guide div { display: flex; gap: 6px; margin-top: 10px; }
+#play { background: var(--ink); color: var(--paper); border-color: var(--ink); min-width: 96px; }
+#end { margin-left: auto; }
+button:disabled { opacity: .4; cursor: default; }
+.guiding #light, .guiding #sky, .guiding #stick, .guiding #hint { display: none !important; }
 #stick { display: none; position: absolute; left: calc(26px + var(--l)); bottom: calc(34px + var(--b)); width: 124px; height: 124px; border-radius: 50%; background: #f7f5ef8c; box-shadow: inset 0 0 0 2px #2b303240; touch-action: none; }
 #stick i { position: absolute; inset: 34px; border-radius: 50%; background: var(--ink); opacity: .82; pointer-events: none; }
 #hint { position: absolute; left: 50%; bottom: 88px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 8px 16px; border-radius: 4px; background: var(--ink); color: var(--paper); pointer-events: none; }
-@media (pointer: coarse) { .walking #full { display: none; } .walking #stick { display: block; } .walking #view { cursor: auto; } }
+@media (pointer: coarse) { .walking #full, .guiding #full { display: none; } .walking #stick { display: block; } .walking #view { cursor: auto; } }
 .full { grid-template-columns: minmax(0, 1fr) 0; }
 .full #panel { display: none; }
 #when { display: flex; align-items: center; gap: 8px; padding-left: 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); font-weight: 400; }
@@ -92,6 +106,10 @@ dialog p { margin: 0; }
   #map.big { right: calc(10px + var(--r)); }
   .walking #sky { left: auto; right: calc(10px + var(--r)); bottom: calc(10px + var(--b)); }
   .walking #light { left: auto; right: calc(10px + var(--r)); }
+  #tours { grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+  #tours button { font-size: 14px; }
+  #guide { bottom: calc(10px + var(--b)); width: calc(100% - 20px - var(--l) - var(--r)); max-width: 520px; padding: 11px 14px; font-size: 15px; }
+  #guide h2 { font-size: 21px; margin: 0 0 3px; }
   #hint { bottom: calc(176px + var(--b)); font-size: 14px; }
   #sky { display: block; position: absolute; left: calc(10px + var(--l)); bottom: 10px; }
   .full #sky { bottom: calc(10px + var(--b)); }
@@ -115,5 +133,10 @@ dialog p { margin: 0; }
   #tools { right: 10px; max-width: none; }
   #hint { bottom: calc(66px + var(--b)); }
   .full #tools { right: calc(10px + var(--r)); }
+  #tours { grid-template-columns: repeat(2, 1fr); }
+  #guide { left: calc(10px + var(--l)); translate: none; width: 330px; padding: 8px 12px; font-size: 14px; line-height: 1.45; }
+  #guide button { min-height: 38px; padding: 4px 10px; font-size: 14px; }
+  #play { min-width: 76px; }
+  #guide div { margin-top: 6px; }
   .full { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 0; }
 }
