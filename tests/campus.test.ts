@@ -1,3 +1,5 @@
+import { Vector3 } from 'three';
+import { Air } from '../src/modes/air.ts';
 import { newCode, readCode, readPose, showCode } from '../src/data/pose.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -247,4 +249,21 @@ test('同步觀看：代碼與收到的內容都要檢查', () => {
   const ok = { n: 1, p: [1, 2, 3], q: [0, 0, 0, 1], near: true, season: '春', slot: '早晨', weather: '晴天', date: '' };
   assert.ok(readPose(ok));
   for (const bad of [null, 'x', { ...ok, p: [1, 2] }, { ...ok, p: [1, 2, NaN] }, { ...ok, p: [1, 9e9, 3] }, { ...ok, q: [0, 0, 0, 0] }, { ...ok, near: 1 }, { ...ok, date: 'x'.repeat(50) }]) assert.equal(readPose(bad), null);
+});
+
+test('空中巡禮：自動走完各站，只在全暗時轉向，移動平順', () => {
+  const stops = [[0, 80, 0], [60, 30, 0], [60, 30, 90]].map((p, i) => ({ id: String(i), name: '', text: '', eye: new Vector3(...p), yaw: i })), turns: number[] = [];
+  const air: Air = new Air(stops, (yaw) => { assert.equal(air.shade.material.uniforms.blink!.value, 1); turns.push(yaw); });
+  const dt = 1 / 72, run = (secs: number) => { for (let t = 0; t < secs; t += dt) { const old = air.at.clone(); air.update(dt); if (turns.length > 1) assert.ok(air.at.distanceTo(old) / dt < 30); } };
+  air.start();
+  run(2);
+  assert.ok(air.at.equals(stops[0]!.eye));
+  run(60);
+  assert.deepEqual(turns, [0, 1, 2]);
+  assert.ok(air.at.distanceTo(stops[2]!.eye) < 0.01 && !air.playing && !air.moving);
+  // 暫停時不換站，繼續後才換
+  air.hop(-1); run(15); air.toggle(); run(30);
+  assert.equal(air.index, 1);
+  air.toggle(); run(15);
+  assert.equal(air.index, 2);
 });

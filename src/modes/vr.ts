@@ -6,7 +6,7 @@ const PACE = 2.6, TURN = Math.PI / 6;
 /** 標準手把的按鍵編號 */
 const TRIGGER = 0, LOWER = 4, UPPER = 5;
 /** 左扳機或左手捏合：短按換下一站，按住這麼久（毫秒）就離開 */
-const LEAVE = 2000;
+const LEAVE = 2000, TAP = 800;
 
 interface Host {
   renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; walk: WalkMode;
@@ -161,10 +161,10 @@ export async function enterVR(session: XRSession, host: Host) {
           h.since ||= now;
           const rest = LEAVE - (now - h.since);
           if (rest <= 0) { void session.end(); return; }
-          if (rest < LEAVE - 500) say('繼續捏住就會離開');
+          if (rest < LEAVE - TAP) say('繼續捏住就會離開');
         } else if (h.since) {
           // 捏到一半放開是取消離開，不換站
-          if (now - h.since < 500) { if (air.on) air.hop(1); else { say(host.hop(1)); dx = dz = 0; face(); } } else until = 0;
+          if (now - h.since < TAP) { if (air.on) air.hop(1); else { say(host.hop(1)); dx = dz = 0; face(); } } else until = 0;
           h.since = 0;
         }
         if (hit(LOWER)) say(host.slot());

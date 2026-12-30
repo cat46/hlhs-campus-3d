@@ -18,7 +18,11 @@ export class Air {
   private t = 0;
   private secs = 1;
   private jump = false;
-  constructor(readonly stops: AirStop[], /** 完全變暗時呼叫，把人轉向新的方向 */ private turn: (yaw: number) => void) {
+  readonly stops: AirStop[];
+  /** 完全變暗時呼叫，把人轉向新的方向 */ private turn: (yaw: number) => void;
+  constructor(stops: AirStop[], turn: (yaw: number) => void) {
+    this.stops = stops;
+    this.turn = turn;
     this.shade = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, transparent: true, depthTest: false, depthWrite: false, fog: false,
       uniforms: { blink: { value: 0 }, edge: { value: 0 } },
