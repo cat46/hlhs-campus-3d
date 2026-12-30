@@ -7,6 +7,7 @@ import { SEASONS, SLOTS, type Season, type Slot } from './light/sun.ts';
 import { Guide } from './modes/guide.ts';
 import { Sharer, Viewer } from './modes/share.ts';
 import { readCode, showCode, type Pose } from './data/pose.ts';
+import type { AirStop } from './modes/air.ts';
 import { OrbitMode } from './modes/orbit.ts';
 import type { WalkMode } from './modes/walk.ts';
 import { Labels } from './ui/labels.ts';
@@ -283,14 +284,35 @@ async function start() {
 
   // 頭戴裝置（例如 Meta Quest）：瀏覽器支援時才出現按鈕
   const vrButton = document.getElementById('vr') as HTMLButtonElement;
+  const flyButton = document.getElementById('fly') as HTMLButtonElement;
+  /** 空中巡禮：先看全校，再依序到各棟。介紹文字沿用自動巡禮，沒有的由教室資料組成 */
+  const airStops = (): AirStop[] => {
+    const told = new Map(campus.tours.filter((t) => t.kind === 'tour').flatMap((t) => t.stops.map((s) => [s.name, s] as const)));
+    const at = (id: string, name: string, text: string, eye: THREE.Vector3, look: THREE.Vector3): AirStop => ({ id, name, text, eye, yaw: Math.atan2(eye.x - look.x, eye.z - look.z) });
+    const list = [at('gate', '全校鳥瞰', '接下來會從空中依序看過各棟建築。轉頭或轉身可以看四周。', new THREE.Vector3(-118, 82, -96), new THREE.Vector3(0, 0, 0))];
+    for (const id of ['s2', 'g4', 'b3', 'b6', 'b7', 'b8', 'b5', 'b4', 'b9', 'g1', 'b1', 'g3']) {
+      const b = campus.buildings.find((x) => x.id === id)!, middle = toWorld(b.center, 0), side = spotOf(b, b.detail!.views[1]!).eye.sub(middle).setY(0).normalize();
+      const size = Math.max(...b.footprint.map((p) => Math.hypot(p[0] - b.center[0], p[1] - b.center[1])));
+      const names = [...new Set(b.rooms.value.filter((r) => r.type === 'room').map((r) => r.name))], s = told.get(id === 's2' ? '校門' : b.name);
+      // 體育館正面緊鄰綜合大樓，改從側前方看
+      const eye = id === 'b6' ? new THREE.Vector3(-36, 32, 40) : middle.clone().addScaledVector(side, size + 20).setY(Math.max(27, buildingHeight(b) + 13));
+      list.push(at(id, s?.name ?? b.name, s?.text ?? `${b.floors.value} 層樓${names.length ? `，有${names.slice(0, 5).join('、')}${names.length > 5 ? '等' : ''}` : ''}。`, eye, middle));
+    }
+    const wide = (id: string, name: string, eye: THREE.Vector3, look: THREE.Vector3) => at(id, name, told.get(name)?.text ?? '', eye, look);
+    list.splice(7, 0, wide('b8', '運動場', new THREE.Vector3(-12, 48, 62), new THREE.Vector3(-130, 0, 170)));
+    list.push(wide('m2', '郭子究音樂文化館', new THREE.Vector3(-112, 30, -72), new THREE.Vector3(-62, 0, -112)), wide('dorm1', '學生宿舍', new THREE.Vector3(-108, 38, 18), new THREE.Vector3(-152, 0, -20)));
+    return list;
+  };
   const STOPS = ['gate', 'g3', 'b1', 'g1', 'b9', 'b4', 'b5', 'b3', 'g4', 'b6', 'b7', 'b8'];
   void navigator.xr?.isSessionSupported('immersive-vr').then((ok) => {
-    vrButton.hidden = !ok;
+    vrButton.hidden = flyButton.hidden = !ok;
     // 先載好，按下後才不會等太久
     if (ok) void Promise.all([import('./modes/walk.ts'), import('./modes/vr.ts')]).catch(() => { /* 按下時會再試一次 */ });
   }, () => { /* 不支援時不顯示 */ });
-  vrButton.onclick = async () => {
-    vrButton.disabled = true;
+  vrButton.onclick = () => void goVR(false);
+  flyButton.onclick = () => void goVR(true);
+  const goVR = async (aloft: boolean) => {
+    vrButton.disabled = flyButton.disabled = true;
     try {
       const session = await navigator.xr!.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor', 'hand-tracking'] });
       const { enterVR } = await import('./modes/vr.ts');
@@ -301,7 +323,8 @@ async function start() {
       reach(0.4);
       const next = <T,>(list: readonly T[], now: T) => list[(list.indexOf(now) + 1) % list.length]!;
       await enterVR(session, {
-        renderer, scene, camera, walk,
+        renderer, scene, camera, walk, aloft, stops: airStops(),
+        land: (id) => { const b = campus.buildings.find((x) => x.id === id); if (!b || !walk!.visit(b)) atGate(walk!); },
         where: () => placeAt(campus, [walk!.feet.x, -walk!.feet.z], walk!.feet.y),
         hop: (by) => {
           stop = (stop + by + STOPS.length) % STOPS.length;
@@ -311,11 +334,11 @@ async function start() {
         },
         slot: () => { light.slot = next(SLOTS, light.slot); void applyDay(); night(); return light.slot; },
         weather: () => { const w = next(WEATHERS, light.weather); light.setWeather(w); for (const p of paints) p(); return w; },
-        tick: (dt, feet) => {
+        tick: (dt, feet, up) => {
           light.update(dt);
           rain.tick(dt);
-          follow(feet.x, feet.z);
-          sharer.send(() => pose(true));
+          if (up) light.focus(0, 0, 330); else follow(feet.x, feet.z);
+          sharer.send(() => pose(!up));
           refine();
           // 遮蔽圖要用一般相機拍
           renderer.xr.enabled = false;
@@ -329,7 +352,7 @@ async function start() {
       console.error(e);
       reach(1);
       say('無法進入 VR，請確認已允許瀏覽器使用虛擬實境，再試一次');
-    } finally { vrButton.disabled = false; }
+    } finally { vrButton.disabled = flyButton.disabled = false; }
   };
 
   // 點建築；拖曳不算點選
@@ -481,7 +504,7 @@ async function start() {
   };
   requestAnimationFrame(frame);
   document.body.classList.add('ready');
-  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { walk: () => walk, sharer, viewer, light, orbit, renderer, night, scene, camera, view: (i: number, id = 'b4') => { const b = campus.buildings.find((x) => x.id === id)!; choose(b); view(b, i); } } });
+  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { airStops, walk: () => walk, sharer, viewer, light, orbit, renderer, night, scene, camera, view: (i: number, id = 'b4') => { const b = campus.buildings.find((x) => x.id === id)!; choose(b); view(b, i); } } });
 }
 
 /** 網站剛更新時，瀏覽器可能暫存了舊的檔案；向網站重新取得後自動重整一次 */
