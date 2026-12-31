@@ -111,7 +111,7 @@ export async function enterVR(session: XRSession, host: Host) {
   beam.visible = false;
   /** 右手指著第幾個按鈕，沒有時為 -1 */
   const hover = () => {
-    const right = hands.find((h) => h.side === 'right'), keys = air.on ? [sign.key] : board.keys;
+    const right = hands.find((h) => h.side === 'right'), keys = air.on ? sign.keys : board.keys;
     beam.visible = false;
     if (!right || (air.on ? !sign.mesh.visible : !board.mesh.parent)) return -1;
     for (const key of keys) key.updateWorldMatrix(true, false);
@@ -158,7 +158,7 @@ export async function enterVR(session: XRSession, host: Host) {
     let dx = head.x - feet.x, dz = head.z - feet.z;
     const over = hover();
     board.light(over);
-    sign.light(over >= 0);
+    sign.light(over, air);
     for (const h of hands) {
       const axes = h.pad?.axes ?? [], x = axes[2] ?? 0, y = axes[3] ?? 0;
       if (h.side === 'left' && !air.on && Math.hypot(x, y) > 0.15) {
@@ -175,7 +175,13 @@ export async function enterVR(session: XRSession, host: Host) {
       const down = (i: number) => !!h.pad?.buttons[i]?.pressed || (i === TRIGGER && h.pinch), hit = (i: number) => down(i) && !h.held[i];
       if (h.side === 'right') {
         if (hit(TRIGGER)) {
-          if (over >= 0) { h.busy = true; if (air.on) land(); else { air.load(host.stops[ROUTES[over]!]); air.start(); } dx = dz = 0; }
+          if (over >= 0) {
+            h.busy = true;
+            if (air.on) { if (over === 1) land(); else air.hop(over - 1); }
+            else if (over < ROUTES.length) { air.load(host.stops[ROUTES[over]!]); air.start(); }
+            else { say(host.hop(over === ROUTES.length ? -1 : 1)); face(); }
+            dx = dz = 0;
+          }
           else if (air.on) { h.busy = true; air.toggle(); }
         }
         if (h.busy) { if (!down(TRIGGER)) h.busy = false; }
@@ -269,22 +275,29 @@ function label(w: number, h: number) {
   };
 }
 
-/** 空中巡禮時浮在左側的介紹牌，下緣有回到地面的按鈕 */
+/** 空中巡禮時浮在左側的介紹牌，下緣依序是上一站、回到地面、下一站的按鈕 */
 function caption() {
-  const { mesh, draw } = label(900, 640), press = label(480, 110), font = "'Noto Sans TC', sans-serif", key = press.mesh;
+  const { mesh, draw } = label(900, 640), font = "'Noto Sans TC', sans-serif";
+  const names = ['上一站', '回到地面', '下一站'], presses = names.map(() => label(300, 160)), keys = presses.map((p) => p.mesh);
   mesh.scale.set(0.98, 0.7, 1);
   mesh.visible = false;
-  key.scale.set(0.5, 0.16, 1);
-  key.position.set(0, -0.62, 0.002);
-  mesh.add(key);
+  // 牌子本身有縮放，按鈕以牌子的寬高為單位
+  keys.forEach((key, i) => { key.scale.set(0.31, 0.23, 1); key.position.set((i - 1) * 0.345, -0.65, 0.002); mesh.add(key); });
   // 畫在暗邊之上，飛行中也看得清楚
-  for (const [i, m] of [mesh, key].entries()) { m.renderOrder = 1000 + i; m.material.transparent = true; }
+  for (const [i, m] of [mesh, ...keys].entries()) { m.renderOrder = 1000 + i; m.material.transparent = true; }
   let shown = '';
   return {
-    mesh, key,
-    light(on: boolean) { key.material.color.set(on ? '#ffb9a8' : '#ffffff'); },
+    mesh, keys,
+    /** 指到的按鈕變色，沒有站可以去的按鈕變淡 */
+    light(on: number, air: Air) {
+      keys.forEach((key, i) => {
+        const live = i === 1 || air.can(i - 1);
+        key.material.opacity = live ? 1 : 0.35;
+        key.material.color.set(live && i === on ? '#ffb9a8' : '#ffffff');
+      });
+    },
     write(name: string, text: string, count: string, state: string, bare: boolean) {
-      if (!shown) press.draw((g, w, h) => { g.fillStyle = '#2b3032'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7f5ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 52px ${font}`; g.fillText('回到地面', w / 2, h / 2 + 4); });
+      if (!shown) presses.forEach((press, i) => press.draw((g, w, h) => { g.fillStyle = '#2b3032'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7f5ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 60px ${font}`; g.fillText(names[i]!, w / 2, h / 2 + 4); }));
       const now = [name, count, state, bare].join();
       if (now === shown) return;
       shown = now;
@@ -328,12 +341,12 @@ function plaque() {
   const home = () => { mesh.position.set(0, 0.09, -0.06); mesh.rotation.set(-0.6, 0, 0); };
   home();
   // 說明牌上緣的按鈕
-  const presses = ['精簡巡禮 3 分半', '完整巡禮 7 分鐘'].map((text, i) => {
+  const presses = ['精簡巡禮 3 分半', '完整巡禮 7 分鐘', '上一站', '下一站'].map((text, i) => {
     const press = label(300, 160), [name, time] = [text.slice(0, 4), text.slice(5)];
     press.mesh.scale.set(0.117, 0.064, 1);
-    press.mesh.position.set(i ? 0.0615 : -0.0615, 0.118, 0.002);
+    press.mesh.position.set(i % 2 ? 0.0615 : -0.0615, i < 2 ? 0.118 : 0.19, 0.002);
     mesh.add(press.mesh);
-    return { mesh: press.mesh, paint: () => press.draw((g, w, h) => { g.fillStyle = '#2b3032'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7f5ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = "700 58px 'Noto Sans TC', sans-serif"; g.fillText(name, w / 2, 58); g.font = "400 38px 'Noto Sans TC', sans-serif"; g.fillText(time, w / 2, 118); }) };
+    return { mesh: press.mesh, paint: () => press.draw((g, w, h) => { g.fillStyle = '#2b3032'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7f5ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = "700 58px 'Noto Sans TC', sans-serif"; g.fillText(name, w / 2, time ? 58 : h / 2 + 4); g.font = "400 38px 'Noto Sans TC', sans-serif"; g.fillText(time, w / 2, 118); }) };
   });
   let shown = '';
   return {
@@ -355,7 +368,7 @@ function plaque() {
       g.fillText(title, 40, 44, 690);
       g.font = "400 38px 'Noto Sans TC', sans-serif";
       (bare
-        ? ['右手捏合：瞄準地面，放開後移過去', '左手捏一下：換下一站', '左手捏住 2 秒：離開', '轉身或轉頭：看四周', '右手指著上方按鈕捏一下：', '　空中巡禮']
+        ? ['右手捏合：瞄準地面，放開後移過去', '左手捏一下：換下一站', '左手捏住 2 秒：離開', '轉身或轉頭：看四周', '右手指著上方按鈕捏一下：', '　換站或空中巡禮']
         : ['左搖桿走動，右搖桿轉向', '右扳機：瞄準地面，放開後移過去', 'A／B：下一站／上一站', 'X／Y：換時段／換天氣', '左扳機：下一站，按住 2 秒離開', 'Meta 鍵：離開']).forEach((t, i) => g.fillText(t, 40, 142 + i * 51, 690));
       g.fillStyle = '#b23a27';
       g.font = "700 38px 'Noto Sans TC', sans-serif";

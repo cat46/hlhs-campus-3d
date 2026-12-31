@@ -53,8 +53,10 @@ export class Air {
 
   start() { this.on = this.playing = true; this.index = 0; this.phase = 'dim'; this.t = 0; }
   end() { this.on = false; this.phase = 'stay'; this.set(0, 0); }
+  /** 往前或往後還有沒有站可以去 */
+  can(by: number) { return by < 0 ? this.index > 1 : this.index < this.stops.length - 1; }
   hop(by: number) {
-    if (this.phase === 'dim' || this.phase === 'clear') return;
+    if (this.phase === 'dim' || this.phase === 'clear' || !this.can(by)) return;
     this.playing = true;
     this.go(THREE.MathUtils.clamp(this.index + by, 1, this.stops.length - 1));
   }
