@@ -63,7 +63,7 @@ export interface Terrain { drop: Fact<number>; origin: Point; heading: number;
   /** 坡頂與坡腳：每列為 [Z, 坡頂 X, 坡腳 X]，中間各段平滑銜接 */ edge: [number, number, number][];
   /** 低地在西南與海側結束的範圍 */ far: Point; sea: Point;
   /** 科學館側的邊坡；west 是科學館以西改沿校地邊界 */ back: { x: number; at: number; slope: number; inset: Point; west: { x: Point; at: number } };
-  /** 體育館與仁愛樓之間的擋土牆：靠車道側的邊線 [X, Z] */ wall: { verified: boolean; source: string; line: [Point, Point]; width: number; top: number } }
+  /** 仁愛樓與車棚一帶也比忠孝樓低。區域座標同仁愛樓：從 top 往 foot 逐漸下降；east 每列為 [Z, 開始回升的 X, 回到原高的 X] */ renai: { drop: number; verified: boolean; source: string; origin: Point; heading: number; top: number; foot: number; east: [number, number, number][] } }
 /** 看台。axis：沿哪一軸延伸；at：最低一階的位置；outward：往外的方向；miter：與相鄰看台斜接的一端 */
 export interface Stand { axis: 'x' | 'z'; at: number; outward: 1 | -1; from: number; to: number; sections: number; depth: number; rise: number; steps: number; raise: number; miter: -1 | 0 | 1; colours: string[] }
 /** 球場與看台，採藝能大樓的區域座標 */
@@ -183,7 +183,7 @@ export function pending(campus: Campus): { title: string; items: string[] }[] {
     { title: '建築輪廓', items: campus.buildings.filter((b) => b.footprintSource.includes('待確認')).map((b) => `${b.name}：${b.footprintSource}`) },
     { title: '連通走廊高度', items: campus.site.walkways.height.value === null ? ['連通走廊'] : [] },
     { title: '通道是否開放', items: campus.links.filter((l) => l.open.value === null).map((l) => `${l.between.map((id) => campus.buildings.find((b) => b.id === id)!.name).join('—')} ${l.floors.join('、')} 樓${l.kind}`) },
-    { title: '地形高低差', items: campus.site.terrain.drop.verified ? [] : [`小操場、體育館與藝能大樓比忠孝樓低約 ${campus.site.terrain.drop.value} 公尺，坡道長度與坡度為示意`, '體育館與仁愛樓之間的高低差（目前畫成擋土牆）', '游泳池、白宮、籃球場、網球場、排球場與田徑場的地面高度'] },
+    { title: '地形高低差', items: campus.site.terrain.drop.verified ? [] : [`小操場、體育館與藝能大樓比忠孝樓低約 ${campus.site.terrain.drop.value} 公尺，坡道長度與坡度為示意`, `仁愛樓與車棚一帶比忠孝樓低約 ${campus.site.terrain.renai.drop} 公尺（依照片推估），以及仁愛樓與和平樓之間怎麼接`, '田徑場的地面高度'] },
     { title: '球場與看台', items: campus.site.sports.verified ? [] : [campus.site.sports.source] },
     { title: '導覽的站點與路線終點', items: campus.tours.filter((t) => !t.verified).map((t) => `${t.name}：${t.stops.map((s) => s.name).join('、')}`) },
     { title: '已有資料，等待核實樓層數', items: names((b) => !b.floors.verified) },

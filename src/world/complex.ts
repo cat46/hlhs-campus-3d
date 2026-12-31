@@ -244,7 +244,7 @@ export function buildComplex(b: Building, d: ComplexDetail) {
     k.add('clay', slope([[1.6, base], [10.6, base], [10.6, -up + 0.03], [1.6, 0]], 1.9).translate(0, 0, z1 - 0.95));
     for (const z of [z1 - 0.06, z1 - 1.84]) rail(z > z1 - 1 ? t0 + 0.6 : 1.7, z, 1.6, z, 0);
     for (const z of [z1 - 0.06, z1 - 1.84]) rail(1.6, z, 10.6, z, 0, -up);
-    const drop = low, n = 13;
+    const drop = low, n = 16;
     for (let i = 0; i < n; i++) k.box('clay', [t0 - 0.31 * (i + 1), base, z1 - 2.6], [t0 - 0.31 * i, (drop * (i + 1)) / (n + 1), z1 - 0.7]);
     for (const z of [z1 - 0.75, z1 - 2.55]) rail(t0, z, t0 - 0.31 * n, z, 0, drop);
     return k.build(b.id);

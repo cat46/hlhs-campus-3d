@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { type Building, type DeckDetail, type Point } from '../data/campus.ts';
+import { plinth, type Building, type DeckDetail, type Point } from '../data/campus.ts';
 import { rainable } from '../light/rain.ts';
 import { boxes, Kit } from './kit.ts';
 import { palette, trim } from './trim.ts';
@@ -141,7 +141,7 @@ export function buildDeck(b: Building, d: DeckDetail) {
   const lod = new THREE.LOD(), far = make(false);
   lod.addLevel(make(true), 0);
   lod.addLevel(far, 150, 0.08);
-  lod.position.set(d.origin[0], 0, -d.origin[1]);
+  lod.position.set(d.origin[0], plinth(b), -d.origin[1]);
   lod.rotation.y = Math.PI / 2 - THREE.MathUtils.degToRad(b.heading);
   return { lod, far };
 }

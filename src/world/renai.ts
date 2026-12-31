@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Building, Point, RenaiDetail } from '../data/campus.ts';
+import { plinth, type Building, type Point, type RenaiDetail } from '../data/campus.ts';
 import { boxes, Kit, type Hole } from './kit.ts';
 import { signFont, signTexture } from './sign.ts';
 import { palette, plates, trim } from './trim.ts';
@@ -207,11 +207,11 @@ export function buildRenai(b: Building, d: RenaiDetail) {
     solarRoof(pc + po + 2.5, R - 1.5, 0, top);
     for (const [z0, z1, y0, y1] of [[C + 1.5, 2.6, 1.3, 1.75], [2.7, front - 0.6, 1.75, 1.2]] as const) solarBed(pc - po, pc + po, z0, z1, high + y0, high + y1, high + 0.8);
 
-    // ---- 三條連廊：由忠孝樓後牆接到本棟，地坪隨兩棟高差緩緩抬升 ----
-    const from = d.linkStart, deck = F - 0.35;
+    // ---- 三條連廊：由忠孝樓後牆接到本棟，地坪隨兩棟高差緩緩下降 ----
+    const level = plinth(b), from = d.linkStart, deck = F - 0.35;
     const link = (x0: number, x1: number, to: number, roof: 'pergola' | 'deck', n: number) => {
       const zs = split(from, to, n);
-      k.warp = new THREE.Matrix4().makeTranslation(0, 0, to).multiply(new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, -base / (to - from), 0, 0, 0, 1, 0, 0, 0, 0, 1)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -to));
+      k.warp = new THREE.Matrix4().makeTranslation(0, 0, to).multiply(new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, level / (to - from), 0, 0, 0, 1, 0, 0, 0, 0, 1)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -to));
       k.box('terrazzo', [x0, -0.5, from], [x1, 0, to]);
       k.box('white', [x0, deck, from], [x1, F, to], (_x, y) => (y < F - 0.1 ? 0.8 : 1));
       k.box('terrazzo', [x0 + 0.1, F, from], [x1 - 0.1, F + 0.02, to]);
@@ -274,7 +274,7 @@ export function buildRenai(b: Building, d: RenaiDetail) {
   lod.addLevel(near, 0);
   lod.addLevel(make(false), 150, 0.08);
   lod.addLevel(far, 330, 0.08);
-  lod.position.set(d.origin[0], -base, -d.origin[1]);
+  lod.position.set(d.origin[0], plinth(b), -d.origin[1]);
   lod.rotation.y = Math.PI / 2 - THREE.MathUtils.degToRad(b.heading);
   return { lod, far };
 }

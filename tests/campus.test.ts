@@ -94,7 +94,7 @@ test('五棟有電梯；未知的樓層與搭乘方式列為待確認', () => {
   assert.equal(pending(campus).find((g) => g.title.startsWith('電梯'))?.items.length, 2);
 });
 
-test('低地：小操場、體育館與藝能大樓同高，忠孝樓與大門側維持原高', async () => {
+test('低地：小操場、體育館與藝能大樓同高，仁愛樓略低，忠孝樓與大門側維持原高', async () => {
   const { worldRelief, drape, reach } = await import('../src/world/terrain.ts');
   const THREE = await import('three');
   const { terrain } = campus.site, h = worldRelief(terrain), a = (terrain.heading * Math.PI) / 180, low = -terrain.drop.value;
@@ -105,11 +105,15 @@ test('低地：小操場、體育館與藝能大樓同高，忠孝樓與大門�
   for (const [x, z] of [[-30, 0], [-60, -10], [-13, 28], [15.5, 53], [-75, 28]] as const) assert.ok(Math.abs(local(x, z) - low) < 0.05, `${x},${z}`);
   // 體育館前往忠孝樓是一路上坡，且坡度走得上去
   for (let x = -10; x < 24; x++) { const rise = local(x + 1, 27) - local(x, 27); assert.ok(rise >= -1e-9 && rise < 0.2, `${x}`); }
-  assert.ok(Math.abs(local(23, 27)) < 1e-6);
+  assert.ok(Math.abs(local(24, 26)) < 0.03);
   for (const b of campus.buildings) {
-    if (b.ground) { assert.equal(b.ground.value, low, b.name); for (const [e, n] of b.footprint) if (b.id !== 'b6') assert.ok(Math.abs(h(e, -n) - low) < 0.15, b.name); }
-    else if (!['b3', 'g4'].includes(b.id)) for (const [e, n] of b.footprint) assert.ok(h(e, -n) > -0.05, b.name);
+    if (['b5', 's1'].includes(b.id)) assert.equal(b.ground!.value, -terrain.renai.drop, b.name);
+    else if (b.ground) { assert.equal(b.ground.value, low, b.name); for (const [e, n] of b.footprint) if (b.id !== 'b6') assert.ok(Math.abs(h(e, -n) - low) < 0.15, b.name); }
+    else if (!['b3', 'g4', 'b4', 'b9'].includes(b.id)) for (const [e, n] of b.footprint) assert.ok(h(e, -n) > -0.05, b.name);
   }
+  // 體育館與仁愛樓之間的車道：由空橋一路下坡到側門，兩側沒有陡降
+  for (let z = 22; z < 52; z++) { const fall = local(16, z) - local(16, z + 1); assert.ok(fall >= -1e-9 && fall < 0.14, `車道 ${z}`); }
+  for (let z = 36; z < 70; z++) assert.ok(Math.abs(local(19, z) - local(14, z)) < 0.9, `車道兩側 ${z}`);
   // 有起伏的地方都在細分範圍內
   const near = reach(terrain);
   for (let x = -400; x < 60; x += 4) for (let z = -80; z < 260; z += 4) { const g = Math.abs(local(x + 1, z) - local(x, z)) + Math.abs(local(x, z + 1) - local(x, z)); if (g > 0.01) assert.ok(near(...world(x, z)) < 1.5, `${x},${z}`); }

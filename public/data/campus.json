@@ -325,7 +325,7 @@
     { "value": "輪椅可以搭電梯到 2 樓，再走空橋到忠孝樓 2 樓。", "verified": true, "source": "校方確認 2026-12-30" },
     { "value": "坡道旁的 1 樓門平時開放，輪椅可以進出。", "verified": true, "source": "校方確認 2026-12-29" },
     { "value": "電梯可到 4、5 樓演藝廳。", "verified": true, "source": "校方確認 2026-12-29" },
-    { "value": "設有無障礙廁所，樓層待確認。", "verified": true, "source": "校方確認 2026-12-29" }
+    { "value": "無障礙廁所在 1 樓，從忠孝樓側的坡道上去。", "verified": false, "source": "校方確認有設置；樓層依 2026-12-31 照片中的指示牌" }
    ],
    "elevator": {
     "floors": {
@@ -353,7 +353,7 @@
      "clearHeight": { "value": 3.3, "verified": false, "source": "照片推估" },
      "slab": { "value": 0.3, "verified": false, "source": "照片推估" },
      "plinth": { "value": 0.6, "verified": false, "source": "照片推估" },
-     "lowerGround": { "value": 2.1, "verified": false, "source": "照片推估" },
+     "lowerGround": { "value": 1.9, "verified": false, "source": "階梯 16 階，每階高度推估" },
      "length": { "value": 37.3, "verified": false, "source": "照片推估" },
      "depth": { "value": 24.4, "verified": false, "source": "照片推估" },
      "towerWidth": { "value": 8, "verified": false, "source": "照片推估" },
@@ -1254,7 +1254,11 @@
       "look": [-3, -26, 4.4]
      }
     ]
-   }
+   },
+   "ground": { "value": -1.4, "verified": false, "source": "依 2026-12-31 照片推估" },
+   "notes": [
+    { "value": "1 樓地板比忠孝樓低，從忠孝樓走連廊過來是緩緩的下坡。", "verified": false, "source": "依校方照片推估" }
+   ]
   },
   {
    "id": "g1",
@@ -1878,6 +1882,14 @@
       {
        "kind": "grass",
        "rect": [-30.5, -12.5, -28, 15]
+      },
+      {
+       "kind": "drain",
+       "rect": [28.12, -12.5, 28.5, 16]
+      },
+      {
+       "kind": "drain",
+       "rect": [33.62, -7, 34.2, 15.5]
       }
      ],
      "lines": [],
@@ -1901,9 +1913,10 @@
    },
    "notes": [
     { "value": "地面和小操場同高，比忠孝樓低。從忠孝樓或校門過來，要走體育館前的下坡車道。", "verified": true, "source": "校方確認 2026-12-31" },
+    { "value": "輪椅可以走體育館前的斜坡。", "verified": true, "source": "校方確認 2026-12-31" },
     { "value": "西南面與背面（海側）還沒有照片，模型只畫素牆，門窗待確認。", "verified": false, "source": null }
    ],
-   "ground": { "value": -2.1, "verified": false, "source": "校方確認 2026-12-31：小操場、體育館與藝能大樓地面同高，體育館前往忠孝樓方向是上坡；高差依階梯級數推估" }
+   "ground": { "value": -1.9, "verified": false, "source": "校方確認 2026-12-31：與小操場同高；高差推估" }
   },
   {
    "id": "b7",
@@ -2119,9 +2132,10 @@
    },
    "notes": [
     { "value": "地面和小操場同高，比忠孝樓低。從忠孝樓或校門過來，要走體育館前的下坡車道。", "verified": true, "source": "校方確認 2026-12-31" },
+    { "value": "輪椅可以走體育館前的斜坡。", "verified": true, "source": "校方確認 2026-12-31" },
     { "value": "背面依 2020 年空拍圖製作，樓梯塔、弧形窗台與門窗的實際尺寸待確認。", "verified": false, "source": "2020 年空拍圖" }
    ],
-   "ground": { "value": -2.1, "verified": false, "source": "校方確認 2026-12-31：小操場、體育館與藝能大樓地面同高，體育館前往忠孝樓方向是上坡；高差依階梯級數推估" }
+   "ground": { "value": -1.9, "verified": false, "source": "校方確認 2026-12-31：與小操場同高；高差推估" }
   },
   {
    "id": "b8",
@@ -2248,7 +2262,7 @@
     }
    },
    "visit": [-47, -112],
-   "ground": { "value": -2.1, "verified": false, "source": "與體育館、藝能大樓地面相接，依照片與空拍圖推估，待確認" }
+   "ground": { "value": -1.9, "verified": false, "source": "校方確認 2026-12-31：與小操場同高；高差推估" }
   },
   {
    "id": "b1",
@@ -2472,7 +2486,7 @@
    },
    "aliases": ["白色大樓"],
    "open": { "value": false, "verified": true, "source": "校方確認 2026-12-29" },
-   "ground": { "value": -2.1, "verified": false, "source": "與體育館、藝能大樓地面相接，依照片與空拍圖推估，待確認" }
+   "ground": { "value": -1.9, "verified": false, "source": "校方確認 2026-12-31：與小操場同高；高差推估" }
   },
   {
    "id": "s1",
@@ -2632,7 +2646,8 @@
     "open": { "value": false, "verified": true, "source": "校方確認 2026-12-29" },
     "lane": [-44, 38.6],
     "gate": [-10.2, -4.8]
-   }
+   },
+   "ground": { "value": -1.4, "verified": false, "source": "依 2026-12-31 照片推估" }
   },
   {
    "id": "s2",
@@ -4731,7 +4746,7 @@
    ]
   ],
   "terrain": {
-   "drop": { "value": 2.1, "verified": false, "source": "校方確認 2026-12-31：小操場、體育館與藝能大樓地面同高，體育館前往忠孝樓方向是上坡；高差依階梯級數推估" },
+   "drop": { "value": 1.9, "verified": false, "source": "校方確認 2026-12-31：約 2.1 公尺，可能再低一點，階梯共 16 階；數值依每階約 15.6 公分推估" },
    "origin": [-21.68, 9.27],
    "heading": 36.5,
    "back": {
@@ -4748,27 +4763,31 @@
     [-17, 1, -1],
     [17, 9, -7],
     [22, 10.6, -7],
-    [28, 20, -5],
-    [34, 21, -2],
-    [40, 21.5, 8],
-    [46, 20.7, 15],
-    [51, 20.45, 19.6],
-    [67, 19.5, 18.65],
-    [76, 22, 16],
+    [28, 21, -5],
+    [34, 24, 2],
+    [40, 25, 7],
+    [46, 26, 11.5],
+    [52, 26, 16.5],
+    [76, 24, 17.5],
     [92, 26, 15],
     [105, 26, -40]
    ],
    "far": [-380, -345],
    "sea": [215, 245],
-   "wall": {
+   "renai": {
+    "drop": 1.4,
     "verified": false,
-    "source": "體育館與仁愛樓之間的高低差處理方式待確認，先以擋土牆示意",
-    "line": [
-     [19.67, 43.4],
-     [18.07, 70.4]
-    ],
-    "width": 1.4,
-    "top": 0.13
+    "source": "依 2026-12-31 照片中連廊與車道的坡度推估",
+    "origin": [63.14, 26.5],
+    "heading": 40.6,
+    "top": -24.9,
+    "foot": -9,
+    "east": [
+     [12, 39, 48.5],
+     [20, 43.5, 51.5],
+     [45, 43.5, 52],
+     [60, 43.5, 90]
+    ]
    }
   },
   "sports": {

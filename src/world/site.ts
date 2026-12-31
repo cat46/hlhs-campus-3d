@@ -26,14 +26,9 @@ export function buildSite({ site }: Campus, wells: Point[][] = []) {
   lay('#bfc1c0', site.roads.flatMap((r, i) => ribbon(r.line, r.width, -0.36 + i * 0.02)));
   lay('#e2e1db', slab(site.neighbours, 0.4, 1));
   lay('#e4e1d9', [prism(site.campus, -0.6, 0, wells), ...slab([site.dorm, ...site.yards], 0)]);
-  lay('#cfccc4', site.paths.flatMap((p, i) => ribbon(p.line, p.width, 0.05 + (i % 6) * 0.004)));
+  lay('#cfccc4', site.paths.flatMap((p, i) => ribbon(p.line, p.width, 0.05 + (i % 6) * 0.004)), 0.012);
   lay('#b3bfab', slab(site.lawns, 0.12, 0.2));
   lay('#b3bfab', slab(site.courts.filter((c) => c.name === '操場').map((c) => c.shape), 0.1, 0.2));
-  // 體育館與仁愛樓之間的擋土牆，蓋住後方的陡坡
-  const { wall, origin, heading, drop } = site.terrain, a = THREE.MathUtils.degToRad(heading), at = (x: number, z: number): Point => [origin[0] + x * Math.sin(a) + z * Math.cos(a), origin[1] + x * Math.cos(a) - z * Math.sin(a)], [[x0, z0], [x1, z1]] = wall.line;
-  const block = new THREE.Mesh(prism([at(x0, z0), at(x1, z1), at(x1 + wall.width, z1), at(x0 + wall.width, z0)], -drop.value - 0.4, wall.top), rainable(new THREE.MeshStandardMaterial({ color: '#cfccc4', roughness: 1 })));
-  block.castShadow = block.receiveShadow = true;
-  group.add(block);
   const sports = buildSports(site.sports), [e, n] = site.sports.origin;
   sports.position.y = relief(e, -n);
   group.add(sports);
