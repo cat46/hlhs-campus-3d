@@ -38,7 +38,7 @@ async function start() {
   scene.add(buildBackdrop(light.high, light.low, light.cloud), site);
   const relief = worldRelief(campus.site.terrain);
   const models = campus.buildings.map((b) => buildMass(b, ([e, n]) => relief(e, -n)));
-  const gardens = campus.buildings.flatMap((b) => (b.detail && 'garden' in b.detail && b.detail.garden ? [buildGarden(b, { origin: b.detail.origin, garden: b.detail.garden }, b.detail.kind === 'gym' || b.detail.kind === 'pool' || b.detail.kind === 'arts' || b.detail.kind === 'complex' || b.detail.kind === 'science' ? localGround(b.detail.origin, b.heading, relief) : undefined)] : []));
+  const gardens = campus.buildings.flatMap((b) => (b.detail && 'garden' in b.detail && b.detail.garden ? [buildGarden(b, { origin: b.detail.origin, garden: b.detail.garden }, ['gym', 'pool', 'arts', 'complex', 'science', 'deck'].includes(b.detail.kind) ? localGround(b.detail.origin, b.heading, relief) : undefined)] : []));
   scene.add(...models.map((m) => m.group), ...gardens);
 
   const rain = new Rain(mobile);

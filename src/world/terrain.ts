@@ -4,11 +4,13 @@ import type { Point, Terrain } from '../data/campus.ts';
 const { lerp, smoothstep, degToRad } = THREE.MathUtils;
 export type Relief = (x: number, z: number) => number;
 
-/** 綜合大樓西南側操場的低地。回傳區域座標（與綜合大樓相同）中，地面相對校園的高度（0 或負值） */
-function localRelief({ drop, near: [[z0, hi0, lo0], [z1, hi1, lo1]], far, side, back }: Terrain): Relief {
+/** 校園西南側的低地：小操場、體育館、藝能大樓與球場。回傳區域座標（與綜合大樓相同）中，地面相對大門側的高度（0 或負值） */
+function localRelief({ drop, edge, far, sea, back }: Terrain): Relief {
+  const { west } = back;
   return (x, z) => {
-    const t = smoothstep(z, z0, z1), face = back.at + (x - back.x) * back.slope;
-    return -drop.value * (1 - smoothstep(x, lerp(lo0, lo1, t), lerp(hi0, hi1, t))) * smoothstep(x, far[0], far[1]) * (1 - smoothstep(z, side[0], side[1])) * smoothstep(z, face - back.inset[1], face - back.inset[0]);
+    const i = Math.max(1, edge.findIndex(([at]) => z < at)), [z0, hi0, lo0] = edge[i - 1]!, [z1, hi1, lo1] = edge[z >= edge.at(-1)![0] ? edge.length - 1 : i]!;
+    const t = z >= z1 ? 1 : smoothstep(z, z0, z1), face = lerp(west.at, back.at + (x - back.x) * back.slope, smoothstep(x, west.x[0], west.x[1]));
+    return -drop.value * (1 - smoothstep(x, lerp(lo0, lo1, t), lerp(hi0, hi1, t))) * smoothstep(x, far[0], far[1]) * (1 - smoothstep(z, sea[0], sea[1])) * smoothstep(z, face - back.inset[1], face - back.inset[0]);
   };
 }
 
@@ -24,17 +26,24 @@ export function localGround([e, n]: Point, heading: number, relief: Relief): Rel
   return (x, z) => relief(e + x * s + z * c, -(n + x * c - z * s));
 }
 
-/** 低地的外接圓，供判斷哪些邊需要細分 */
-export function reach(t: Terrain) {
-  const x = (t.far[0] + t.near[1][1]) / 2, z = (t.side[1] + t.back.at - 10) / 2, a = degToRad(t.heading);
-  return { x: t.origin[0] + x * Math.sin(a) + z * Math.cos(a), z: -(t.origin[1] + x * Math.cos(a) - z * Math.sin(a)), r: Math.hypot(t.near[1][1] - t.far[0], t.side[1] - t.back.at + 10) / 2 };
+/** 場景座標的一點離最近的邊坡多遠，供判斷哪些邊需要細分；高地與低地的平坦處不必切 */
+export function reach(t: Terrain): (x: number, z: number) => number {
+  const a = degToRad(t.heading), s = Math.sin(a), c = Math.cos(a), [e, n] = t.origin, bottom = Math.min(t.back.west.at, t.back.at + (t.back.west.x[0] - t.back.x) * t.back.slope) - t.back.inset[1], right = Math.max(...t.edge.map((r) => r[1]));
+  // 各段邊坡的外框 [x0, z0, x1, z1]
+  const boxes = t.edge.slice(1).map(([z1, hi1, lo1], i) => { const [z0, hi0, lo0] = t.edge[i]!; return [Math.min(lo0, lo1), i ? z0 : bottom, Math.max(hi0, hi1), z1]; });
+  const last = t.edge.at(-1)!;
+  boxes.push([last[2], last[0], last[1], t.sea[1]], [t.far[0], bottom, t.far[1], t.sea[1]], [t.far[0], t.sea[0], right, t.sea[1]], [t.far[0], bottom, right, t.back.at + 2]);
+  return (x, z) => {
+    const u = x - e, v = -z - n, p = u * s + v * c, q = u * c - v * s;
+    return Math.min(...boxes.map(([x0, z0, x1, z1]) => Math.hypot(Math.max(0, x0! - p, p - x1!), Math.max(0, z0! - q, q - z1!))));
+  };
 }
 
 /**
  * 讓平面圖形貼著地形起伏。先把起伏處的三角形切細再升降；
- * 要不要切只看邊的兩端，相鄰三角形判斷一致，不會產生裂縫。
+ * error 為容許的高度誤差。要不要切只看邊的兩端，相鄰三角形判斷一致，不會產生裂縫。
  */
-export function drape(geo: THREE.BufferGeometry, relief: Relief, around?: { x: number; z: number; r: number }) {
+export function drape(geo: THREE.BufferGeometry, relief: Relief, around?: (x: number, z: number) => number, error = around ? 0.03 : 0.008) {
   const src = geo.index ? geo.toNonIndexed() : geo, names = Object.keys(src.attributes).filter((n) => n !== 'uv');
   type V = Record<string, number[]>;
   const out: Record<string, number[]> = Object.fromEntries(names.map((n) => [n, []]));
@@ -43,11 +52,11 @@ export function drape(geo: THREE.BufferGeometry, relief: Relief, around?: { x: n
   const at = (v: V) => relief(v.position![0]!, v.position![2]!);
   const split = (a: V, b: V) => {
     const [ax, , az] = a.position as [number, number, number], [bx, , bz] = b.position as [number, number, number], len = Math.hypot(ax - bx, az - bz);
-    if (len < (around ? 1 : 0.5)) return false;
+    if (len < (around ? 0.8 : 0.5)) return false;
     const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-    if (around && len > 8 + 2 * Math.max(0, Math.hypot(mx - around.x, mz - around.z) - around.r)) return true;
+    if (around && len > 8 + 2 * around(mx, mz)) return true;
     if (!around && len > 4) return true;
-    return Math.abs(relief(mx, mz) - (at(a) + at(b)) / 2) > (around ? 0.03 : 0.008);
+    return Math.abs(relief(mx, mz) - (at(a) + at(b)) / 2) > error;
   };
   const p3 = (v: V) => new THREE.Vector3(...(v.position as [number, number, number]));
   const area = (a: V, b: V, c: V) => p3(b).sub(p3(a)).cross(p3(c).sub(p3(a))).length();

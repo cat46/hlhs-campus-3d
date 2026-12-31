@@ -59,7 +59,8 @@ export function buildGarden(b: Building, d: { origin: Point; garden: Garden }, r
     }, x, 0, z, turn + (i * Math.PI) / 11, s);
   }
   if (relief) {
-    k.reshape((g) => drape(g, relief), relief);
+    // 海側步道很長而且坡度平緩，不必切得很細
+    k.reshape((g) => drape(g, relief, undefined, b.detail?.kind === 'deck' ? 0.05 : undefined), relief);
   }
   const g = k.build();
   g.position.set(d.origin[0], 0, -d.origin[1]);

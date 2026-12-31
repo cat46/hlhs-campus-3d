@@ -94,14 +94,25 @@ test('五棟有電梯；未知的樓層與搭乘方式列為待確認', () => {
   assert.equal(pending(campus).find((g) => g.title.startsWith('電梯'))?.items.length, 2);
 });
 
-test('操場低地：綜合大樓正面維持原高，操場側下降，且不影響鄰棟', async () => {
-  const { worldRelief, drape } = await import('../src/world/terrain.ts');
+test('低地：小操場、體育館與藝能大樓同高，忠孝樓與大門側維持原高', async () => {
+  const { worldRelief, drape, reach } = await import('../src/world/terrain.ts');
   const THREE = await import('three');
-  const { terrain } = campus.site, h = worldRelief(terrain), a = (terrain.heading * Math.PI) / 180;
-  const local = (x: number, z: number) => h(terrain.origin[0] + x * Math.sin(a) + z * Math.cos(a), -(terrain.origin[1] + x * Math.cos(a) - z * Math.sin(a)));
+  const { terrain } = campus.site, h = worldRelief(terrain), a = (terrain.heading * Math.PI) / 180, low = -terrain.drop.value;
+  const world = (x: number, z: number) => [terrain.origin[0] + x * Math.sin(a) + z * Math.cos(a), -(terrain.origin[1] + x * Math.cos(a) - z * Math.sin(a))] as const;
+  const local = (x: number, z: number) => h(...world(x, z));
   assert.equal(Math.abs(local(16, 0)), 0);
-  assert.ok(Math.abs(local(-30, 0) + terrain.drop.value) < 1e-6);
-  for (const b of campus.buildings) if (!['b3', 'g4'].includes(b.id)) for (const [e, n] of b.footprint) assert.ok(h(e, -n) > -0.05, b.name);
+  // 小操場、體育館大門前、體育館東北側門、藝能大樓前
+  for (const [x, z] of [[-30, 0], [-60, -10], [-13, 28], [15.5, 53], [-75, 28]] as const) assert.ok(Math.abs(local(x, z) - low) < 0.05, `${x},${z}`);
+  // 體育館前往忠孝樓是一路上坡，且坡度走得上去
+  for (let x = -10; x < 24; x++) { const rise = local(x + 1, 27) - local(x, 27); assert.ok(rise >= -1e-9 && rise < 0.2, `${x}`); }
+  assert.ok(Math.abs(local(23, 27)) < 1e-6);
+  for (const b of campus.buildings) {
+    if (b.ground) { assert.equal(b.ground.value, low, b.name); for (const [e, n] of b.footprint) if (b.id !== 'b6') assert.ok(Math.abs(h(e, -n) - low) < 0.15, b.name); }
+    else if (!['b3', 'g4'].includes(b.id)) for (const [e, n] of b.footprint) assert.ok(h(e, -n) > -0.05, b.name);
+  }
+  // 有起伏的地方都在細分範圍內
+  const near = reach(terrain);
+  for (let x = -400; x < 60; x += 4) for (let z = -80; z < 260; z += 4) { const g = Math.abs(local(x + 1, z) - local(x, z)) + Math.abs(local(x, z + 1) - local(x, z)); if (g > 0.01) assert.ok(near(...world(x, z)) < 1.5, `${x},${z}`); }
   // 含零面積三角形也要能切完
   const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 20, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 20, 20, 0, 0], 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: 18 }, (_, i) => (i % 3 === 1 ? 1 : 0)), 3));
