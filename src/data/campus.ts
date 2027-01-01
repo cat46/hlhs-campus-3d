@@ -83,7 +83,9 @@ export interface Campus {
     campus: Point[]; dorm: Point[]; lawns: Point[][]; courts: { name: string; shape: Point[] }[];
     stadium: { name: string; ground: Point[]; track: Point[]; infield: Point[]; grass: Point[] };
     /** 校區與宿舍以外、需要整平的基地 */ yards: Point[][]; shoreWoods: Point[]; paths: Strip[]; roads: Strip[];
-    walkways: { shapes: Point[][]; height: Fact<number | null> }; neighbours: Point[][]; terrain: Terrain; sports: Sports;
+    walkways: { shapes: Point[][]; height: Fact<number | null> }; neighbours: Point[][];
+    /** 校門外可以步行到的範圍；shoulders 是路面與庭院之間的平緩路肩 */ outside: { verified: boolean; source: string; areas: { name: string; shape: Point[] }[]; shoulders: Point[][] };
+    terrain: Terrain; sports: Sports;
   };
   gate: { name: string; at: Point; verified: boolean; source: string };
   links: Link[];
@@ -151,6 +153,8 @@ export function placeAt({ buildings, site }: Campus, p: Point, y: number): strin
   }
   const court = site.courts.find((c) => inside(p, c.shape));
   if (court) return court.name;
+  const area = [...site.outside.areas].reverse().find((a) => inside(p, a.shape));
+  if (area && !inside(p, site.campus)) return area.name;
   if (near && near.d < 15) return `${near.b.name}旁`;
   return inside(p, site.stadium.ground) ? site.stadium.name : '校園內';
 }

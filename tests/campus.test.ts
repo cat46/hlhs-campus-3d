@@ -294,3 +294,18 @@ test('空中巡禮：從地面起飛、平順繞一圈再降落', () => {
   run(20);
   assert.ok(air.at.equals(held));
 });
+
+test('校門外的步行範圍彼此相連，宿舍建築不在可進入之列', async () => {
+  const { inside, placeAt } = await import('../src/data/campus.ts');
+  const { outside, campus: yard } = campus.site, a = (40 * Math.PI) / 180;
+  // 沿校舍方向的座標：u 往東北、v 往海側
+  const at = (u: number, v: number): [number, number] => [Math.sin(a) * u + Math.cos(a) * v, Math.cos(a) * u - Math.sin(a) * v];
+  const path = [[13, -60], [13, -80], [-27, -90], [-30, -130], [-62, -132]] as const;
+  path.slice(1).forEach(([u1, v1], i) => {
+    const [u0, v0] = path[i]!;
+    for (let t = 0; t <= 1; t += 0.02) { const p = at(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t); assert.ok(inside(p, yard) || outside.areas.some((x) => inside(p, x.shape)), `${p}`); }
+  });
+  assert.equal(placeAt(campus, at(-10, -88), 0), '民權路');
+  assert.equal(placeAt(campus, at(-30, -115), 0), '民權七街');
+  assert.equal(placeAt(campus, at(-62, -132), 0), '學生宿舍');
+});

@@ -322,7 +322,7 @@ async function start() {
       ...finish,
     ];
   };
-  const STOPS = ['gate', 'g3', 'b1', 'g1', 'b9', 'b4', 'b5', 'b3', 'g4', 'b6', 'b7', 'b8'];
+  const STOPS = ['gate', 'g3', 'b1', 'g1', 'b9', 'b4', 'b5', 'b3', 'g4', 'b6', 'b7', 'b8', 'dorm1', 'm2'];
   void navigator.xr?.isSessionSupported('immersive-vr').then((ok) => {
     vrButton.hidden = flyBox.hidden = !ok;
     // 先載好，按下後才不會等太久
@@ -524,7 +524,7 @@ async function start() {
   };
   requestAnimationFrame(frame);
   document.body.classList.add('ready');
-  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { airStops, walk: () => walk, sharer, viewer, light, orbit, renderer, night, scene, camera, view: (i: number, id = 'b4') => { const b = campus.buildings.find((x) => x.id === id)!; choose(b); view(b, i); } } });
+  if (import.meta.env.DEV || location.hash === '#debug') Object.assign(window, { campusDebug: { campus, airStops, walk: () => walk, sharer, viewer, light, orbit, renderer, night, scene, camera, view: (i: number, id = 'b4') => { const b = campus.buildings.find((x) => x.id === id)!; choose(b); view(b, i); } } });
 }
 
 /** 網站剛更新時，瀏覽器可能暫存了舊的檔案；向網站重新取得後自動重整一次 */

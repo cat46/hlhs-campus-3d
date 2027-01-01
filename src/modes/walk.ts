@@ -6,7 +6,7 @@ import { CLIMB, Collider, DROP } from './collider.ts';
 const EYE = 1.55, WALK = 3.4, RUN = 7;
 const KEYS: Record<string, [ahead: number, side: number, turn: number]> = { KeyW: [1, 0, 0], ArrowUp: [1, 0, 0], KeyS: [-1, 0, 0], ArrowDown: [-1, 0, 0], KeyA: [0, -1, 0], KeyD: [0, 1, 0], ArrowLeft: [0, 0, 1], ArrowRight: [0, 0, -1] };
 
-/** 第一人稱步行：鍵盤或虛擬搖桿移動，拖曳轉向。只能在校園與田徑場範圍內走 */
+/** 第一人稱步行：鍵盤或虛擬搖桿移動，拖曳轉向。範圍是校園、田徑場，以及校門外往宿舍與音樂文化館的路 */
 export class WalkMode {
   on = false;
   yaw = 0;
@@ -110,7 +110,7 @@ export class WalkMode {
     return false;
   }
 
-  private bounded(p: Point) { return inside(p, this.campus.site.campus) || inside(p, this.campus.site.stadium.ground); }
+  private bounded(p: Point) { return inside(p, this.campus.site.campus) || inside(p, this.campus.site.stadium.ground) || this.campus.site.outside.areas.some((a) => inside(p, a.shape)); }
   /** 露天、可以直接到達的地點 */
   private open(p: Point) { return this.bounded(p) && !this.campus.buildings.some((b) => inside(p, b.footprint) || edgeDistance(p, b.footprint) < 0.8); }
 
@@ -121,7 +121,7 @@ export class WalkMode {
     const b = this.campus.buildings.find((v) => inside(p, v.footprint));
     if (!b) return true;
     const f = floorAt(b, y);
-    return b.open?.value !== false && f <= b.floors.value && !b.closedFloors?.value.includes(f);
+    return b.zone !== 'dorm' && b.open?.value !== false && f <= b.floors.value && !b.closedFloors?.value.includes(f);
   }
 
   private step(dx: number, dz: number) {

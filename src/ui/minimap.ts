@@ -1,9 +1,9 @@
 import type { Campus, Point } from '../data/campus.ts';
 
 /** 地圖範圍，單位公尺：右為東北（和平樓側），下為海側。與開場鳥瞰的方向一致 */
-const X0 = -285, X1 = 218, Y0 = -108, Y1 = 58, HEADING = (40 * Math.PI) / 180, S = Math.sin(HEADING), C = Math.cos(HEADING), O: Point = [-28.8, -78.2];
+const X0 = -285, X1 = 218, NEAR = -108, FAR = -190, Y1 = 58, HEADING = (40 * Math.PI) / 180, S = Math.sin(HEADING), C = Math.cos(HEADING), O: Point = [-28.8, -78.2];
 /** 地圖上的短名；空字串表示太擠不寫 */
-const NAMES: Record<string, string> = { b1: '舊館', s1: '觀海平台', s2: '', s3: '' };
+const NAMES: Record<string, string> = { b1: '舊館', s1: '觀海平台', s2: '', s3: '', m1: '', m2: '音樂文化館', m3: '', m4: '', m5: '故居' };
 
 /** 小地圖：平常顯示位置與方向；放大後點一下就能前往 */
 export class Minimap {
@@ -15,6 +15,8 @@ export class Minimap {
   private at: Point = [0, 0];
   private toggle: HTMLButtonElement;
   private route: Point[] | null = null;
+  /** 走出校門往宿舍時，地圖往上多畫一段 */
+  private away = false;
 
   constructor(root: HTMLElement, campus: Campus, go: (p: Point) => void) {
     this.root = root;
@@ -25,7 +27,7 @@ export class Minimap {
     this.toggle.onclick = () => this.open(!this.big);
     this.canvas.onclick = (e) => {
       if (!this.big) return this.open(true);
-      const r = this.canvas.getBoundingClientRect(), x = X0 + ((e.clientX - r.left) / r.width) * (X1 - X0), y = Y0 + ((e.clientY - r.top) / r.height) * (Y1 - Y0);
+      const r = this.canvas.getBoundingClientRect(), x = X0 + ((e.clientX - r.left) / r.width) * (X1 - X0), y = this.top + ((e.clientY - r.top) / r.height) * (Y1 - this.top);
       this.open(false);
       go([O[0] + x * S + y * C, O[1] + x * C - y * S]);
     };
@@ -34,6 +36,8 @@ export class Minimap {
     void document.fonts?.ready.then(() => this.draw());
   }
 
+  /** 地圖上緣：放大或走到校門外時才包含宿舍與音樂文化館 */
+  private get top() { return this.big || this.away ? FAR : NEAR; }
   get big() { return this.root.classList.contains('big'); }
   open(on: boolean) {
     this.root.classList.toggle('big', on);
@@ -44,7 +48,7 @@ export class Minimap {
   }
 
   /** 在地圖上的比例位置 */
-  private spot([e, n]: Point): Point { const u = e - O[0], v = n - O[1]; return [(u * S + v * C - X0) / (X1 - X0), (u * C - v * S - Y0) / (Y1 - Y0)]; }
+  private spot([e, n]: Point): Point { const u = e - O[0], v = n - O[1]; return [(u * S + v * C - X0) / (X1 - X0), (u * C - v * S - this.top) / (Y1 - this.top)]; }
 
   /** 畫上或清除帶路路線 */
   chart(path: Point[] | null) { this.route = path; this.draw(); }
@@ -53,7 +57,8 @@ export class Minimap {
   draw() {
     const w = this.canvas.clientWidth;
     if (!w) return;
-    const dpr = Math.min(devicePixelRatio, 2), h = (w * (Y1 - Y0)) / (X1 - X0), g = this.canvas.getContext('2d')!, { site, buildings } = this.campus, big = this.big;
+    this.canvas.style.aspectRatio = `${X1 - X0} / ${Y1 - this.top}`;
+    const dpr = Math.min(devicePixelRatio, 2), h = (w * (Y1 - this.top)) / (X1 - X0), g = this.canvas.getContext('2d')!, { site, buildings } = this.campus, big = this.big;
     this.canvas.width = w * dpr;
     this.canvas.height = h * dpr;
     g.scale(dpr, dpr);
@@ -64,7 +69,7 @@ export class Minimap {
     g.lineJoin = g.lineCap = 'round';
     g.strokeStyle = '#c9cac6';
     for (const r of site.roads) { g.lineWidth = (r.width * w) / (X1 - X0); path(r.line); g.stroke(); }
-    fill('#f8f6f0', site.campus);
+    for (const p of [site.campus, site.dorm, ...site.yards]) fill('#f8f6f0', p);
     fill('#c3cebd', site.stadium.ground);
     fill('#cf9f94', site.stadium.track);
     fill('#b7c5b0', site.stadium.infield);
@@ -93,6 +98,7 @@ export class Minimap {
     write('田徑場', middle(site.stadium.infield));
     for (const b of buildings) if (b.zone !== 'dorm') write(NAMES[b.id] ?? b.name.replace(/（.*）/, ''), b.center);
     write('校門', this.campus.gate.at);
+    write('學生宿舍', middle(site.dorm));
     // 指北針：正北在這張圖上的方向
     g.save();
     g.translate(w - 20, 24);
@@ -107,6 +113,8 @@ export class Minimap {
   /** yaw 為場景中的視線方向（繞 Y 軸，0 為正北） */
   mark(p: Point, yaw: number) {
     this.at = p;
+    const away = (p[0] - O[0]) * C - (p[1] - O[1]) * S < NEAR + 12;
+    if (away !== this.away) { this.away = away; this.draw(); }
     const [x, y] = this.spot(p), out = x < 0 || x > 1 || y < 0 || y > 1;
     this.pin.hidden = out;
     this.pin.style.left = `${x * 100}%`;

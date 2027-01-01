@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { CENTER, MeshBVH } from 'three-mesh-bvh';
 
-/** 樹葉等可以穿過的材質 */
-const SOFT = /^(leaf|leafA|leafB|line|blue|yellow)$/;
+/** 樹葉、校門柵欄機的橫桿等可以穿過的材質 */
+const SOFT = /^(leaf|leafA|leafB|line|blue|yellow|arm|armRed)$/;
 export const RADIUS = 0.3;
 /** 一步最多能跨上的高度，以及不會往下踏的落差 */
 export const CLIMB = 0.45, DROP = 0.8;

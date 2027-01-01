@@ -35,7 +35,7 @@ export function buildGatehouse(b: Building, d: GatehouseDetail) {
   const [mx, mz] = d.pillar, [bx, bz] = d.banyan, line = d.gateLine, p0 = d.lane[0], p1 = d.lane[1];
   const materials = {
     ...palette(b.color), peach: flat('#e3cfb9'), orange: flat('#d9b49e'), drive: rainable(flat('#a9aaa6')), plate: flat('#d8d4c9'), granite: flat(STONE), marble: flat('#e6e4de'), jade: flat('#66756c', { roughness: 0.6 }), slab: flat('#8f9493'), wall: flat('#b9bab6'),
-    rail: flat('#e4e1d6', { roughness: 0.6 }), chrome: flat('#8d8578', { roughness: 0.4, metalness: 0.3 }), wood: flat('#a18b78'), red: flat('#b8685c'), arm: flat('#efede8'), black: flat('#3f4242'), grey: flat('#c3c8ca'),
+    rail: flat('#e4e1d6', { roughness: 0.6 }), chrome: flat('#8d8578', { roughness: 0.4, metalness: 0.3 }), wood: flat('#a18b78'), red: flat('#b8685c'), arm: flat('#efede8'), armRed: flat('#b8685c'), black: flat('#3f4242'), grey: flat('#c3c8ca'),
     leaf: flat('#7f927a'), bark: flat('#8c7d6f'), root: flat('#94735f'), step: rainable(flat('#bdb8ac')),
   };
 
@@ -108,7 +108,7 @@ export function buildGatehouse(b: Building, d: GatehouseDetail) {
     k.box('slab', [d.pier - 0.35, 0, line - 0.75], [d.pier + 0.5, 2.05, line - 0.05]);
     k.box('orange', [p0 - 0.22, 0, line + 0.35], [p0 + 0.22, 1.12, line + 0.85]);
     k.box('arm', [p0 + 0.2, 0.96, line + 0.56], [p1, 1.06, line + 0.61]);
-    for (let x = p0 + 0.7; x < p1 - 0.3; x += 0.85) k.box('red', [x, 0.955, line + 0.555], [x + 0.32, 1.065, line + 0.615]);
+    for (let x = p0 + 0.7; x < p1 - 0.3; x += 0.85) k.box('armRed', [x, 0.955, line + 0.555], [x + 0.32, 1.065, line + 0.615]);
     rail(x1 + 0.1, line - 0.25, p0 - 0.42, line - 0.25, 0);
     rail(x1 + 0.1, line - 0.25, p0 - 0.42, line - 0.25, 0.55);
     k.box('chrome', [p0 + 0.42, 0.1, line + 0.16], [d.pier - 0.35, 0.115, line + 0.2]);

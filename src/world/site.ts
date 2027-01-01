@@ -24,6 +24,7 @@ export function buildSite({ site }: Campus, wells: Point[][] = []) {
   lay('#b88c83', slab([site.stadium.infield], -0.04));
   lay('#b3bfab', slab([site.stadium.grass], 0.02));
   lay('#bfc1c0', site.roads.flatMap((r, i) => ribbon(r.line, r.width, -0.36 + i * 0.02)));
+  lay('#dcdcd6', slab(site.outside.shoulders, -0.27, 0.4));
   lay('#e2e1db', slab(site.neighbours, 0.4, 1));
   lay('#e4e1d9', [prism(site.campus, -0.6, 0, wells), ...slab([site.dorm, ...site.yards], 0)]);
   lay('#cfccc4', site.paths.flatMap((p, i) => ribbon(p.line, p.width, 0.05 + (i % 6) * 0.004)), 0.012);
